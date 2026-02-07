@@ -80,7 +80,8 @@ class PlayerResource extends Resource
                 TextColumn::make('team.name')
                     ->label('Nama Tim')
                     ->badge()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('name')
                     ->label('Nama Pemain')
                     ->searchable(),

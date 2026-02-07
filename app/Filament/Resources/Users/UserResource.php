@@ -69,6 +69,8 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
+                TextColumn::make('roles.name')
+                    ->badge(),
                 TextColumn::make('name')
                     ->searchable(),
                 TextColumn::make('email')
