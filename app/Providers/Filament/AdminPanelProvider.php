@@ -61,6 +61,12 @@ class AdminPanelProvider extends PanelProvider
                     ->navigationGroup('Akun')
                     ->navigationSort(10),
             ])
-            ->brandName('Soekarno Cup');
+            ->sidebarCollapsibleOnDesktop()
+            ->brandName('Soekarno Cup')
+            ->brandLogo(asset('logo.png'))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('logo.png'))
+            ;
+
     }
 }
