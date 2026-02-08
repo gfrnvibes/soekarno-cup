@@ -58,7 +58,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugins([
                 FilamentShieldPlugin::make()
-                    ->navigationGroup('Akun'),
+                    ->navigationGroup('Akun')
+                    ->navigationSort(10),
             ])
             ->brandName('Soekarno Cup');
     }
