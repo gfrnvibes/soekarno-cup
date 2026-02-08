@@ -14,7 +14,10 @@ use Filament\Actions\DeleteAction;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Filament\Actions\BulkActionGroup;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -35,17 +38,44 @@ class StaffResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
+        $user = Auth::user();
+        $isAdmin = $user->hasRole('admin');
+
         return $schema
             ->components([
-                TextInput::make('team_id')
-                    ->required()
-                    ->numeric(),
-                TextInput::make('name')
-                    ->required(),
-                TextInput::make('position')
-                    ->required(),
-                Toggle::make('is_verified')
-                    ->required(),
+                Grid::make(1)
+                    ->schema([
+                        Hidden::make('team_id')
+                            ->default(fn () => auth()->id()),
+                        
+                        Select::make('team.name')
+                            ->label('Tim')
+                            ->relationship('team', 'name')
+                            ->default(fn () => auth()->user()->team?->name)
+                            ->afterStateHydrated(function ($component) {
+                                $teamName = auth()->user()->team?->name;
+                                $component->state($teamName);
+                            })
+                            ->preload()
+                            ->disabled(!$isAdmin)
+                            ->searchable()
+                            ->native(false),
+                        
+                        TextInput::make('name')
+                            ->label('Nama Lengkap')
+                            ->required(),
+                        TextInput::make('position')
+                            ->label('Jabatan')
+                            ->required(),
+                        Toggle::make('is_verified')
+                            ->hidden(!$isAdmin)
+                            ->label('Verifikasi')
+                            ->onColor('success')
+                            ->offColor('danger')
+                            ->offIcon(Heroicon::XCircle)
+                            ->onIcon(Heroicon::CheckBadge)
+                            ->required(),
+                    ])->columnSpanFull()
             ]);
     }
 
@@ -90,14 +120,13 @@ class StaffResource extends Resource
                     ->hidden(!$isAdmin),
                 TextColumn::make('name')
                     ->label('Nama Staff')
-                    ->label('Nama Staff')
                     ->searchable(),
                 TextColumn::make('position')
                     ->label(label: 'Jabatan')
                     ->badge()
                     ->searchable(),
                 IconColumn::make('is_verified')
-                                    ->label('Verifikasi')
+                    ->label('Verifikasi')
                     ->alignCenter()
                     ->boolean(),
                 TextColumn::make('created_at')

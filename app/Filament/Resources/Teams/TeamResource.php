@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Teams;
 use UnitEnum;
 use BackedEnum;
 use App\Models\Team;
+use App\Models\User;
 use Filament\Tables\Table;
 use Filament\Schemas\Schema;
 use Filament\Actions\EditAction;
@@ -13,7 +14,9 @@ use Filament\Resources\Resource;
 use Filament\Actions\DeleteAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Actions\BulkActionGroup;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -35,13 +38,32 @@ class TeamResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('user_id.name')
-                    ->required()
-                    ->numeric(),
-                TextInput::make('name')
-                    ->required(),
-                Toggle::make('is_verified')
-                    ->required(),
+                Grid::make(1)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Nama Team')
+                            ->required(),
+                        Select::make('user_id') // Pastikan menggunakan nama kolom foreign key (biasanya user_id)
+                            ->label('Penanggung Jawab')
+                            ->relationship(
+                                'user', 
+                                'name', 
+                                fn ($query) => $query->whereDoesntHave('roles', function ($query) {
+                                    $query->where('name', 'admin');
+                                })
+                            )
+                            ->preload()
+                            ->searchable()
+                            ->native(false)
+                            ->required(),
+                        Toggle::make('is_verified')
+                            ->label('Verifikasi')
+                            ->onColor('success')
+                            ->offColor('danger')
+                            ->offIcon(Heroicon::XCircle)
+                            ->onIcon(Heroicon::CheckBadge)
+                            ->required(),
+                    ])->columnSpanFull()
             ]);
     }
 
@@ -92,7 +114,8 @@ class TeamResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
+                EditAction::make()
+                    ->modalWidth('md'),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
