@@ -22,21 +22,14 @@ class User extends Authenticatable implements HasMedia
      *
      * @var list<string>
      */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+    protected $fillable = ['name', 'email', 'password'];
 
     /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>
      */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
     /**
      * Get the attributes that should be cast.
@@ -51,11 +44,14 @@ class User extends Authenticatable implements HasMedia
         ];
     }
 
+    // relasi dengan team
+    public function team()
+    {
+        return $this->hasOne(Team::class);
+    }
+
     public function registerMediaConversions(?Media $media = null): void
-{
-    $this
-        ->addMediaConversion('preview')
-        ->fit(Fit::Contain, 300, 300)
-        ->nonQueued();
-}
+    {
+        $this->addMediaConversion('preview')->fit(Fit::Contain, 300, 300)->nonQueued();
+    }
 }
