@@ -29,7 +29,7 @@ class TeamResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::UserGroup;
     protected static ?int $navigationSort = 1;
-    protected static string|UnitEnum|null $navigationGroup = 'Menu';
+    protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
 
     public static function form(Schema $schema): Schema
     {
@@ -71,7 +71,7 @@ class TeamResource extends Resource
                     ->label('Nama Tim')
                     ->searchable(),
                 TextColumn::make('user.name')
-                    ->label('Penangung Jawab')
+                    ->label('Penanggung Jawab')
                     ->badge()
                     ->searchable(),
                 IconColumn::make('is_verified')
