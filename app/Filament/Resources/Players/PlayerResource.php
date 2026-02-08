@@ -25,6 +25,16 @@ class PlayerResource extends Resource
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::User;
     protected static ?int $navigationSort = 2;
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
+    
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Jumlah pemain yang belum diverifikasi';
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::where('is_verified', '=', false)->count();
+    }
 
     public static function form(Schema $schema): Schema
     {

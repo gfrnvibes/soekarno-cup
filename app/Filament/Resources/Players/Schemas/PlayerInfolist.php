@@ -13,13 +13,19 @@ class PlayerInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('team_id')
-                    ->numeric(),
-                TextEntry::make('name'),
-                TextEntry::make('nik'),
+                TextEntry::make('name')
+                    ->label('Nama Pemain'),
+                TextEntry::make('team.name')
+                    ->label('Tim')
+                    ->badge(),
+                TextEntry::make('nik')
+                    ->label('NIK'),
                 TextEntry::make('back_number')
+                    ->label('Nomor Punggung')
+                    ->badge()
                     ->numeric(),
                 IconEntry::make('is_verified')
+                    ->label('Status Verifikasi')
                     ->boolean(),
                 TextEntry::make('created_at')
                     ->dateTime()

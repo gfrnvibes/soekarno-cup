@@ -3,61 +3,93 @@
 namespace App\Filament\Resources\Players\Schemas;
 
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 
 class PlayerForm
 {
     public static function configure(Schema $schema): Schema
     {
-            $user = Auth::user();
-            $isAdmin = $user->hasRole('admin');
+        $user = Auth::user();
+        $isAdmin = $user->hasRole('admin');
 
         return $schema
             ->components([
-                // Jika Admin: Tampil Select. Jika bukan: Hidden.
-                Select::make('team_id')
-                    ->label('Tim')
-                    ->relationship('team', 'name')
-                    ->required()
-                    // Jika bukan admin, maka disable
-                    ->disabled(!$isAdmin) 
-                    // PAKSA tetap terkirim ke database meskipun disabled
-                    ->dehydrated(true) 
-                    // Set default untuk non-admin
-                    ->default($isAdmin ? null : $user->team_id)
-                    ->searchable()
-                    ->preload(),
-                TextInput::make('name')
-                    ->required(),
-                TextInput::make('nik')
-                    ->label('NIK')
-                    ->required(),
-                TextInput::make('back_number')
-                    ->label('Nomor Punggung')
-                    ->required()
-                    ->numeric(),
-                Toggle::make('is_verified')
-                    ->required(),
-                SpatieMediaLibraryFileUpload::make('foto')
-                    ->label('Foto')
-                    ->collection('foto')
-                    ->disk('local')
-                    ->multiple()
-                    ->image()
-                    ->conversion('preview')
-                    ->conversionsDisk('local'),
-                SpatieMediaLibraryFileUpload::make('dokumen')
-                    ->label('Dokumen')
-                    ->collection('dokumen')
-                    ->disk('local')
-                    ->multiple()
-                    ->image()
-                    ->conversion('preview')
-                    ->conversionsDisk('local')
+                // Kita bungkus semua dalam Grid dengan 2 kolom
+                Grid::make(2) 
+                    ->schema([
+                        
+                        // KOLOM KIRI: Form Input
+                        Section::make('Informasi Pemain')
+                            ->columnSpan(1)
+                            ->schema([
+                                Select::make('team_id')
+                                    ->label('Tim')
+                                    ->relationship('team', 'name')
+                                    ->required()
+                                    ->hidden(!$isAdmin) 
+                                    ->dehydrated(true) 
+                                    ->searchable()
+                                    ->preload(),
+                                TextInput::make('name')
+                                    ->label('Nama Lengkap Pemain')
+                                    ->required(),
+                                TextInput::make('nik')
+                                    ->label('NIK')
+                                    ->required()
+                                    ->regex('/^\d+$/')
+                                    ->rule('digits:16')
+                                    ->unique('users', 'nik', ignoreRecord: true)
+                                    ->validationMessages([
+                                        'unique' => 'NIK ini sudah terdaftar.',
+                                        'digits' => 'NIK harus terdiri dari 16 digit.',
+                                        'regex' => 'NIK hanya boleh berisi angka.',
+                                    ]),
+                                TextInput::make('back_number')
+                                    ->label('Nomor Punggung')
+                                    ->required()
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->maxValue(99)
+                                    ->rule('integer'),
+                                Toggle::make('is_verified')
+                                    ->label('Verifikasi')
+                                    ->onColor('success')
+                                    ->offColor('danger')
+                                    ->onIcon(Heroicon::CheckBadge)
+                                    ->offIcon(Heroicon::XCircle)
+                                    ->hidden(!$isAdmin)
+                                    ->required(),
+                            ]),
+
+                        // KOLOM KANAN: File Upload
+                        Section::make('Berkas Pendukung')
+                            ->columnSpan(1)
+                            ->schema([
+                                SpatieMediaLibraryFileUpload::make('foto')
+                                    ->label('Foto')
+                                    ->collection('foto')
+                                    ->disk('local')
+                                    ->multiple()
+                                    ->image()
+                                    ->conversion('preview')
+                                    ->conversionsDisk('local'),
+                                SpatieMediaLibraryFileUpload::make('dokumen')
+                                    ->label('Dokumen')
+                                    ->collection('dokumen')
+                                    ->disk('local')
+                                    ->multiple()
+                                    ->image()
+                                    ->conversion('preview')
+                                    ->conversionsDisk('local'),
+                            ]),
+                    ])->columnSpanFull()
             ]);
     }
 }
