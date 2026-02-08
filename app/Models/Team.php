@@ -21,4 +21,10 @@ class Team extends Model
         {
             return $this->belongsTo(User::class);
         }
+
+        public function staffs()
+        {
+            return $this->hasMany(Staff::class);
+
+        }
 }
