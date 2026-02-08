@@ -6,8 +6,10 @@ use UnitEnum;
 use BackedEnum;
 use App\Models\Team;
 use Filament\Pages\Page;
+use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Form;
@@ -19,6 +21,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Components\Repeater\TableColumn;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 
 class MyTeam extends Page implements HasForms
 {
@@ -31,7 +34,6 @@ class MyTeam extends Page implements HasForms
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
     protected static ?string $title = 'Tim Saya';
     protected static ?string $navigationLabel = 'Tim Saya';
-    public bool $isEditing = false;
     protected static string $resource = Team::class;
 
     public ?Team $record = null;
@@ -39,11 +41,11 @@ class MyTeam extends Page implements HasForms
 
     public function mount(): void
     {
-        $this->record = Auth::user()->team ?? new Team();
-        $this->isEditing = !$this->record->exists || !$this->record->is_verified;
+        // Ambil record tunggal; jika belum ada, buat record baru
+        $this->record = Team::first() ?? new Team();
 
-        // 2. Isi state form ke properti $data
-        $this->form->fill($this->record->attributesToArray());
+        // Prefill form state dari model
+        $this->form->fill($this->record->toArray());
     }
 
     // 3. Gunakan function form() alih-alih getFormSchema (standar Filament v3)
@@ -52,50 +54,56 @@ class MyTeam extends Page implements HasForms
         return [
             Section::make('Identitas Tim')
                 ->schema([
-                    Grid::make(2)->schema([
-                        TextInput::make('name')
+                    Grid::make(2)
+                    ->schema([
+                        TextInput::make('record.name') // Nama kolom di tabel Teams
                             ->label('Nama Tim')
-                            ->required()
-                            ->disabled(fn() => !$this->isEditing),
-    
-                        TextInput::make('user_id')
+                            ->formatStateUsing(fn () => auth()->user()->team?->name)
+                            ->required(),
+
+                        TextInput::make('user.name') // Kita gunakan alias atau field virtual
                             ->label('Penanggung Jawab')
-                            ->disabled(),
+                            ->default(fn () => auth()->user()->name)
+                            ->afterStateHydrated(fn ($component, $state) => $component->state(auth()->user()->name))
+                            ->disabled()
+                            ->dehydrated(),
+
+                        // Hidden field untuk menyimpan user_id secara otomatis ke tabel teams
+                        // Hidden::make('user_id')
+                        //     ->default(fn () => auth()->id()),
                     ])
-                ])
-                ->statePath('data'),
-            Section::make('Identitas Staff')
-                ->schema([
-                    Repeater::make('staff')
-                        ->table([
-                            TableColumn::make('Nama Lengkap'),
-                            TableColumn::make('Jabatan'),
-                        ])
-                        ->schema([
-                            TextInput::make('name')
-                                ->required(),
-                            TextInput::make('jabatan')
-                                ->required(),
-                        ])
-                ])
+                ]),
+        ];
+    }
+
+    protected function getFormModel(): Team
+    {
+        return $this->record;
+    }
+
+    protected function getFormStatePath(): string
+    {
+        return 'data';
+    }
+
+    protected function getFormActions(): array
+    {
+        return [
+            Action::make('save')
+                ->label('Save')
+                ->submit('save'),
         ];
     }
 
     public function save(): void
     {
-        // Mengambil data yang sudah divalidasi dari statePath('data')
-        $data = $this->form->getState();
+        $this->record->fill($this->form->getState());
+        $this->record->save();
 
-        if ($this->record->exists) {
-            $this->record->update($data);
-        } else {
-            // Jika tim baru, hubungkan ke user yang sedang login
-            $this->record = Auth::user()->team()->create($data);
-        }
-
-        $this->isEditing = false;
-
-        Notification::make()->success()->title('Berhasil')->body('Data tim berhasil disimpan.')->send();
+        Notification::make()
+            ->title('Saved!')
+            ->success()
+            ->send();
     }
 
     public static function canAccess(): bool
