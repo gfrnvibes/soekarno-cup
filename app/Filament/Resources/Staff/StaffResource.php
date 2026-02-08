@@ -2,25 +2,27 @@
 
 namespace App\Filament\Resources\Staff;
 
-use App\Filament\Resources\Staff\Pages\ManageStaff;
-use App\Models\Staff;
+use UnitEnum;
 use BackedEnum;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
+use App\Models\Staff;
+use Filament\Tables\Table;
+use Filament\Schemas\Schema;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
-use Filament\Infolists\Components\IconEntry;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
+use Filament\Actions\DeleteAction;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
+use Filament\Actions\BulkActionGroup;
+use Filament\Forms\Components\Toggle;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
-use UnitEnum;
+use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\TextEntry;
+use App\Filament\Resources\Staff\Pages\ManageStaff;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 
 class StaffResource extends Resource
 {
@@ -68,13 +70,24 @@ class StaffResource extends Resource
 
     public static function table(Table $table): Table
     {
+        $user = Auth::user();
+        $isAdmin = $user->hasRole('admin');
+
         return $table
             ->defaultGroup('team.name')
+            ->modifyQueryUsing(function (Builder $query) {
+                $user = auth()->user();
+                if (!$user->hasRole('admin')) {
+                    $query->whereHas('team', fn ($q) => $q->where('user_id', $user->id));
+                }
+            })
             ->columns([
                 TextColumn::make('team.name')
                     ->label('Nama Tim')
                     ->badge()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable()
+                    ->hidden(!$isAdmin),
                 TextColumn::make('name')
                     ->label('Nama Staff')
                     ->label('Nama Staff')
