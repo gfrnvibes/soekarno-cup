@@ -14,7 +14,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Filament\Actions\BulkActionGroup;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -33,40 +32,40 @@ class StaffResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Users;
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
+    protected static ?string $navigationLabel = 'Kelola Staff';
+
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
 
     public static function form(Schema $schema): Schema
     {
         $user = Auth::user();
         $isAdmin = $user->hasRole('admin');
+        $myTeamId = $user->team?->id;
 
         return $schema
             ->components([
                 Grid::make(1)
                     ->schema([
-                        Hidden::make('team_id')
-                            ->default(fn () => auth()->id()),
-                        
-                        Select::make('team.name')
+                        Select::make('team_id')
                             ->label('Tim')
                             ->relationship('team', 'name')
-                            ->default(fn () => auth()->user()->team?->name)
-                            ->afterStateHydrated(function ($component) {
-                                $teamName = auth()->user()->team?->name;
-                                $component->state($teamName);
-                            })
+                            ->default(fn () => !$isAdmin ? $myTeamId : null)
                             ->preload()
-                            ->disabled(!$isAdmin)
                             ->searchable()
-                            ->native(false),
+                            ->native(false)
+                            ->disabled(!$isAdmin)
+                            ->dehydrated(true)
+                            ->required(),
                         
                         TextInput::make('name')
                             ->label('Nama Lengkap')
                             ->required(),
+
                         TextInput::make('position')
                             ->label('Jabatan')
                             ->required(),
+
                         Toggle::make('is_verified')
                             ->hidden(!$isAdmin)
                             ->label('Verifikasi')
@@ -75,6 +74,7 @@ class StaffResource extends Resource
                             ->offIcon(Heroicon::XCircle)
                             ->onIcon(Heroicon::CheckBadge)
                             ->required(),
+                            
                     ])->columnSpanFull()
             ]);
     }
@@ -83,11 +83,16 @@ class StaffResource extends Resource
     {
         return $schema
             ->components([
-                TextEntry::make('team_id')
-                    ->numeric(),
-                TextEntry::make('name'),
-                TextEntry::make('position'),
+                TextEntry::make('team.name')
+                    ->label('Tim')
+                    ->badge(),
+                TextEntry::make('name')
+                    ->label('Nama Lengkap'),
+                TextEntry::make('position')
+                    ->label('Jabatan')
+                    ->badge(),
                 IconEntry::make('is_verified')
+                    ->label('Verifikasi')
                     ->boolean(),
                 TextEntry::make('created_at')
                     ->dateTime()
@@ -142,7 +147,8 @@ class StaffResource extends Resource
                 //
             ])
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()
+                    ->modalWidth('md'),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

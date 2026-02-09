@@ -2,9 +2,10 @@
 
 namespace App\Filament\Resources\Staff\Pages;
 
-use App\Filament\Resources\Staff\StaffResource;
 use Filament\Actions\CreateAction;
+use Illuminate\Contracts\Support\Htmlable;
 use Filament\Resources\Pages\ManageRecords;
+use App\Filament\Resources\Staff\StaffResource;
 
 class ManageStaff extends ManageRecords
 {
@@ -17,4 +18,23 @@ class ManageStaff extends ManageRecords
                 ->modalWidth('md'),
         ];
     }
+
+
+public function getTitle(): string | Htmlable
+{
+    $user = auth()->user();
+
+    // 1. Jika Admin, tampilkan judul default
+    if ($user->hasRole('admin')) {
+        return __('Daftar Staff Tim');
+    }
+
+    // 2. Jika bukan Admin (Staff)
+    $teamName = $user->team?->name;
+
+    // Jika punya tim, tampilkan "Staff + Nama Tim", jika tidak ada tampilkan "Staff" saja
+    return $teamName 
+        ? "Staff {$teamName}" 
+        : "Staff";
+}
 }
