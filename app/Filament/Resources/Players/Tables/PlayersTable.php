@@ -88,6 +88,7 @@ class PlayersTable
                             'record' => $record,
                         ]);
                     })
+                    ->visible(fn (Player $record): bool => $record->is_verified)
                     ->modalWidth('md')
                     ->modalSubmitAction(false)
                     ->modalFooterActions([]),

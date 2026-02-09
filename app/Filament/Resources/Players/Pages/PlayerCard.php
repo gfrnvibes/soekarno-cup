@@ -17,5 +17,13 @@ class PlayerCard extends Page
     public function mount(int|string $record): void
     {
         $this->record = $this->resolveRecord($record);
+
+        // Cari data player berdasarkan ID dari URL
+        $player = \App\Models\Player::findOrFail($record);
+
+        // Jika player belum diverifikasi, lempar error 404 (Not Found)
+        if (!$player->is_verified) {
+            abort(404);
+        }
     }
 }
