@@ -9,6 +9,7 @@ class Team extends Model
         protected $fillable = [
             'user_id',
             'name',
+            'asal_daerah',
             'verification_notes',
             'is_verified',
         ];

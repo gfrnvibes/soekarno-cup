@@ -17,4 +17,5 @@ class ManageTeams extends ManageRecords
                 ->modalWidth('md'),
         ];
     }
+
 }
