@@ -79,12 +79,26 @@ class PlayersTable
                 //
             ])
             ->recordActions([
+                Action::make('print_id')
+                    ->label('ID Card')
+                    ->icon('heroicon-o-identification')
+                    ->color('info')
+                    ->modalContent(function ($record): \Illuminate\Contracts\View\View {
+                        return view('filament.actions.player-id-card', [
+                            'record' => $record,
+                        ]);
+                    })
+                    ->modalWidth('md')
+                    ->modalSubmitAction(false)
+                    ->modalFooterActions([]),
                 ActionGroup::make([
                     Action::make('verify_player')
                         ->label('Verifikasi')
                         ->icon('heroicon-o-check-badge')
                         ->color(fn (Player $record): string => $record->is_verified ? 'success' : 'gray')
-                        ->visible(fn (Player $record): bool => ! $record->is_verified)
+                        ->visible(fn (Player $record): bool => 
+                            auth()->user()->hasRole('admin') && !$record->is_verified
+                        )
                         ->modalHeading(fn (Player $record): string => "Verifikasi Player: {$record->name}")
                         ->modalDescription('Tentukan apakah dokumen player ini valid atau perlu ditolak.')
                         ->form([
@@ -123,46 +137,66 @@ class PlayersTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     BulkAction::make('verify_players_bulk')
-                        ->label('Verifikasi Massal')
-                        ->icon('heroicon-o-check-badge')
-                        ->color('success')
-                        // Memastikan hanya muncul untuk record yang belum terverifikasi
-                        // Catatan: Ini akan memfilter record di dalam modal action
-                        ->deselectRecordsAfterCompletion()
-                        
-                        // Menampilkan jumlah player yang dipilih di judul
-                        ->modalHeading(fn (Collection $records): string => "Verifikasi " . $records->count() . " Player Terpilih")
-                        
-                        ->modalDescription('Tindakan ini akan memperbarui semua player yang Anda pilih secara sekaligus.')
-                        
-                        ->form([
-                            Select::make('is_verified')
-                                ->label('Status Baru')
-                                ->options([
-                                    true => 'Verifikasi (Valid)',
-                                    false => 'Tolak (Tidak Valid)',
-                                ])
-                                ->required()
-                                ->live()
-                                ->default(false),
+                            ->label('Verifikasi Massal')
+                            ->icon('heroicon-o-check-badge')
+                            ->color('success')
+                            // Menampilkan modal konfirmasi sebelum eksekusi
+                            ->requiresConfirmation()
+                            ->modalIcon('heroicon-o-exclamation-triangle')
+                            ->modalIconColor('warning')
+                            
+                            // Menampilkan jumlah player di judul
+                            ->modalHeading(fn (Collection $records): string => "Verifikasi " . $records->count() . " Player")
+                            
+                            // Deskripsi dengan peringatan Pro (hanya memproses yang is_verified = false)
+                            ->modalDescription('Sistem hanya akan memproses player yang belum terverifikasi. Catatan yang Anda tulis akan diterapkan ke semua player terpilih.')
+                            
+                            ->form([
+                                Select::make('is_verified')
+                                    ->label('Status Baru')
+                                    ->options([
+                                        true => 'Verifikasi (Valid)',
+                                        false => 'Tolak (Tidak Valid)',
+                                    ])
+                                    ->required()
+                                    ->live()
+                                    ->default(false),
 
-                            Textarea::make('verification_note')
-                                ->label('Catatan / Alasan (Berlaku untuk semua)')
-                                ->rows(3)
-                                ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
-                                ->columnSpanFull(),
-                        ])
-                        ->action(function (Collection $records, array $data): void {
-                            // Melakukan update massal pada collection yang dipilih
-                            $records->each(function (Player $player) use ($data) {
-                                $player->update([
-                                    'is_verified' => $data['is_verified'],
-                                    'verification_note' => $data['verification_note'],
-                                ]);
-                            });
-                        })
-                        ->successNotificationTitle('Status player yang dipilih berhasil diperbarui')
+                                Textarea::make('verification_note')
+                                    ->label('Catatan / Alasan')
+                                    ->rows(3)
+                                    // Default value jika status ditolak
+                                    ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
+                                    ->columnSpanFull(),
+                            ])
+                            ->action(function (Collection $records, array $data): void {
+                                // TIPS PRO: Hanya memproses record yang is_verified-nya masih false
+                                $filteredRecords = $records->where('is_verified', false);
+
+                                $filteredRecords->each(function (Player $player) use ($data) {
+                                    $player->update([
+                                        'is_verified' => $data['is_verified'],
+                                        'verification_note' => $data['verification_note'],
+                                    ]);
+                                });
+
+                                // Memberikan notifikasi sesuai jumlah yang benar-benar terupdate
+                                $count = $filteredRecords->count();
+                                if ($count > 0) {
+                                    \Filament\Notifications\Notification::make()
+                                        ->title("$count Player berhasil diperbarui")
+                                        ->success()
+                                        ->send();
+                                } else {
+                                    \Filament\Notifications\Notification::make()
+                                        ->title("Tidak ada data yang perlu diperbarui")
+                                        ->warning()
+                                        ->send();
+                                }
+                            })
+                            ->deselectRecordsAfterCompletion()
                 ]),
             ]);
     }
+    
 }
