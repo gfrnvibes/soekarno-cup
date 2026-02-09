@@ -36,26 +36,25 @@ class MyTeam extends Page implements HasForms
     protected static ?string $title = 'Tim Saya';
     protected static ?string $navigationLabel = 'Tim Saya';
     protected static string $resource = Team::class;
-
     public ?Team $record = null;
     public ?array $data = [];
 
 public function mount(): void
 {
-    // 1. Cari tim yang spesifik milik user yang sedang login
     $this->record = Team::where('user_id', auth()->id())->first() ?? new Team();
 
-    // 2. Isi form state
     if ($this->record->exists) {
-        // Jika tim ditemukan, tampilkan namanya
         $this->form->fill([
             'name' => $this->record->name,
+            'asal_daerah' => $this->record->asal_daerah,
+            'user_id' => $this->record->user_id, // Tambahkan ini
             'user_name' => auth()->user()->name,
         ]);
     } else {
-        // Jika user baru (belum punya tim), form nama tim akan kosong
         $this->form->fill([
-            'name' => null, 
+            'name' => null,
+            'asal_daerah' => null, 
+            'user_id' => auth()->id(), // Default ke user yang sedang login
             'user_name' => auth()->user()->name,
         ]);
     }
@@ -66,25 +65,29 @@ protected function getFormSchema(): array
     return [
         Section::make('Identitas Tim')
             ->schema([
-                Grid::make(2)
+                Grid::make(3)
                 ->schema([
-                    // Gunakan nama kolom database langsung: 'name'
                     TextInput::make('name') 
                         ->label('Nama Tim')
                         ->required()
                         ->placeholder('Masukkan nama tim...'),
 
-                    // Field virtual hanya untuk tampilan penanggung jawab
-                    TextInput::make('user_name')
-                        ->label('Penanggung Jawab'), // Tidak perlu dikirim ke database saat save
 
                     TextInput::make('asal_daerah')
-                        ->label('Asal Daerah'), // Tidak perlu dikirim ke database saat save
+                        ->label('Asal Daerah')
+                        ->required()
+                        ->placeholder('Masukkan asal daerah...'),
+                            
+TextInput::make('user_name')
+    ->label('Penanggung Jawab')
+    ->required()
+    ->placeholder('Masukkan nama penanggung jawab...'),
+
 
                                     ]),
-                Callout::make('Informasi Penting!')
-                    ->description('Nama Tim harus berisi kata "Banteng" kemudian diikuti nama Provinsi. Contoh: Banteng DKI Jakarta')
-                    ->info()
+                // Callout::make('Informasi Penting!')
+                //     ->description('Nama Tim harus berisi kata "Banteng" kemudian diikuti nama asal Daerah. Contoh: Banteng DKI Jakarta')
+                //     ->info()
             ]),
     ];
 }
@@ -112,16 +115,26 @@ public function save(): void
 {
     $formState = $this->form->getState();
 
-    // Sinkronisasi data form ke model
-    $this->record->fill($formState);
+    // 1. Update data Tim
+    $this->record->fill([
+        'name' => $formState['name'],
+        'asal_daerah' => $formState['asal_daerah'],
+    ]);
     
-    // Pastikan user_id tetap merujuk ke user yang login saat ini
+    // Pastikan user_id tetap konsisten
     $this->record->user_id = auth()->id();
-
     $this->record->save();
 
+    // 2. Update Nama User di tabel 'users'
+    $user = auth()->user();
+    if ($user) {
+        $user->update([
+            'name' => $formState['user_name'],
+        ]);
+    }
+
     Notification::make()
-        ->title('Data berhasil diperbarui!')
+        ->title('Data Tim berhasil diperbarui!')
         ->success()
         ->send();
 }
