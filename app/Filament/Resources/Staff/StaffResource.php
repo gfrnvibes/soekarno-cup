@@ -6,6 +6,7 @@ use UnitEnum;
 use BackedEnum;
 use App\Models\Staff;
 use Filament\Tables\Table;
+use Filament\Actions\Action;
 use Filament\Schemas\Schema;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -21,10 +22,12 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use App\Filament\Resources\Staff\Pages\ManageStaff;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 
 class StaffResource extends Resource
 {
@@ -45,37 +48,67 @@ class StaffResource extends Resource
 
         return $schema
             ->components([
-                Grid::make(1)
+                Section::make('Identitas Diri')
                     ->schema([
-                        Select::make('team_id')
-                            ->label('Tim')
-                            ->relationship('team', 'name')
-                            ->default(fn () => !$isAdmin ? $myTeamId : null)
-                            ->preload()
-                            ->searchable()
-                            ->native(false)
-                            ->disabled(!$isAdmin)
-                            ->dehydrated(true)
-                            ->required(),
-                        
-                        TextInput::make('name')
-                            ->label('Nama Lengkap')
-                            ->required(),
-
-                        TextInput::make('position')
-                            ->label('Jabatan')
-                            ->required(),
-
-                        Toggle::make('is_verified')
-                            ->hidden(!$isAdmin)
-                            ->label('Verifikasi')
-                            ->onColor('success')
-                            ->offColor('danger')
-                            ->offIcon(Heroicon::XCircle)
-                            ->onIcon(Heroicon::CheckBadge)
-                            ->required(),
-                            
-                    ])->columnSpanFull()
+                        Grid::make(1)
+                            ->schema([
+                                Select::make('team_id')
+                                    ->label('Tim')
+                                    ->relationship('team', 'name')
+                                    ->default(fn () => !$isAdmin ? $myTeamId : null)
+                                    ->preload()
+                                    ->searchable()
+                                    ->native(false)
+                                    ->disabled(!$isAdmin)
+                                    ->dehydrated(true)
+                                    ->required(),
+                                
+                                TextInput::make('name')
+                                    ->label('Nama Lengkap')
+                                    ->required(),
+        
+                                TextInput::make('position')
+                                    ->label('Jabatan')
+                                    ->required(),
+        
+                                Toggle::make('is_verified')
+                                    ->hidden(!$isAdmin)
+                                    ->label('Verifikasi')
+                                    ->onColor('success')
+                                    ->offColor('danger')
+                                    ->offIcon(Heroicon::XCircle)
+                                    ->onIcon(Heroicon::CheckBadge)
+                                    ->required(),
+                                    
+                            ])->columnSpanFull()
+                ]),
+                Section::make('Berkas Pendukung')
+                    ->columnSpan(1)
+                    ->schema([
+                                SpatieMediaLibraryFileUpload::make('foto')
+                                    ->label('Foto')
+                                    ->maxSize(2048)
+                                    ->image()
+                                    ->openable()
+                                    ->previewable(false)
+                                    ->collection('foto')
+                                    ->conversion('preview')
+                                    ->disk('local')
+                                    ->conversionsDisk('local'),
+                                    
+                                SpatieMediaLibraryFileUpload::make('dokumen')
+                                    ->label('Dokumen (SIM/KTP, KK, Akta)')
+                                    ->image()
+                                    ->multiple()
+                                    ->maxSize(2048)
+                                    ->maxFiles(3)
+                                    ->previewable(false)
+                                    ->openable()
+                                    ->collection('dokumen')
+                                    ->conversion('preview')
+                                    ->disk('local')
+                                    ->conversionsDisk('local'),
+                    ]),
             ]);
     }
 
@@ -148,7 +181,11 @@ class StaffResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make()
-                    ->modalWidth('md'),
+                    ->extraModalFooterActions(
+                        fn (Action $action): array => [
+                            $action->makeModalSubmitAction('createAnother', arguments: ['another' => true]),
+                        ]
+                    ),
                 EditAction::make(),
                 DeleteAction::make(),
             ])
