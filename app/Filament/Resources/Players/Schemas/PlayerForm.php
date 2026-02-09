@@ -18,14 +18,12 @@ class PlayerForm
     {
         $user = Auth::user();
         $isAdmin = $user->hasRole('admin');
+        $userTeamId = $user->team?->id;
 
         return $schema
             ->components([
-                // Kita bungkus semua dalam Grid dengan 2 kolom
                 Grid::make(2) 
                     ->schema([
-                        
-                        // KOLOM KIRI: Form Input
                         Section::make('Informasi Pemain')
                             ->columnSpan(1)
                             ->schema([
@@ -33,8 +31,12 @@ class PlayerForm
                                     ->label('Tim')
                                     ->relationship('team', 'name')
                                     ->required()
-                                    ->hidden(!$isAdmin) 
+                                    // 1. Admin bisa pilih, tapi User biasa akan terkunci (disabled)
+                                    ->disabled(!$isAdmin) 
+                                    // 2. Penting: Agar data tetap terkirim ke DB saat save meski di-disable
                                     ->dehydrated(true) 
+                                    // 3. Set default ke tim milik user tersebut jika dia bukan admin
+                                    ->default(fn () => !$isAdmin ? $userTeamId : null)
                                     ->searchable()
                                     ->preload(),
                                 TextInput::make('name')
@@ -45,7 +47,6 @@ class PlayerForm
                                     ->required()
                                     ->regex('/^\d+$/')
                                     ->rule('digits:16')
-                                    ->unique('users', 'nik', ignoreRecord: true)
                                     ->validationMessages([
                                         'unique' => 'NIK ini sudah terdaftar.',
                                         'digits' => 'NIK harus terdiri dari 16 digit.',
@@ -68,7 +69,6 @@ class PlayerForm
                                     ->required(),
                             ]),
 
-                        // KOLOM KANAN: File Upload
                         Section::make('Berkas Pendukung')
                             ->columnSpan(1)
                             ->schema([
