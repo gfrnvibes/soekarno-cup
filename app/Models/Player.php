@@ -17,6 +17,7 @@ class Player extends Model implements HasMedia
         'name', 
         'nik', 
         'back_number',
+        'verification_notes',
         'is_verified',
     ];
 

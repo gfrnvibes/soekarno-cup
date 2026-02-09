@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('team_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('position');
+            $table->string('verification_notes')->nullable();
             $table->boolean('is_verified')->default(false);
             $table->timestamps();
         });

@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name');
+            $table->string('asal_daerah');
+             $table->string('verification_notes')->nullable();
             $table->boolean('is_verified')->default(false);
             $table->timestamps();
         });

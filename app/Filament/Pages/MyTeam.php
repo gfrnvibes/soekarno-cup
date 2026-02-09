@@ -22,6 +22,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Components\Repeater\TableColumn;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Filament\Schemas\Components\Callout;
 
 class MyTeam extends Page implements HasForms
 {
@@ -39,42 +40,54 @@ class MyTeam extends Page implements HasForms
     public ?Team $record = null;
     public ?array $data = [];
 
-    public function mount(): void
-    {
-        // Ambil record tunggal; jika belum ada, buat record baru
-        $this->record = Team::first() ?? new Team();
+public function mount(): void
+{
+    // 1. Cari tim yang spesifik milik user yang sedang login
+    $this->record = Team::where('user_id', auth()->id())->first() ?? new Team();
 
-        // Prefill form state dari model
-        $this->form->fill($this->record->toArray());
+    // 2. Isi form state
+    if ($this->record->exists) {
+        // Jika tim ditemukan, tampilkan namanya
+        $this->form->fill([
+            'name' => $this->record->name,
+            'user_name' => auth()->user()->name,
+        ]);
+    } else {
+        // Jika user baru (belum punya tim), form nama tim akan kosong
+        $this->form->fill([
+            'name' => null, 
+            'user_name' => auth()->user()->name,
+        ]);
     }
+}
 
-    // 3. Gunakan function form() alih-alih getFormSchema (standar Filament v3)
-    protected function getFormSchema(): array
-    {
-        return [
-            Section::make('Identitas Tim')
+protected function getFormSchema(): array
+{
+    return [
+        Section::make('Identitas Tim')
+            ->schema([
+                Grid::make(2)
                 ->schema([
-                    Grid::make(2)
-                    ->schema([
-                        TextInput::make('record.name') // Nama kolom di tabel Teams
-                            ->label('Nama Tim')
-                            ->formatStateUsing(fn () => auth()->user()->team?->name)
-                            ->required(),
+                    // Gunakan nama kolom database langsung: 'name'
+                    TextInput::make('name') 
+                        ->label('Nama Tim')
+                        ->required()
+                        ->placeholder('Masukkan nama tim...'),
 
-                        TextInput::make('user.name') // Kita gunakan alias atau field virtual
-                            ->label('Penanggung Jawab')
-                            ->default(fn () => auth()->user()->name)
-                            ->afterStateHydrated(fn ($component, $state) => $component->state(auth()->user()->name))
-                            ->disabled()
-                            ->dehydrated(),
+                    // Field virtual hanya untuk tampilan penanggung jawab
+                    TextInput::make('user_name')
+                        ->label('Penanggung Jawab'), // Tidak perlu dikirim ke database saat save
 
-                        // Hidden field untuk menyimpan user_id secara otomatis ke tabel teams
-                        // Hidden::make('user_id')
-                        //     ->default(fn () => auth()->id()),
-                    ])
-                ]),
-        ];
-    }
+                    TextInput::make('asal_daerah')
+                        ->label('Asal Daerah'), // Tidak perlu dikirim ke database saat save
+
+                                    ]),
+                Callout::make('Informasi Penting!')
+                    ->description('Nama Tim harus berisi kata "Banteng" kemudian diikuti nama Provinsi. Contoh: Banteng DKI Jakarta')
+                    ->info()
+            ]),
+    ];
+}
 
     protected function getFormModel(): Team
     {
@@ -95,16 +108,23 @@ class MyTeam extends Page implements HasForms
         ];
     }
 
-    public function save(): void
-    {
-        $this->record->fill($this->form->getState());
-        $this->record->save();
+public function save(): void
+{
+    $formState = $this->form->getState();
 
-        Notification::make()
-            ->title('Saved!')
-            ->success()
-            ->send();
-    }
+    // Sinkronisasi data form ke model
+    $this->record->fill($formState);
+    
+    // Pastikan user_id tetap merujuk ke user yang login saat ini
+    $this->record->user_id = auth()->id();
+
+    $this->record->save();
+
+    Notification::make()
+        ->title('Data berhasil diperbarui!')
+        ->success()
+        ->send();
+}
 
     public static function canAccess(): bool
     {

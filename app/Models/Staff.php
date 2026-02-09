@@ -10,6 +10,7 @@ class Staff extends Model
         'team_id',
         'name',
         'position',
+        'verification_notes',
         'is_verified',
     ];
 

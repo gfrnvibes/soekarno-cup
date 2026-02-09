@@ -16,7 +16,8 @@ return new class extends Migration
             $table->foreignId('team_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('nik')->unique();
-            $table->integer('back_number'); // Nomor Punggung
+            $table->integer('back_number');
+            $table->string('verification_notes')->nullable();
             $table->boolean('is_verified')->default(false);
             $table->timestamps();
         });
