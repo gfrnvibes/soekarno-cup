@@ -74,19 +74,26 @@ class PlayerForm
                             ->schema([
                                 SpatieMediaLibraryFileUpload::make('foto')
                                     ->label('Foto')
+                                    ->maxSize(2048)
+                                    ->image()
+                                    ->openable()
+                                    ->previewable(false)
                                     ->collection('foto')
-                                    ->disk('local')
-                                    ->multiple()
-                                    ->image()
                                     ->conversion('preview')
+                                    ->disk('local')
                                     ->conversionsDisk('local'),
+                                    
                                 SpatieMediaLibraryFileUpload::make('dokumen')
-                                    ->label('Dokumen')
-                                    ->collection('dokumen')
-                                    ->disk('local')
-                                    ->multiple()
+                                    ->label('Dokumen (SIM/KTP, KK, Akta)')
                                     ->image()
+                                    ->multiple()
+                                    ->maxSize(2048)
+                                    ->maxFiles(3)
+                                    ->previewable(false)
+                                    ->openable()
+                                    ->collection('dokumen')
                                     ->conversion('preview')
+                                    ->disk('local')
                                     ->conversionsDisk('local'),
                             ]),
                     ])->columnSpanFull()
