@@ -5,12 +5,15 @@ namespace App\Filament\Resources\Staff;
 use UnitEnum;
 use BackedEnum;
 use App\Models\Staff;
+use App\Models\Player;
 use Filament\Tables\Table;
 use Filament\Actions\Action;
 use Filament\Schemas\Schema;
+use Filament\Actions\BulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
@@ -19,12 +22,15 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
+use Illuminate\Database\Eloquent\Collection;
 use App\Filament\Resources\Staff\Pages\ManageStaff;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -85,29 +91,29 @@ class StaffResource extends Resource
                 Section::make('Berkas Pendukung')
                     ->columnSpan(1)
                     ->schema([
-                                SpatieMediaLibraryFileUpload::make('foto')
-                                    ->label('Foto')
-                                    ->maxSize(2048)
-                                    ->image()
-                                    ->openable()
-                                    ->previewable(false)
-                                    ->collection('foto')
-                                    ->conversion('preview')
-                                    ->disk('local')
-                                    ->conversionsDisk('local'),
+                        SpatieMediaLibraryFileUpload::make('foto')
+                            ->label('Foto')
+                            ->maxSize(2048)
+                            ->image()
+                            ->openable()
+                            ->previewable(false)
+                            ->collection('foto')
+                            ->conversion('preview')
+                            ->disk('local')
+                            ->conversionsDisk('local'),
                                     
-                                SpatieMediaLibraryFileUpload::make('dokumen')
-                                    ->label('Dokumen (SIM/KTP, KK, Akta)')
-                                    ->image()
-                                    ->multiple()
-                                    ->maxSize(2048)
-                                    ->maxFiles(3)
-                                    ->previewable(false)
-                                    ->openable()
-                                    ->collection('dokumen')
-                                    ->conversion('preview')
-                                    ->disk('local')
-                                    ->conversionsDisk('local'),
+                        SpatieMediaLibraryFileUpload::make('dokumen')
+                            ->label('Dokumen (SIM/KTP, KK, Akta)')
+                            ->image()
+                            ->multiple()
+                            ->maxSize(2048)
+                            ->maxFiles(3)
+                            ->previewable(false)
+                            ->openable()
+                            ->collection('dokumen')
+                            ->conversion('preview')
+                            ->disk('local')
+                             ->conversionsDisk('local'),
                     ]),
             ]);
     }
@@ -180,18 +186,128 @@ class StaffResource extends Resource
                 //
             ])
             ->recordActions([
-                ViewAction::make()
-                    ->extraModalFooterActions(
-                        fn (Action $action): array => [
-                            $action->makeModalSubmitAction('createAnother', arguments: ['another' => true]),
-                        ]
-                    ),
-                EditAction::make(),
-                DeleteAction::make(),
+                Action::make('verify_staff')
+                        ->label('Verifikasi')
+                        ->icon('heroicon-o-check-badge')
+                        ->color(fn (Staff $record): string => $record->is_verified ? 'success' : 'gray')
+                        ->visible(fn (Staff $record): bool => 
+                            auth()->user()->hasRole('admin') && !$record->is_verified
+                        )
+                        ->modalHeading(fn (Staff $record): string => "Verifikasi Staff: {$record->name}")
+                        ->modalDescription('Tentukan apakah dokumen staff ini valid atau perlu ditolak.')
+                        ->form([
+                            Select::make('is_verified')
+                                ->label('Status')
+                                ->options([
+                                    true => 'Verifikasi (Valid)',
+                                    false => 'Tolak (Tidak Valid)',
+                                ])
+                                ->required()
+                                ->live() // Memastikan perubahan memicu re-render form
+                                ->default(fn (Staff $record) => $record->is_verified),
+
+                            Textarea::make('verification_note')
+                                ->label('Catatan / Alasan')
+                                ->placeholder('Masukkan alasan jika ditolak...')
+                                ->rows(3)
+                                // Logika default value sesuai permintaan Anda
+                                ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
+                                ->helperText('Catatan ini akan dikirimkan/dilihat oleh player.')
+                                ->columnSpanFull(),
+                        ])
+                        ->action(function (Staff $record, array $data): void {
+                            $record->update([
+                                'is_verified' => $data['is_verified'],
+                                'verification_note' => $data['verification_note'], // Pastikan kolom ini ada di database
+                            ]);
+                        })
+                        ->successNotificationTitle('Status verifikasi berhasil diperbarui'),
+                Action::make('print_id')
+                    ->label('ID Card')
+                    ->icon('heroicon-o-identification')
+                    ->color('info')
+                    ->modalContent(function ($record): \Illuminate\Contracts\View\View {
+                        return view('filament.actions.player-id-card', [
+                            'record' => $record,
+                        ]);
+                    })
+                    ->visible(fn (Staff $record): bool => $record->is_verified)
+                    ->modalWidth('md')
+                    ->modalSubmitAction(false)
+                    ->modalFooterActions([]),
+                ActionGroup::make([
+                    ViewAction::make()
+                        ->extraModalFooterActions(
+                            fn (Action $action): array => [
+                                $action->makeModalSubmitAction('createAnother', arguments: ['another' => true]),
+                            ]
+                        ),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ])
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
+                    BulkAction::make('verify_staff_bulk')
+                            ->label('Verifikasi Massal')
+                            ->icon('heroicon-o-check-badge')
+                            ->color('success')
+                            // Menampilkan modal konfirmasi sebelum eksekusi
+                            ->requiresConfirmation()
+                            ->modalIcon('heroicon-o-exclamation-triangle')
+                            ->modalIconColor('warning')
+                            
+                            // Menampilkan jumlah staff di judul
+                            ->modalHeading(fn (Collection $records): string => "Verifikasi " . $records->count() . " Staff")
+                            
+                            // Deskripsi dengan peringatan (hanya memproses yang is_verified = false)
+                            ->modalDescription('Sistem hanya akan memproses staff yang belum terverifikasi. Catatan yang Anda tulis akan diterapkan ke semua staff terpilih.')
+                            
+                            ->form([
+                                Select::make('is_verified')
+                                    ->label('Status Baru')
+                                    ->options([
+                                        true => 'Verifikasi (Valid)',
+                                        false => 'Tolak (Tidak Valid)',
+                                    ])
+                                    ->required()
+                                    ->live()
+                                    ->default(false),
+
+                                Textarea::make('verification_note')
+                                    ->label('Catatan / Alasan')
+                                    ->rows(3)
+                                    // Default value jika status ditolak
+                                    ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
+                                    ->columnSpanFull(),
+                            ])
+                            ->action(function (Collection $records, array $data): void {
+                                // Hanya memproses record yang is_verified-nya masih false
+                                $filteredRecords = $records->where('is_verified', false);
+
+                                $filteredRecords->each(function (Staff $staff) use ($data) {
+                                    $staff->update([
+                                        'is_verified' => $data['is_verified'],
+                                        'verification_note' => $data['verification_note'],
+                                    ]);
+                                });
+
+                                // Memberikan notifikasi sesuai jumlah yang benar-benar terupdate
+                                $count = $filteredRecords->count();
+                                if ($count > 0) {
+                                    Notification::make()
+                                        ->title("$count Player berhasil diperbarui")
+                                        ->success()
+                                        ->send();
+                                } else {
+                                    Notification::make()
+                                        ->title("Tidak ada data yang perlu diperbarui")
+                                        ->warning()
+                                        ->send();
+                                }
+                            })
+                            ->deselectRecordsAfterCompletion()
                 ]),
             ]);
     }
