@@ -31,23 +31,23 @@ class PlayerResource extends Resource
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Jumlah pemain yang belum diverifikasi';
+        return 'Jumlah Pemain yang belum diverifikasi';
     }
     
 
-public static function getNavigationBadge(): ?string
-{
-    $user = auth()->user();
-    $query = static::getModel()::where('is_verified', false);
+    public static function getNavigationBadge(): ?string
+    {
+        $user = auth()->user();
+        $query = static::getModel()::where('is_verified', false);
 
-    if (! $user->hasRole('admin')) {
-        $query->where('team_id', $user->team_id);
+        if (! $user->hasRole('admin')) {
+            $query->where('team_id', $user->team_id);
+        }
+
+        $count = $query->count();
+
+        return $count > 0 ? (string) $count : null;
     }
-
-    $count = $query->count();
-
-    return $count > 0 ? (string) $count : null;
-}
 
     public static function form(Schema $schema): Schema
     {

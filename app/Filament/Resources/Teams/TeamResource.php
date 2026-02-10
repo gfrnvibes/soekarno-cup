@@ -40,9 +40,6 @@ class TeamResource extends Resource
     protected static ?string $label = 'Kelola Tim';
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
 
-
-
-
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -139,7 +136,7 @@ class TeamResource extends Resource
                 Action::make('verify_team')
                         ->label('Verifikasi')
                         ->icon('heroicon-o-check-circle')
-                        ->color('success')
+                        ->color('info')
                         ->visible(fn (Team $record): bool => 
                             auth()->user()->hasRole('admin') && !$record->is_verified
                         )
@@ -198,4 +195,15 @@ class TeamResource extends Resource
             'index' => ManageTeams::route('/'),
         ];
     }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::where('is_verified', false)->count();
+    }
+
+        public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Jumlah Tim yang belum diverifikasi';
+    }
+
 }
