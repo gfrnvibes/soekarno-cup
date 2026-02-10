@@ -50,6 +50,7 @@ class UserResource extends Resource
                 DateTimePicker::make('email_verified_at'),
                 TextInput::make('password')
                     ->password()
+                    ->revealable()
                     ->required(),
             ]);
     }
