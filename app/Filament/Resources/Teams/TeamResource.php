@@ -7,17 +7,22 @@ use BackedEnum;
 use App\Models\Team;
 use App\Models\User;
 use Filament\Tables\Table;
+use Filament\Actions\Action;
 use Filament\Schemas\Schema;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Actions\BulkActionGroup;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
+use Filament\Support\Enums\Alignment;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
@@ -117,10 +122,68 @@ class TeamResource extends Resource
                 //
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make()
-                    ->modalWidth('md'),
-                DeleteAction::make(),
+                Action::make('pdf')
+                    ->label('Surat Keputusan')
+                    ->color('success')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->visible(fn (Team $record): bool => $record->is_verified)
+                    ->action(function ($record) {
+                        // Logika generate PDF
+                        $pdf = Pdf::loadView('template-surat', ['record' => $record]);
+                        
+                        // Return stream agar langsung ter-download
+                        return response()->streamDownload(function () use ($pdf) {
+                            echo $pdf->output();
+                        }, "surat-{$record->id}.pdf");
+                    }),
+                Action::make('verify_team')
+                        ->label('Verifikasi')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->visible(fn (Team $record): bool => 
+                            auth()->user()->hasRole('admin') && !$record->is_verified
+                        )
+                        ->modalIcon('heroicon-o-exclamation-triangle')
+                        ->modalAlignment(Alignment::Center)
+                        ->modalHeading('Konfirmasi Verifikasi')
+                        ->modalDescription('Apakah Anda yakin? Setelah status verifikasi ini disimpan, Anda tidak dapat mengubahnya kembali.')
+                        ->modalSubmitActionLabel('Ya, Simpan Status')
+                        ->modalHeading(fn (Team $record): string => "Verifikasi Team: {$record->name}")
+                        ->modalWidth('md')
+                        ->closeModalByClickingAway(false)
+                        ->form([
+                            Select::make('is_verified')
+                                ->label('Status')
+                                ->options([
+                                    true => 'Verifikasi (Valid)',
+                                    false => 'Tolak (Tidak Valid)',
+                                ])
+                                ->required()
+                                ->live()
+                                ->native(false)
+                                ->default(fn (Team $record) => $record->is_verified),
+
+                            Textarea::make('verification_note')
+                                ->label('Catatan / Alasan')
+                                ->placeholder('Masukkan alasan jika ditolak...')
+                                ->rows(3)
+                                ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
+                                ->helperText('Catatan ini akan dikirimkan/dilihat oleh player.')
+                                ->columnSpanFull(),
+                        ])
+                        ->action(function (Team $record, array $data): void {
+                            $record->update([
+                                'is_verified' => $data['is_verified'],
+                                'verification_note' => $data['verification_note'], // Pastikan kolom ini ada di database
+                            ]);
+                        })
+                        ->successNotificationTitle('Status verifikasi berhasil diperbarui'),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make()
+                        ->modalWidth('md'),
+                    DeleteAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
