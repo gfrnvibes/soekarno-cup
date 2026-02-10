@@ -21,6 +21,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
+use Filament\Support\Enums\Alignment;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\IconColumn;
@@ -43,8 +44,8 @@ class StaffResource extends Resource
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Users;
     protected static ?int $navigationSort = 2;
     protected static ?string $navigationLabel = 'Kelola Staff';
-
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
+    
 
     public static function form(Schema $schema): Schema
     {
@@ -188,13 +189,19 @@ class StaffResource extends Resource
             ->recordActions([
                 Action::make('verify_staff')
                         ->label('Verifikasi')
-                        ->icon('heroicon-o-check-badge')
-                        ->color(fn (Staff $record): string => $record->is_verified ? 'success' : 'gray')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
                         ->visible(fn (Staff $record): bool => 
                             auth()->user()->hasRole('admin') && !$record->is_verified
                         )
+                        ->modalIcon('heroicon-o-exclamation-triangle')
+                        ->modalAlignment(Alignment::Center)
+                        ->modalHeading('Konfirmasi Verifikasi')
+                        ->modalDescription('Apakah Anda yakin? Setelah status verifikasi ini disimpan, Anda tidak dapat mengubahnya kembali.')
+                        ->modalSubmitActionLabel('Ya, Simpan Status')
                         ->modalHeading(fn (Staff $record): string => "Verifikasi Staff: {$record->name}")
-                        ->modalDescription('Tentukan apakah dokumen staff ini valid atau perlu ditolak.')
+                        ->modalWidth('md')
+                        ->closeModalByClickingAway(false)
                         ->form([
                             Select::make('is_verified')
                                 ->label('Status')
@@ -203,7 +210,8 @@ class StaffResource extends Resource
                                     false => 'Tolak (Tidak Valid)',
                                 ])
                                 ->required()
-                                ->live() // Memastikan perubahan memicu re-render form
+                                ->live()
+                                ->native(false)
                                 ->default(fn (Staff $record) => $record->is_verified),
 
                             Textarea::make('verification_note')
@@ -318,4 +326,18 @@ class StaffResource extends Resource
             'index' => ManageStaff::route('/'),
         ];
     }
+
+    public static function getNavigationBadge(): ?string
+{
+    $user = auth()->user();
+    $query = static::getModel()::where('is_verified', false);
+
+    if (! $user->hasRole('admin')) {
+        $query->where('team_id', $user->team_id);
+    }
+
+    $count = $query->count();
+
+    return $count > 0 ? (string) $count : null;
+}
 }
