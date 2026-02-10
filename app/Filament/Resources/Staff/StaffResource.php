@@ -15,6 +15,8 @@ use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Tables\Grouping\Group;
+use Illuminate\Contracts\View\View;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Filament\Actions\BulkActionGroup;
@@ -34,7 +36,9 @@ use Filament\Infolists\Components\TextEntry;
 use Illuminate\Database\Eloquent\Collection;
 use App\Filament\Resources\Staff\Pages\ManageStaff;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Infolists\Components\SpatieMediaLibraryImageEntry;
 
 class StaffResource extends Resource
 {
@@ -123,17 +127,29 @@ class StaffResource extends Resource
     {
         return $schema
             ->components([
+                SpatieMediaLibraryImageEntry::make('foto')
+                    ->label('Foto Staff')
+                    ->collection('foto')
+                    ->imageGallery()
+                    ->grow(false),
+                SpatieMediaLibraryImageEntry::make('dokumen')
+                    ->label('Dokumen Staff')
+                    ->collection('dokumen')
+                    ->imageGallery()
+                    ->grow(false),
+                TextEntry::make('name')
+                    ->label('Nama Lengkap'),
                 TextEntry::make('team.name')
                     ->label('Tim')
                     ->badge(),
-                TextEntry::make('name')
-                    ->label('Nama Lengkap'),
                 TextEntry::make('position')
                     ->label('Jabatan')
                     ->badge(),
-                IconEntry::make('is_verified')
-                    ->label('Verifikasi')
-                    ->boolean(),
+                TextEntry::make('is_verified')
+                    ->label('Status Verifikasi')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Terverifikasi' : 'Belum Verifikasi')
+                    ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
                 TextEntry::make('created_at')
                     ->dateTime()
                     ->placeholder('-'),
@@ -149,7 +165,14 @@ class StaffResource extends Resource
         $isAdmin = $user->hasRole('admin');
 
         return $table
+            ->defaultPaginationPageOption(25)
             ->defaultGroup('team.name')
+            ->groups([
+                Group::make('team.name')
+                    ->label('Nama Tim'),
+                Group::make('is_verified')
+                    ->label('Status Verifikasi'),
+            ])
             ->modifyQueryUsing(function (Builder $query) {
                 $user = auth()->user();
                 if (!$user->hasRole('admin')) {
@@ -163,6 +186,9 @@ class StaffResource extends Resource
                     ->searchable()
                     ->toggleable()
                     ->hidden(!$isAdmin),
+                SpatieMediaLibraryImageColumn::make('foto')
+                    ->collection('foto')
+                    ->imageGallery(),
                 TextColumn::make('name')
                     ->label('Nama Staff')
                     ->searchable(),
@@ -170,6 +196,14 @@ class StaffResource extends Resource
                     ->label(label: 'Jabatan')
                     ->badge()
                     ->searchable(),
+                SpatieMediaLibraryImageColumn::make('dokumen')
+                    ->collection('dokumen')
+                    ->circular()
+                    ->stacked()
+                    ->limit(3)
+                    ->overlap(4)
+                    ->remainingTextBadge(true)
+                    ->imageGallery(),
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
                     ->alignCenter()
@@ -234,7 +268,7 @@ class StaffResource extends Resource
                     ->label('ID Card')
                     ->icon('heroicon-o-identification')
                     ->color('info')
-                    ->modalContent(function ($record): \Illuminate\Contracts\View\View {
+                    ->modalContent(function ($record): View {
                         return view('filament.actions.player-id-card', [
                             'record' => $record,
                         ]);
@@ -327,17 +361,22 @@ class StaffResource extends Resource
         ];
     }
 
-    public static function getNavigationBadge(): ?string
-{
-    $user = auth()->user();
-    $query = static::getModel()::where('is_verified', false);
-
-    if (! $user->hasRole('admin')) {
-        $query->where('team_id', $user->team_id);
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Jumlah Staff yang belum diverifikasi';
     }
 
-    $count = $query->count();
+    public static function getNavigationBadge(): ?string
+    {
+        $user = auth()->user();
+        $query = static::getModel()::where('is_verified', false);
 
-    return $count > 0 ? (string) $count : null;
-}
+        if (! $user->hasRole('admin')) {
+            $query->where('team_id', $user->team_id);
+        }
+
+        $count = $query->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
 }

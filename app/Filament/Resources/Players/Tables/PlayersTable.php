@@ -32,6 +32,7 @@ class PlayersTable
         $isAdmin = $user->hasRole('admin');
 
         return $table
+            ->defaultPaginationPageOption(50)
             ->defaultGroup('team.name')
             ->groups([
                 Group::make('team.name')
@@ -52,18 +53,30 @@ class PlayersTable
                     ->searchable()
                     ->toggleable()
                     ->hidden(!$isAdmin),
+                    
                 SpatieMediaLibraryImageColumn::make('foto')
-                    ->collection('foto'),
+                    ->collection('foto')
+                    ->imageGallery(),
+
                 TextColumn::make('name')
                     ->label('Nama Pemain')
                     ->searchable(),
                 TextColumn::make('nik')
                     ->label('NIK')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('back_number')
                     ->label('No. Punggung')
                     ->alignCenter()
                     ->badge(),
+                SpatieMediaLibraryImageColumn::make('dokumen')
+                    ->collection('dokumen')
+                    ->circular()
+                    ->stacked()
+                    ->limit(3)
+                    ->overlap(4)
+                    ->remainingTextBadge(true)
+                    ->imageGallery(),
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
                     ->alignCenter()
