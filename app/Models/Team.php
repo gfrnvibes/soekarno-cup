@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Player;
 use Illuminate\Database\Eloquent\Model;
 
 class Team extends Model
@@ -28,5 +29,11 @@ class Team extends Model
         {
             return $this->hasMany(Staff::class);
 
+        }
+
+        // relasi ke player
+        public function players()
+        {
+            return $this->hasMany(Player::class);
         }
 }
