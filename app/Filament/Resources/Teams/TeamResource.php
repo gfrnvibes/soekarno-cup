@@ -98,6 +98,9 @@ class TeamResource extends Resource
                 TextColumn::make('name')
                     ->label('Nama Tim')
                     ->searchable(),
+                TextColumn::make('asal_daerah')
+                    ->label('Asal Daerah')
+                    ->searchable(),
                 TextColumn::make('user.name')
                     ->label('Penanggung Jawab')
                     ->badge()
