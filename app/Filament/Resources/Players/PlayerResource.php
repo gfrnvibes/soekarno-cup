@@ -78,7 +78,7 @@ class PlayerResource extends Resource
             'create' => CreatePlayer::route('/create'),
             'view' => ViewPlayer::route('/{record}'),
             'edit' => EditPlayer::route('/{record}/edit'),
-            'view_card' => PlayerCard::route('/{record}/card')
+            // 'view_card' => PlayerCard::route('/{record}/card')
         ];
     }
 }
