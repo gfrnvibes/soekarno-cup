@@ -60,6 +60,7 @@ class PlayersTable
 
                 TextColumn::make('name')
                     ->label('Nama Pemain')
+                    ->sortable()
                     ->searchable(),
                 TextColumn::make('nik')
                     ->label('NIK')
@@ -79,14 +80,22 @@ class PlayersTable
                     ->imageGallery(),
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
+                    ->sortable()
                     ->alignCenter()
                     ->boolean(),
+                TextColumn::make('verification_notes')
+                    ->label('Catatan')
+                    ->placeholder('Tidak ada')
+                    ->limit(20)
+                    ->toggleable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Dibuat pada')
+                    ->dateTime('d/m/y, H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Diubah pada')
+                    ->dateTime('d/m/y, H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

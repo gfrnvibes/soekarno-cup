@@ -77,16 +77,23 @@ class TeamResource extends Resource
     {
         return $schema
             ->components([
-                TextEntry::make('user_id')
-                    ->numeric(),
-                TextEntry::make('name'),
-                IconEntry::make('is_verified')
-                    ->boolean(),
+                TextEntry::make('user.name')
+                    ->label('Penanggung Jawab')
+                    ->badge(),
+                TextEntry::make('name')
+                    ->label('Nama Tim'),
+                TextEntry::make('is_verified')
+                    ->label('Status Verifikasi')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Terverifikasi' : 'Belum Verifikasi')
+                    ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
                 TextEntry::make('created_at')
-                    ->dateTime()
+                    ->label('Dibuat pada')
+                    ->dateTime('l, d/m/y, H:i')
                     ->placeholder('-'),
                 TextEntry::make('updated_at')
-                    ->dateTime()
+                    ->label('Diubah pada')
+                    ->dateTime('l, d/m/y, H:i')
                     ->placeholder('-'),
             ]);
     }
@@ -109,12 +116,19 @@ class TeamResource extends Resource
                     ->label('Verifikasi')
                     ->alignCenter()
                     ->boolean(),
+                TextColumn::make('verification_notes')
+                    ->label('Catatan')
+                    ->placeholder('Tidak ada')
+                    ->limit(20)
+                    ->toggleable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Dibuat pada')
+                    ->dateTime('d/m/y, H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Diubah pada')
+                    ->dateTime('d/m/y, H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

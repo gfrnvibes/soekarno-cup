@@ -151,10 +151,12 @@ class StaffResource extends Resource
                     ->formatStateUsing(fn (bool $state): string => $state ? 'Terverifikasi' : 'Belum Verifikasi')
                     ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
                 TextEntry::make('created_at')
-                    ->dateTime()
+                    ->label('Dibuat pada')
+                    ->dateTime('l, d/m/y, H:i')
                     ->placeholder('-'),
                 TextEntry::make('updated_at')
-                    ->dateTime()
+                    ->label('Diubah pada')
+                    ->dateTime('l, d/m/y, H:i')
                     ->placeholder('-'),
             ]);
     }
@@ -208,12 +210,19 @@ class StaffResource extends Resource
                     ->label('Verifikasi')
                     ->alignCenter()
                     ->boolean(),
+                TextColumn::make('verification_notes')
+                    ->label('Catatan')
+                    ->placeholder('Tidak ada')
+                    ->limit(20)
+                    ->toggleable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Dibuat pada')
+                    ->dateTime('d/m/y, H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Diubah pada')
+                    ->dateTime('d/m/y, H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -269,7 +278,7 @@ class StaffResource extends Resource
                     ->icon('heroicon-o-identification')
                     ->color('info')
                     ->modalContent(function ($record): View {
-                        return view('filament.actions.player-id-card', [
+                        return view('filament.actions.staff-id-card', [
                             'record' => $record,
                         ]);
                     })
