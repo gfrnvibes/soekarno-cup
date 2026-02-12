@@ -24,11 +24,13 @@
                         logging: false,
                         removeContainer: true,
                         onclone: (clonedDoc) => {
-                            // Strip all oklch colors in cloned DOM
+                            // Ambil semua elemen di dalam dokumen kloning
                             const all = clonedDoc.querySelectorAll('*');
-                            all.forEach(el => {
-                                const style = getComputedStyle(el);
         
+                            all.forEach(el => {
+                                const style = window.getComputedStyle(el);
+        
+                                // 1. Perbaiki warna oklch (yang sering tidak terbaca html2canvas)
                                 if (style.color.includes('oklch')) {
                                     el.style.color = '#000000';
                                 }
@@ -38,34 +40,37 @@
                                 if (style.borderColor.includes('oklch')) {
                                     el.style.borderColor = '#e5e7eb';
                                 }
+        
+                                // 2. Perbaiki transform (agar posisi tidak geser saat render)
+                                // Pastikan variabel menggunakan 'clonedDoc' atau 'el' yang sedang di-loop
+                                if (style.transform && style.transform !== 'none') {
+                                    el.style.transform = 'none';
+                                }
                             });
-                                    doc.querySelectorAll('*').forEach(el => {
-            const style = getComputedStyle(el);
-            if (style.transform && style.transform !== 'none') {
-                el.style.transform = 'none';
-            }
-        });
                         }
                     });
-        
-        
-                    console.log('Render selesai, menyiapkan file...');
-        
-                    const link = document.createElement('a');
-                    link.href = canvas.toDataURL('image/png');
-                    link.download = 'ID-Card-{{ $record->name }}-{{ $record->back_number }}.png';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-        
-                } catch (e) {
-                    console.error('Detail Error:', e);
-                    alert('Gagal: ' + e.message);
-                } finally {
-                    this.isDownloading = false;
                 }
+            });
         
-            }
+        
+        console.log('Render selesai, menyiapkan file...');
+        
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        link.download = 'ID-Card-{{ $record->name }}-{{ $record->back_number }}.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        }
+        catch (e) {
+            console.error('Detail Error:', e);
+            alert('Gagal: ' + e.message);
+        } finally {
+            this.isDownloading = false;
+        }
+        
+        }
         }" class="flex flex-col items-center">
 
             <button @click="downloadCard()"
