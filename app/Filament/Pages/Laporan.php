@@ -2,27 +2,29 @@
 
 namespace App\Filament\Pages;
 
-use UnitEnum;
-use BackedEnum;
+use AlperenErsoy\FilamentExport\Actions\FilamentExportHeaderAction;
+use App\Exports\TeamsExport;
 use App\Models\Team;
-use Filament\Pages\Page;
-use Filament\Tables\Table;
-use Filament\Actions\Action;
+use BackedEnum;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Filament\Support\Icons\Heroicon;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Columns\ColumnGroup;
-use Spatie\SimpleExcel\SimpleExcelWriter;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ColumnGroup;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
-use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Maatwebsite\Excel\Facades\Excel;
+use Spatie\SimpleExcel\SimpleExcelWriter;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use AlperenErsoy\FilamentExport\Actions\FilamentExportHeaderAction;
+use UnitEnum;
 
 class Laporan extends Page implements HasForms, HasTable, HasActions
 {
@@ -139,6 +141,18 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
                         echo $pdf->stream();
                     }, 'laporan-tim-' . now()->format('Y-m-d') . '.pdf');
                 }),
+            Action::make('exportExcel')
+                ->label('Export Excel')
+                ->color('success')
+                ->icon('heroicon-o-table-cells')
+                ->action(function () {
+                    $teams = Team::with(['staffs','players','user'])->get();
+
+                    return Excel::download(
+                        new TeamsExport($teams),
+                        'data-tim.xlsx'
+                    );
+                })
         ];
     }
 
