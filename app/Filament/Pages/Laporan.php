@@ -124,7 +124,7 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
             Action::make('downloadPdf')
                 ->label('Download PDF')
                 ->color('danger')
-                ->icon('heroicon-o-document-arrow-down')
+                ->icon('heroicon-o-arrow-down-tray')
                 ->action(function () {
                     // Mengambil data team beserta relasinya agar efisien (Eager Loading)
                     $teams = Team::with(['staffs', 'players', 'user'])->get();

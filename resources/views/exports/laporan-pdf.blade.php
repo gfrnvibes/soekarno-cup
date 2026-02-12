@@ -3,96 +3,144 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Tim</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
+        @page {
+            margin: 1cm;
         }
 
-        h2 {
-            text-align: center;
-            margin-bottom: 20px;
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-
-        th, td {
+            table-layout: fixed;
+            margin-bottom: 14px;
             border: 1px solid #000;
-            padding: 8px;
-            text-align: left;
+            page-break-inside: avoid;
         }
 
-        th {
-            background-color: #f0f0f0;
-            font-weight: bold;
-            text-align: center;
-        }
-
+        th,
         td {
+            border: 1px solid #000 !important;
+            padding: 4px 6px;
+            vertical-align: middle;
+            word-break: break-word;
+        }
+
+        .header-green {
+            background-color: #e2efda !important;
+            font-weight: bold;
+        }
+
+        .text-center {
             text-align: center;
         }
 
-        .team-name {
-            font-weight: bold;
+        .text-left {
             text-align: left;
         }
 
-        .page-break {
-            page-break-after: always;
+        .font-bold {
+            font-weight: bold;
+        }
+
+        tr {
+            page-break-inside: avoid !important;
         }
     </style>
 </head>
 
 <body>
-    <h2>Laporan Data Tim, Staff, dan Pemain</h2>
-    <p style="text-align: center;">Tanggal: {{ now()->format('d-m-Y') }}</p>
 
-    <table>
-        <thead>
+    @foreach ($teams as $index => $team)
+        <table>
+            <colgroup>
+                <col style="width: 140px;">
+                <col style="width: 12px;">
+                <col>
+                <col style="width: 60px;">
+                <col>
+                <col>
+            </colgroup>
+
+            {{-- JUDUL --}}
+            <tr class="header-green">
+                <td colspan="6" class="font-bold">
+                    {{ $index + 1 }}. DATA TIM {{ strtoupper($team->name) }}
+                </td>
+            </tr>
+
+            {{-- INFO TIM --}}
             <tr>
-                <th colspan="3">Informasi Tim</th>
-                <th colspan="2">Data Staff</th>
-                <th colspan="2">Data Pemain</th>
+                <td class="font-bold">Nama Tim</td>
+                <td class="text-center">:</td>
+                <td colspan="4" class="font-bold">{{ strtoupper($team->name) }}</td>
             </tr>
             <tr>
-                <th>Nama Tim</th>
-                <th>Asal Daerah</th>
-                <th>Penanggung Jawab</th>
-                <th>Nama Staff</th>
-                <th>Jabatan</th>
-                <th>Nama Pemain</th>
-                <th>No. Punggung</th>
+                <td class="font-bold">Asal Daerah</td>
+                <td class="text-center">:</td>
+                <td colspan="4">{{ $team->asal_daerah }}</td>
             </tr>
-        </thead>
-        <tbody>
-            @foreach ($teams as $team)
-                @php
-                    $staffs = $team->staffs;
-                    $players = $team->players;
-                    $maxRows = max($staffs->count(), $players->count(), 1);
-                @endphp
+            <tr>
+                <td class="font-bold">Penanggung Jawab</td>
+                <td class="text-center">:</td>
+                <td colspan="4">{{ $team->user->name ?? '-' }}</td>
+            </tr>
 
-                @for ($i = 0; $i < $maxRows; $i++)
-                    <tr>
-                        @if ($i === 0)
-                            <td class="team-name" rowspan="{{ $maxRows }}">{{ $team->name }}</td>
-                            <td rowspan="{{ $maxRows }}">{{ $team->asal_daerah }}</td>
-                            <td rowspan="{{ $maxRows }}">{{ $team->user->name ?? '-' }}</td>
-                        @endif
-                        <td>{{ $staffs[$i]->name ?? '-' }}</td>
-                        <td>{{ $staffs[$i]->position ?? '-' }}</td>
-                        <td>{{ $players[$i]->name ?? '-' }}</td>
-                        <td>{{ $players[$i]->back_number ?? '-' }}</td>
-                    </tr>
-                @endfor
-            @endforeach
-        </tbody>
-    </table>
+            {{-- DAFTAR STAFF HEADER --}}
+            <tr class="header-green text-center">
+                <td rowspan="{{ max(count($team->staffs), 1) + 1 }}" class="font-bold text-left">
+                    Daftar Staff
+                </td>
+                <td class="font-bold">No</td>
+                <td class="font-bold" colspan="3">Nama Staf</td>
+                <td class="font-bold">Jabatan</td>
+            </tr>
+
+            {{-- DAFTAR STAFF --}}
+            @forelse ($team->staffs as $sIdx => $staff)
+                <tr>
+                    <td class="text-center">{{ $sIdx + 1 }}</td>
+                    <td colspan="3">{{ $staff->name }}</td>
+                    <td>{{ $staff->position }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td class="text-center">-</td>
+                    <td colspan="4" class="text-center">Tidak ada data staff</td>
+                </tr>
+            @endforelse
+
+            {{-- DAFTAR PEMAIN HEADER --}}
+            <tr class="header-green text-center">
+                <td rowspan="{{ max(count($team->players), 1) + 1 }}" class="font-bold text-left">
+                    Daftar Pemain
+                </td>
+                <td class="font-bold">No</td>
+                <td class="font-bold" colspan="2">Nama Pemain</td>
+                <td class="font-bold" colspan="2">NIK</td>
+            </tr>
+
+            {{-- DAFTAR PEMAIN --}}
+            @forelse ($team->players as $pIdx => $player)
+                <tr>
+                    <td class="text-center">{{ $pIdx + 1 }}</td>
+                    <td colspan="2">{{ $player->name }}</td>
+                    <td colspan="2">{{ $player->nik ?? '-' }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td class="text-center">-</td>
+                    <td colspan="4" class="text-center">Tidak ada data pemain</td>
+                </tr>
+            @endforelse
+
+        </table>
+    @endforeach
+
 </body>
 
 </html>
