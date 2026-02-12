@@ -118,6 +118,30 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
             ]);
     }
 
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('downloadPdf')
+                ->label('Download PDF')
+                ->color('danger')
+                ->icon('heroicon-o-document-arrow-down')
+                ->action(function () {
+                    // Mengambil data team beserta relasinya agar efisien (Eager Loading)
+                    $teams = Team::with(['staffs', 'players', 'user'])->get();
+
+                    // Generate PDF dari view yang sudah Anda buat
+                    $pdf = Pdf::loadView('exports.laporan-pdf', [
+                        'teams' => $teams,
+                    ])->setPaper('a4', 'landscape'); // Landscape biasanya lebih cocok untuk tabel lebar
+
+                    // Download file
+                    return response()->streamDownload(function () use ($pdf) {
+                        echo $pdf->stream();
+                    }, 'laporan-tim-' . now()->format('Y-m-d') . '.pdf');
+                }),
+        ];
+    }
+
     // public static function canAccess(): bool
     // {
     //     return auth()->user()->hasRole('admin');
