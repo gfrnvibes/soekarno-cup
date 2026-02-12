@@ -6,6 +6,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard;
+use Filament\Support\Assets\Js;
 use Filament\Support\Enums\Width;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
@@ -35,6 +36,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->registration(CustomRegister::class)
+            ->passwordReset()
+            ->emailVerification()
             ->colors([
                 'primary' => Color::Red,
             ])
@@ -45,8 +48,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                // AccountWidget::class,
+                // FilamentInfoWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -77,6 +80,9 @@ class AdminPanelProvider extends PanelProvider
                         ->url(fn (): string => EditProfilePage::getUrl())
                         ->icon('heroicon-m-user-circle'),
                 ])
+            ->assets([
+                Js::make('html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+            ])
             ->sidebarCollapsibleOnDesktop()
             ->brandName('Soekarno Cup')
             ->brandLogo(asset('logo.png'))
