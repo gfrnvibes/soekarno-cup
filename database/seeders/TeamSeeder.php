@@ -38,7 +38,8 @@ class TeamSeeder extends Seeder
             $team = Team::create([
                 'user_id' => $user->id,
                 'name' => $teamName,
-                'is_verified' => true,
+                'asal_daerah' => fake()->city(),
+                'is_verified' => fake()->boolean(),
             ]);
 
             // 3. Buat 11 Pemain (CRUD Player) per Tim
@@ -48,7 +49,7 @@ class TeamSeeder extends Seeder
                     'name' => $faker->name('male'),
                     'nik' => $faker->nik(),
                     'back_number' => $faker->numberBetween(1, 99),
-                    'is_verified' => true,
+                    'is_verified' => fake()->boolean(),
                 ]);
                 // Catatan: Untuk Spatie Media Library (Dokumen Player), 
                 // biasanya dilakukan di Controller saat upload nyata.
@@ -61,7 +62,7 @@ class TeamSeeder extends Seeder
                     'team_id' => $team->id,
                     'name' => $faker->name('male'),
                     'position' => $pos,
-                    'is_verified' => true,
+                    'is_verified' => fake()->boolean(),
                 ]);
             }
         }
