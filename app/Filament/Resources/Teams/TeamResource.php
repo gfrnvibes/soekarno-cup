@@ -140,7 +140,32 @@ class TeamResource extends Resource
                     ->label('Surat Keputusan')
                     ->color('success')
                     ->icon('heroicon-o-arrow-down-tray')
-                    ->visible(fn (Team $record): bool => $record->is_verified)
+                    ->visible(function (?Team $record): bool {
+
+                        if (!$record || !$record->is_verified) {
+                            return false;
+                        }
+
+                        // Pastikan ada staff & player
+                        $hasStaff = $record->staffs()->exists();
+                        $hasPlayers = $record->players()->exists();
+
+                        if (!$hasStaff || !$hasPlayers) {
+                            return false;
+                        }
+
+                        // Cek apakah ada yang belum verified
+                        $hasUnverifiedStaff = $record->staffs()
+                            ->where('is_verified', false)
+                            ->exists();
+
+                        $hasUnverifiedPlayer = $record->players()
+                            ->where('is_verified', false)
+                            ->exists();
+
+                        return !$hasUnverifiedStaff && !$hasUnverifiedPlayer;
+                    })
+
                     ->action(function ($record) {
                         // Logika generate PDF
                         $pdf = Pdf::loadView('template-surat', ['record' => $record]);
@@ -215,7 +240,16 @@ class TeamResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return static::getModel()::where('is_verified', false)->count();
+        $user = auth()->user();
+        $query = static::getModel()::where('is_verified', false);
+
+        if (! $user->hasRole('admin')) {
+            $query->where('team_id', $user->team_id);
+        }
+
+        $count = $query->count();
+
+        return $count > 0 ? (string) $count : null;
     }
 
         public static function getNavigationBadgeTooltip(): ?string

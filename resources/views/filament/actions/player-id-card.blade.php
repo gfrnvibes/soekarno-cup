@@ -24,13 +24,11 @@
                         logging: false,
                         removeContainer: true,
                         onclone: (clonedDoc) => {
-                            // Ambil semua elemen di dalam dokumen kloning
                             const all = clonedDoc.querySelectorAll('*');
         
                             all.forEach(el => {
                                 const style = window.getComputedStyle(el);
         
-                                // 1. Perbaiki warna oklch (yang sering tidak terbaca html2canvas)
                                 if (style.color.includes('oklch')) {
                                     el.style.color = '#000000';
                                 }
@@ -41,44 +39,37 @@
                                     el.style.borderColor = '#e5e7eb';
                                 }
         
-                                // 2. Perbaiki transform (agar posisi tidak geser saat render)
-                                // Pastikan variabel menggunakan 'clonedDoc' atau 'el' yang sedang di-loop
                                 if (style.transform && style.transform !== 'none') {
                                     el.style.transform = 'none';
                                 }
                             });
                         }
                     });
+        
+                    console.log('Render selesai, menyiapkan file...');
+        
+                    const link = document.createElement('a');
+                    link.href = canvas.toDataURL('image/png');
+                    link.download = 'ID-Card-{{ $record->name }}-{{ $record->back_number }}.png';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+        
+                } catch (e) {
+                    console.error('Detail Error:', e);
+                    alert('Gagal: ' + e.message);
+                } finally {
+                    this.isDownloading = false;
                 }
-            });
-        
-        
-        console.log('Render selesai, menyiapkan file...');
-        
-        const link = document.createElement('a');
-        link.href = canvas.toDataURL('image/png');
-        link.download = 'ID-Card-{{ $record->name }}-{{ $record->back_number }}.png';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        }
-        catch (e) {
-            console.error('Detail Error:', e);
-            alert('Gagal: ' + e.message);
-        } finally {
-            this.isDownloading = false;
-        }
-        
-        }
-        }" class="flex flex-col items-center">
+            }
+        }"     style="
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        width:100%;
+    ">
 
-            <button @click="downloadCard()"
-                class="mb-6 px-6 py-2 bg-red-800 text-white rounded-lg font-bold shadow-lg hover:bg-red-900 transition-colors disabled:opacity-50"
-                :disabled="isDownloading">
-                <span x-show="!isDownloading">Download ID Card (PNG)</span>
-                <span x-show="isDownloading">Memproses...</span>
-            </button>
 
             <div id="id-card-wrapper"
                 style="
@@ -175,5 +166,31 @@
                 ">
                 </div>
             </div>
+
+<div style="width:100%; margin-top:24px; padding:0 20px 30px 20px;">
+    <button 
+        @click="downloadCard()"
+        :disabled="isDownloading"
+        style="
+            width:100%;
+            padding:16px 20px;
+            background-color:#6D9E51;
+            color:#ffffff;
+            font-weight:600;
+            font-size:16px;
+            border:none;
+            border-radius:12px;
+            cursor:pointer;
+            box-shadow:0 10px 25px rgba(0,0,0,0.2);
+            transition:all 0.3s ease;
+        "
+        onmouseover="this.style.backgroundColor='#BCD9A2'"
+        onmouseout="this.style.backgroundColor='#6D9E51'"
+    >
+        <span x-show="!isDownloading">Download ID Card (PNG)</span>
+        <span x-show="isDownloading">Memproses...</span>
+    </button>
+</div>
+
         </div>
     </div>

@@ -3,26 +3,27 @@
 namespace App\Filament\Resources\Players\Tables;
 
 use App\Models\Player;
-use Filament\Tables\Table;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Actions\ActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Tables\Grouping\Group;
-use Illuminate\Support\Facades\Auth;
-use Filament\Actions\BulkActionGroup;
 use Filament\Forms\Components\Select;
-use Filament\Support\Enums\Alignment;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\Textarea;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Notifications\Notification;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Contracts\Database\Eloquent\Builder;
+use Filament\Support\Enums\Alignment;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Grouping\Group;
+use Filament\Tables\Table;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class PlayersTable
 {
@@ -107,7 +108,7 @@ class PlayersTable
                     ->label('ID Card')
                     ->icon('heroicon-o-identification')
                     ->color('info')
-                    ->modalContent(function ($record): \Illuminate\Contracts\View\View {
+                    ->modalContent(function ($record): View {
                         return view('filament.actions.player-id-card', [
                             'record' => $record,
                         ]);
