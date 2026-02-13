@@ -68,10 +68,44 @@ class MyTeam extends Page implements HasForms
             Section::make('Identitas Tim')
                 ->schema([
 
-                    Callout::make('Tim Berhasil Diverifikasi!')
+                    Callout::make('Semua Data Berhasil Diverifikasi!')
                         ->description('Unduh Surat Keputusan di bawah.')
                         ->success()
-                        ->visible(fn (Team $record): bool => $record->is_verified)
+->visible(function (?Team $record): bool {
+
+    $user = auth()->user();
+
+    // 1. Kalau tidak ada record, user belum login, 
+    // atau team bukan milik user, atau team belum verified → sembunyikan
+    if (
+        !$record ||
+        !$user ||
+        $record->user_id !== $user->id ||
+        !$record->is_verified
+    ) {
+        return false;
+    }
+
+    // 2. Pastikan ada staff & player
+    $hasStaff = $record->staffs()->exists();
+    $hasPlayers = $record->players()->exists();
+
+    if (!$hasStaff || !$hasPlayers) {
+        return false;
+    }
+
+    // 3. Cek apakah ada yang belum verified (khusus team ini)
+    $hasUnverifiedStaff = $record->staffs()
+        ->where('is_verified', false)
+        ->exists();
+
+    $hasUnverifiedPlayer = $record->players()
+        ->where('is_verified', false)
+        ->exists();
+
+    return !$hasUnverifiedStaff && !$hasUnverifiedPlayer;
+})
+
                         ->actions([
                             Action::make('download')
                                 ->label('Unduh Surat')
@@ -110,10 +144,42 @@ class MyTeam extends Page implements HasForms
                                 ->placeholder('Masukkan nama penanggung jawab...'),
                         ]),
 
-                    Callout::make('Informasi Penting!')
-                        ->description('Setelah Tim Diverifikasi, Surat Keputusan dapat diunduh di halaman ini.')
+                    Callout::make('Setelah Tim, semua Staff, dan semua Pemain Diverifikasi, Surat Keputusan dapat diunduh di laman ini.')
+                        ->description(function (?Team $record): string {
+    if (!$record) return '';
+
+    $staffs = $record->staffs ?? collect();
+    $players = $record->players ?? collect();
+
+    // Logika Status
+    $teamStatus = $record->is_verified ? 'Sudah Diverifikasi' : 'Belum Diverifikasi';
+    
+    $staffStatus = ($staffs->isNotEmpty() && $staff->every(fn($s) => $s->is_verified)) 
+        ? 'Sudah Diverifikasi' 
+        : 'Belum Diverifikasi';
+        
+    $playerStatus = ($players->isNotEmpty() && $players->every(fn($p) => $p->is_verified)) 
+        ? 'Sudah Diverifikasi' 
+        : 'Belum Diverifikasi';
+
+    return "Status saat ini = Tim: {$teamStatus} | Staff: {$staffStatus} | Player: {$playerStatus}";
+})
                         ->info()
-                        ->visible(fn (Team $record): bool => !$record->is_verified)
+->visible(function (?Team $record): bool {
+    if (!$record) return false;
+
+    // Ambil data
+    $staffs = $record->staffs ?? collect();
+    $players = $record->players ?? collect();
+
+    // Cek status masing-masing
+    $teamVerified = (bool) $record->is_verified;
+    $allStaffVerified = $staffs->isNotEmpty() && $staffs->every(fn ($s) => $s->is_verified);
+    $allPlayersVerified = $players->isNotEmpty() && $players->every(fn ($p) => $p->is_verified);
+
+    // Visible HANYA JIKA ada salah satu yang bernilai FALSE
+    return !$teamVerified || !$allStaffVerified || !$allPlayersVerified;
+})
                         ->footerActionsAlignment(Alignment::End)
                 ])
         ];

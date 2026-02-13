@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Player;
+use App\Models\Staff;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 class Team extends Model
