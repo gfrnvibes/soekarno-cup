@@ -37,8 +37,18 @@ class CustomRegister extends Register
 
         $user->assignRole('akun_tim');
 
+        // Kalau ADMIN → auto verified
+        if ($user->hasRole('admin')) {
+            $user->markEmailAsVerified();
+        } else {
+            // User biasa → kirim email verifikasi
+            event(new Registered($user));
+        }
+
         Auth::login($user);
 
+        return $user;
+        
         // Notif ke admin (kalau ketemu)
         // if ($admin) {
         //     Notification::make()
@@ -56,7 +66,5 @@ class CustomRegister extends Register
         //         ->icon('heroicon-o-check-circle')
         //         ->sendToDatabase($user);
         // }
-
-        return $user;
     }
 }
