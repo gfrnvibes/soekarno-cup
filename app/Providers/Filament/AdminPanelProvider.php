@@ -87,7 +87,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Soekarno Cup')
             ->brandLogo(asset('logo.png'))
             ->brandLogoHeight('2rem')
-            ->favicon(asset('logo.png'))
+            ->favicon(asset('favicon.ico'))
             ->sidebarWidth('16rem');
 
     }
