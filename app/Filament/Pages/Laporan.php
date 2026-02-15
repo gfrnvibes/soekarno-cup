@@ -2,7 +2,6 @@
 
 namespace App\Filament\Pages;
 
-use AlperenErsoy\FilamentExport\Actions\FilamentExportHeaderAction;
 use App\Exports\TeamsExport;
 use App\Models\Team;
 use BackedEnum;
@@ -22,9 +21,6 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Facades\Excel;
-use Spatie\SimpleExcel\SimpleExcelWriter;
-use Symfony\Component\HttpFoundation\StreamedResponse;
-use UnitEnum;
 
 class Laporan extends Page implements HasForms, HasTable, HasActions
 {
@@ -124,23 +120,29 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
     {
         return [
             Action::make('downloadPdf')
-                ->label('Download PDF')
+                ->label('Export PDF')
                 ->color('danger')
                 ->icon('heroicon-o-arrow-down-tray')
-                ->action(function () {
-                    // Mengambil data team beserta relasinya agar efisien (Eager Loading)
-                    $teams = Team::with(['staffs', 'players', 'user'])->get();
+                ->url(route('teams.print'))
+->openUrlInNewTab()
+                // ->action(function () {
+                //         return redirect()->route('teams.print');
+                //     })
+                //     ->openUrlInNewTab()
 
-                    // Generate PDF dari view yang sudah Anda buat
-                    $pdf = Pdf::loadView('exports.laporan-pdf', [
-                        'teams' => $teams,
-                    ])->setPaper('a4', 'landscape'); // Landscape biasanya lebih cocok untuk tabel lebar
+                    // ->action(function () {
+                    //     $teams = Team::with(['staffs', 'players', 'user'])->get();
 
-                    // Download file
-                    return response()->streamDownload(function () use ($pdf) {
-                        echo $pdf->stream();
-                    }, 'laporan-tim-' . now()->format('Y-m-d') . '.pdf');
-                }),
+                    //     $pdf = Pdf::loadView('exports.laporan-pdf', [
+                    //         'teams' => $teams,
+                    //     ])->setPaper('a4', 'landscape'); 
+
+                    //     return response()->streamDownload(function () use ($pdf) {
+                    //         echo $pdf->stream();
+                    //     }, 'laporan-tim-' . now()->format('Y-m-d') . '.pdf');
+                    // })
+                    ,
+                    
             Action::make('exportExcel')
                 ->label('Export Excel')
                 ->color('success')
