@@ -59,10 +59,10 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
 
     public function hasVerifiedEmail(): bool
     {
-// Cek apakah user memiliki role 'admin'
-if ($this->hasRole('admin')) {
-    return true;
-}
+        // Cek apakah user memiliki role 'admin'
+        if ($this->hasRole('admin')) {
+            return true;
+        }
 
         // Untuk user lain, gunakan pengecekan standar Laravel (cek kolom email_verified_at)
         return $this->getEmailForVerification() && $this->email_verified_at !== null;

@@ -35,8 +35,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->registration(CustomRegister::class)
-            ->passwordReset()
+            // ->registration(CustomRegister::class)
+            // ->passwordReset()
             ->emailVerification()
             ->colors([
                 'primary' => Color::Red,

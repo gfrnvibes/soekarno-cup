@@ -35,15 +35,13 @@ class CustomRegister extends Register
             'password' => bcrypt($data['password']),
         ]);
 
-        $user->assignRole('akun_tim');
+        // $user->assignRole('akun_tim');
 
-        // Kalau ADMIN → auto verified
-        if ($user->hasRole('admin')) {
-            $user->markEmailAsVerified();
-        } else {
-            // User biasa → kirim email verifikasi
-            event(new Registered($user));
-        }
+        // if ($user->hasRole('admin')) {
+        //     $user->markEmailAsVerified();
+        // } else {
+        //     event(new Registered($user));
+        // }
 
         Auth::login($user);
 
