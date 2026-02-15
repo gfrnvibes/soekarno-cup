@@ -40,6 +40,6 @@ class DatabaseSeeder extends Seeder
         $admin->assignRole($adminRole);
 
         // 3. Jalankan TeamSeeder
-        $this->call(TeamSeeder::class);
+        // $this->call(TeamSeeder::class);
     }
 }
