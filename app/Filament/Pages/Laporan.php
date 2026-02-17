@@ -124,7 +124,7 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
                 ->color('danger')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->url(route('teams.print'))
-->openUrlInNewTab()
+                ->openUrlInNewTab()
                 // ->action(function () {
                 //         return redirect()->route('teams.print');
                 //     })
