@@ -21,15 +21,14 @@ class TeamSeeder extends Seeder
         
         $liga1Teams = [
             'Persija Jakarta', 'Persib Bandung', 'Persebaya Surabaya', 
-            'Arema FC', 'Bali United', 'PSM Makassar', 
-            'Borneo FC', 'Madura United', 'PSS Sleman', 'PSIS Semarang'
+            'Arema FC', 'Bali United', 'Borneo FC'
         ];
 
         foreach ($liga1Teams as $teamName) {
             // 1. Buat User untuk Login Tim
             $user = User::create([
                 'name' => "Official $teamName",
-                'email' => strtolower(str_replace(' ', '', $teamName)) . '@liga.com',
+                'email' => strtolower(str_replace(' ', '', $teamName)) . '@gmail.com',
                 'password' => bcrypt('password'),
             ]);
             $user->assignRole('akun_tim');
