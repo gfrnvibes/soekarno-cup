@@ -49,6 +49,9 @@ class TeamResource extends Resource
                         TextInput::make('name')
                             ->label('Nama Team')
                             ->required(),
+                        TextInput::make('asal_daerah')
+                            ->label('Asal Daerah')
+                            ->required(),
                         Select::make('user_id') // Pastikan menggunakan nama kolom foreign key (biasanya user_id)
                             ->label('Penanggung Jawab')
                             ->relationship(

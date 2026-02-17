@@ -14,6 +14,7 @@ class LatestStaff extends TableWidget
 {
     protected static ?int $sort = 3;
 
+
     public function table(Table $table): Table
     {
         return $table

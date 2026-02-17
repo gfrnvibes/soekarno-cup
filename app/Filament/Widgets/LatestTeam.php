@@ -14,6 +14,11 @@ class LatestTeam extends TableWidget
 {
     protected static ?int $sort = 2;
 
+    public static function canView(): bool
+    {
+        return auth()->user()->hasRole('admin');
+    }
+
     public function table(Table $table): Table
     {
         return $table
