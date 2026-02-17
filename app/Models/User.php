@@ -14,7 +14,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements HasMedia, MustVerifyEmail
+class User extends Authenticatable implements HasMedia
+    // , MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasRoles, InteractsWithMedia;
@@ -57,14 +58,14 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         $this->addMediaConversion('preview')->fit(Fit::Contain, 300, 300)->nonQueued();
     }
 
-    public function hasVerifiedEmail(): bool
-    {
-        // Cek apakah user memiliki role 'admin'
-        if ($this->hasRole('admin')) {
-            return true;
-        }
+    // public function hasVerifiedEmail(): bool
+    // {
+    //     // Cek apakah user memiliki role 'admin'
+    //     if ($this->hasRole('admin')) {
+    //         return true;
+    //     }
 
-        // Untuk user lain, gunakan pengecekan standar Laravel (cek kolom email_verified_at)
-        return $this->getEmailForVerification() && $this->email_verified_at !== null;
-    }
+    //     // Untuk user lain, gunakan pengecekan standar Laravel (cek kolom email_verified_at)
+    //     return $this->getEmailForVerification() && $this->email_verified_at !== null;
+    // }
 }
