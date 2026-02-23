@@ -2,25 +2,26 @@
 
 namespace App\Filament\Resources\Users;
 
-use UnitEnum;
-use BackedEnum;
+use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
-use Filament\Tables\Table;
-use Filament\Schemas\Schema;
+use BackedEnum;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Resources\Resource;
-use Filament\Actions\DeleteAction;
-use Filament\Support\Icons\Heroicon;
-use Filament\Actions\BulkActionGroup;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Forms\Components\DateTimePicker;
-use App\Filament\Resources\Users\Pages\ManageUsers;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use UnitEnum;
 
 class UserResource extends Resource
 {
@@ -35,23 +36,27 @@ class UserResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->required(),
-                TextInput::make('email')
-                    ->label('Email address')
-                    ->email()
-                    ->required(),
-                Select::make('roles')
-                    ->relationship('roles', 'name')
-                    ->multiple()
-                    ->preload()
-                    ->searchable()
-                    ->default('parent'),
-                DateTimePicker::make('email_verified_at'),
-                TextInput::make('password')
-                    ->password()
-                    ->revealable()
-                    ->required(),
+                Grid::make(1)->schema([
+                    TextInput::make('name')
+                        ->label('Nama')
+                        ->required(),
+                    TextInput::make('email')
+                        ->label('Email')
+                        ->email()
+                        ->required(),
+                    Select::make('roles')
+                        ->relationship('roles', 'name')
+                        ->label('Role / Peran')
+                        ->multiple()
+                        ->preload()
+                        ->searchable()
+                        ->default('akun_tim'),
+                    // DateTimePicker::make('email_verified_at'),
+                    TextInput::make('password')
+                        ->password()
+                        ->revealable()
+                        ->required(),
+                ])->columnSpanFull()
             ]);
     }
 
@@ -102,7 +107,8 @@ class UserResource extends Resource
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
+                EditAction::make()
+                    ->modalWidth('md'),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
