@@ -15,6 +15,7 @@ class ManageTeams extends ManageRecords
         return [
             CreateAction::make()
                 ->modalWidth('md')
+                ->label('Buat Tim Baru')
                 ->closeModalByClickingAway(false),
         ];
     }

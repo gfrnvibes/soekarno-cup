@@ -14,7 +14,9 @@ class ManageUsers extends ManageRecords
     {
         return [
             CreateAction::make()
-                ->closeModalByClickingAway(false),
+                ->modalWidth('md')
+                ->closeModalByClickingAway(false)
+                ->label('Buat User Baru'),
         ];
     }
 }
