@@ -1,0 +1,66 @@
+        * {
+            font-family: 'Google Sans', sans-serif;
+        }
+
+/* WARNA KHAS MERAH PDI */
+.bg-pdi {
+  background-color: #aa0000 !important;
+}
+
+.hero-section {
+  min-height: 100vh;
+  background: linear-gradient(
+    to right,
+    rgba(196,0,0,0.95) 0%,
+    rgba(196,0,0,0.85) 35%,
+    rgba(196,0,0,0.40) 70%,
+    rgba(196,0,0,0.10) 100%
+  ),
+  url('banner.jpg') center center / cover no-repeat;
+  padding-top: 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* HERO IMAGE STYLE */
+.hero-figure {
+  max-height: 500px;
+  z-index: 2;
+  position: relative;
+}
+
+/* DECORATIVE IMAGES */
+.flag-1 {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 120px;
+  opacity: 0.8;
+}
+
+.map-indo {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 180px;
+  opacity: 0.7;
+}
+
+/* BUTTON STYLE IMPROVEMENT */
+.btn-danger {
+  background-color: #c40000;
+  border-color: #c40000;
+}
+
+.btn-danger:hover {
+  background-color: #a00000;
+  border-color: #a00000;
+}
+
+/* RESPONSIVE TWEAK */
+@media (max-width: 768px) {
+  .flag-1,
+  .map-indo {
+    display: none;
+  }
+}
