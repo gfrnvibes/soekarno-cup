@@ -32,7 +32,7 @@ class ListPlayers extends ListRecords
 
         // Jika punya tim, tampilkan "Staff + Nama Tim", jika tidak ada tampilkan "Staff" saja
         return $teamName 
-            ? "Pemain {$teamName}" 
-            : "Pemain";
+            ? "Pendaftaran Pemain {$teamName}" 
+            : "Pendaftaran Pemain";
     }
 }

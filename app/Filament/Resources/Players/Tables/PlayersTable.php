@@ -33,6 +33,11 @@ class PlayersTable
         $isAdmin = $user->hasRole('admin');
 
         return $table
+                ->defaultSort('positions.name') // ini di table, bukan column
+        ->modifyQueryUsing(function ($query) {
+            $query->leftJoin('positions', 'players.position_id', '=', 'positions.id')
+                  ->select('players.*');
+        })
             ->defaultPaginationPageOption(50)
             ->defaultGroup('team.name')
             ->groups([
@@ -71,6 +76,8 @@ class PlayersTable
                     ->label('Posisi')
                     ->badge()
                     ->color('info')
+                    ->sortable()
+                    ->alignCenter()
                     ->tooltip(fn ($record) => $record->position->name),
                 TextColumn::make('back_number')
                     ->label('No. Punggung')
@@ -89,7 +96,8 @@ class PlayersTable
                     ->label('Verifikasi')
                     ->sortable()
                     ->alignCenter()
-                    ->boolean(),
+                    ->boolean()
+                    ->tooltip(fn ($record) => $record->is_verified ? 'Diverifikasi' : 'Belum Diverifikasi'),
                 TextColumn::make('verification_notes')
                     ->label('Catatan')
                     ->placeholder('Tidak ada')

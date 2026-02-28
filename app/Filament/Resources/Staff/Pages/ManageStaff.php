@@ -15,7 +15,7 @@ class ManageStaff extends ManageRecords
     {
         return [
             CreateAction::make()
-                ->label('Buat Staff Baru')
+                ->label('Buat Official Baru')
                 ->closeModalByClickingAway(false),
         ];
     }
@@ -35,7 +35,7 @@ class ManageStaff extends ManageRecords
 
         // Jika punya tim, tampilkan "Staff + Nama Tim", jika tidak ada tampilkan "Staff" saja
         return $teamName 
-            ? "Staff {$teamName}" 
-            : "Staff";
+            ? "Pendaftaran Official {$teamName}" 
+            : "Pendaftaran Official";
     }
 }

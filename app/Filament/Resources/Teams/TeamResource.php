@@ -46,6 +46,15 @@ class TeamResource extends Resource
             ->components([
                 Grid::make(1)
                     ->schema([
+                        // Select::make('competition_id')
+                        //     ->label('Kompetisi')
+                        //     ->relationship('competition', 'name')
+                        //     ->getOptionLabelFromRecordUsing(
+                        // fn ($record) => "{$record->season_year} - {$record->name}"
+                        //     )
+                        //     ->preload()
+                        //     ->searchable()
+                        //     ->required(),
                         TextInput::make('name')
                             ->label('Nama Team')
                             ->required(),
@@ -118,7 +127,8 @@ class TeamResource extends Resource
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
                     ->alignCenter()
-                    ->boolean(),
+                    ->boolean()
+                     ->tooltip(fn ($record) => $record->is_verified ? 'Diverifikasi' : 'Belum Diverifikasi'),
                 TextColumn::make('verification_notes')
                     ->label('Catatan')
                     ->placeholder('Tidak ada')
@@ -209,7 +219,6 @@ class TeamResource extends Resource
                                 ->label('Catatan / Alasan')
                                 ->placeholder('Masukkan alasan jika ditolak...')
                                 ->rows(3)
-                                ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
                                 ->helperText('Catatan ini akan dikirimkan/dilihat oleh player.')
                                 ->columnSpanFull(),
                         ])

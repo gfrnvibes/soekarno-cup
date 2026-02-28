@@ -47,7 +47,7 @@ class StaffResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Users;
     protected static ?int $navigationSort = 2;
-    protected static ?string $navigationLabel = 'Kelola Staff';
+    protected static ?string $navigationLabel = 'Pendaftaran Official Awal';
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
     
 
@@ -209,6 +209,7 @@ class StaffResource extends Resource
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
                     ->alignCenter()
+                    ->tooltip(fn ($record) => $record->is_verified ? 'Diverifikasi' : 'Belum Diverifikasi')
                     ->boolean(),
                 TextColumn::make('verification_notes')
                     ->label('Catatan')
