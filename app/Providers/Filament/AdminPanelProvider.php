@@ -88,7 +88,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('logo.png'))
             ->brandLogoHeight('2rem')
             ->favicon(asset('favicon.ico'))
-            ->sidebarWidth('16rem');
+            ->sidebarWidth('18rem');
 
     }
 }
