@@ -2,13 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Models\Player;
+use App\Models\Position;
+use App\Models\Staff;
 use App\Models\Team;
 use App\Models\User;
-use App\Models\Staff;
-use App\Models\Player;
 use Faker\Factory as Faker;
-use Illuminate\Database\Seeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
 
 class TeamSeeder extends Seeder
 {
@@ -42,16 +43,17 @@ class TeamSeeder extends Seeder
             ]);
 
             // 3. Buat 11 Pemain (CRUD Player) per Tim
+            $positionIds = Position::pluck('id')->toArray();
+
             for ($i = 1; $i <= 11; $i++) {
                 Player::create([
                     'team_id' => $team->id,
+                    'position_id' => fake()->randomElement($positionIds),
                     'name' => $faker->name('male'),
                     'nik' => $faker->nik(),
                     'back_number' => $faker->numberBetween(1, 99),
                     'is_verified' => fake()->boolean(),
                 ]);
-                // Catatan: Untuk Spatie Media Library (Dokumen Player), 
-                // biasanya dilakukan di Controller saat upload nyata.
             }
 
             // 4. Buat 3 Staf per Tim
