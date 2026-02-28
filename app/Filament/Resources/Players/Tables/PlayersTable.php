@@ -52,7 +52,7 @@ class PlayersTable
                     ->label('Tim')
                     ->badge()
                     ->searchable()
-                    ->toggleable()
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->hidden(!$isAdmin),
                     
                 SpatieMediaLibraryImageColumn::make('foto')
@@ -66,7 +66,12 @@ class PlayersTable
                 TextColumn::make('nik')
                     ->label('NIK')
                     ->searchable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('position.code')
+                    ->label('Posisi')
+                    ->badge()
+                    ->color('info')
+                    ->tooltip(fn ($record) => $record->position->name),
                 TextColumn::make('back_number')
                     ->label('No. Punggung')
                     ->alignCenter()
@@ -78,7 +83,8 @@ class PlayersTable
                     ->limit(3)
                     ->overlap(4)
                     ->remainingTextBadge(true)
-                    ->imageGallery(),
+                    ->imageGallery()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
                     ->sortable()
@@ -88,7 +94,7 @@ class PlayersTable
                     ->label('Catatan')
                     ->placeholder('Tidak ada')
                     ->limit(20)
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Dibuat pada')
                     ->dateTime('d/m/y, H:i')

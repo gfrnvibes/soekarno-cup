@@ -14,6 +14,7 @@ class Player extends Model implements HasMedia
 
     protected $fillable = [
         'team_id', 
+        'position_id',
         'name', 
         'nik', 
         'back_number',
@@ -29,6 +30,11 @@ class Player extends Model implements HasMedia
     public function team()
     {
         return $this->belongsTo(Team::class);
+    }
+
+    public function position()
+    {
+        return $this->belongsTo(Position::class);
     }
 
     public function registerMediaConversions(?Media $media = null): void

@@ -22,11 +22,10 @@ class PlayerForm
 
         return $schema
             ->components([
-                Grid::make(2) 
-                    ->schema([
-                        Section::make('Informasi Pemain')
-                            ->columnSpan(1)
-                            ->schema([
+                Grid::make(1)->schema([
+                    Section::make('Informasi Pemain')
+                        ->schema([
+                            Grid::make(3)->schema([
                                 Select::make('team_id')
                                     ->label('Tim')
                                     ->relationship('team', 'name')
@@ -52,26 +51,46 @@ class PlayerForm
                                         'digits' => 'NIK harus terdiri dari 16 digit.',
                                         'regex' => 'NIK hanya boleh berisi angka.',
                                     ]),
-                                TextInput::make('back_number')
-                                    ->label('Nomor Punggung')
-                                    ->required()
-                                    ->numeric()
-                                    ->minValue(1)
-                                    ->maxValue(99)
-                                    ->rule('integer'),
-                                Toggle::make('is_verified')
-                                    ->label('Verifikasi')
-                                    ->onColor('success')
-                                    ->offColor('danger')
-                                    ->onIcon(Heroicon::CheckBadge)
-                                    ->offIcon(Heroicon::XCircle)
-                                    ->hidden(!$isAdmin)
-                                    ->required(),
                             ]),
-
-                        Section::make('Berkas Pendukung')
-                            ->columnSpan(1)
-                            ->schema([
+                            Grid::make(3)
+                                ->schema([
+                                    Select::make('position_id')
+                                        ->label('Posisi')
+                                        ->relationship('position', 'code')
+                                        ->getOptionLabelFromRecordUsing(
+                                            fn ($record) => "{$record->code} ({$record->name})"
+                                        )
+                                        ->preload()
+                                        ->searchable()
+                                        ->required()
+                                        ->native(false)
+                                        ->createOptionForm([
+                                            TextInput::make('code')
+                                                ->required(),
+                                            TextInput::make('name')
+                                                ->required(),
+                                        ]),
+                                    TextInput::make('back_number')
+                                        ->label('Nomor Punggung')
+                                        ->required()
+                                        ->numeric()
+                                        ->minValue(1)
+                                        ->maxValue(99)
+                                        ->rule('integer'),
+                                    Select::make('is_verified')
+                                        ->label('Verifikasi')
+                                        ->options([
+                                            '1' => 'Ya, Verifikasi Sekarang',
+                                            '0' => 'Tidak, Verifikasi Nanti',
+                                        ])
+                                        ->required()
+                                        ->native(false)
+                                ]),
+                        ]),
+    
+                    Section::make('Berkas Pendukung')
+                        ->schema([
+                            Grid::make(2)->schema([
                                 SpatieMediaLibraryFileUpload::make('foto')
                                     ->label('Foto')
                                     ->maxSize(2048)
@@ -95,8 +114,9 @@ class PlayerForm
                                     ->conversion('preview')
                                     ->disk('local')
                                     ->conversionsDisk('local'),
-                            ]),
-                    ])->columnSpanFull()
+                            ])
+                        ]),
+                ])->columnSpanFull()
             ]);
     }
 }
