@@ -11,6 +11,7 @@ class Team extends Model
 {
         protected $fillable = [
             'user_id',
+            // 'competition_id',
             'name',
             'asal_daerah',
             'verification_notes',
@@ -38,4 +39,9 @@ class Team extends Model
         {
             return $this->hasMany(Player::class);
         }
+
+        // public function competition()
+        // {
+        //     return $this->belongsTo(Competition::class);
+        // }
 }
