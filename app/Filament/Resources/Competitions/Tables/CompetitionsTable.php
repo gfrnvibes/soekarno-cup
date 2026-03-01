@@ -48,15 +48,17 @@ class CompetitionsTable
                     ->date('d M Y')
                     ->sortable(),
 
-                IconColumn::make('is_active')
+                TextColumn::make('is_active')
                     ->label('Status')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-check-circle')
-                    ->falseIcon('heroicon-o-x-circle')
-                    ->trueColor('success')
-                    ->falseColor('danger')
-                    ->alignCenter()
-                    ->tooltip(fn ($record) => $record->is_active ? 'Aktif' : 'Tidak Aktif'),
+                    ->badge()
+                    ->color(fn ($state): string => match ((string) $state) {
+                        '0' => 'gray',
+                        '1' => 'success',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn ($state) => $state ? 'Aktif' : 'Tidak Aktif'),
+
+                    //  Pendaftaran Tim, Sedang Berlangsung, Belum Dimulai
 
                 // ColorColumn::make('theme_color')
                 //     ->label('Tema'),
