@@ -18,8 +18,9 @@ class CompetitionResource extends Resource
 {
     protected static ?string $model = Competition::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
-    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Trophy;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquare3Stack3d;
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Square3Stack3d;
+    protected static ?string $navigationLabel = 'Kelola Kompetisi';
 
     public static function canAccess(): bool
     {
