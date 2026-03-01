@@ -4,6 +4,13 @@ namespace App\Filament\Pages;
 
 use App\Models\Competition;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Actions\Contracts\HasActions;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -12,13 +19,16 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 
-class RegisterCompetition extends Page implements HasTable 
+class RegisterCompetition extends Page implements HasTable, HasActions, HasForms
 {
     use InteractsWithTable;
+    use InteractsWithActions;
+    use InteractsWithForms;
+    
     protected string $view = 'filament.pages.register-competition';
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
-    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Trophy;
-
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquaresPlus;
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::SquaresPlus;
+    protected static ?string $navigationLabel = 'Pendaftaran Kompetisi';
 
     public $competitions;
     public $registrations;
@@ -76,14 +86,38 @@ class RegisterCompetition extends Page implements HasTable
             ->get();
     }
 
-    public function register($competitionId)
+    public function registerAction(): Action
+        {
+            return Action::make('register')
+                ->label('Daftar Sekarang')
+                ->modalHeading('Konfirmasi Pendaftaran')
+                ->modalDescription('Apakah Anda yakin ingin mendaftar di kompetisi ini?')
+                ->modalSubmitActionLabel('Ya, Daftar')
+                ->color('success')
+                // Menambahkan Form di dalam Modal (Syarat & Ketentuan)
+                ->form([
+                    Checkbox::make('terms')
+                        ->label('Saya menyetujui syarat dan ketentuan yang berlaku dalam kompetisi ini.')
+                        ->required()
+                ])
+                ->action(function (array $arguments) {
+                    $competitionId = $arguments['competition'];
+                    
+            $team = Auth::user()->team;
+
+            $team->competitions()->syncWithoutDetaching([
+                $competitionId => ['is_approved' => false]
+            ]);
+
+            Notification::make()
+                ->title('Berhasil Mendaftar')
+                ->success()
+                ->send();
+            });
+    }
+    
+    public static function canAccess(): bool
     {
-        $team = Auth::user()->team;
-
-        $team->competitions()->syncWithoutDetaching([
-            $competitionId => ['is_approved' => false]
-        ]);
-
-        $this->dispatch('notify', type: 'success', message: 'Berhasil daftar!');
-    }     
+        return auth()->user()->hasRole('akun_tim');
+    }
 }
