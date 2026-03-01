@@ -48,7 +48,7 @@ class StaffResource extends Resource
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Users;
     protected static ?int $navigationSort = 2;
     protected static ?string $navigationLabel = 'Pendaftaran Official Awal';
-    protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
+    protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
     
 
     public static function form(Schema $schema): Schema

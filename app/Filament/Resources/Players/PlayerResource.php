@@ -27,7 +27,7 @@ class PlayerResource extends Resource
     protected static ?int $navigationSort = 3;
     protected static ?string $navigationLabel = 'Pendaftaran Pemain Awal';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
+    protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
 
     public static function getNavigationBadgeTooltip(): ?string
     {
