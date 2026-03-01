@@ -37,8 +37,13 @@ class TeamResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::UserGroup;
     protected static ?int $navigationSort = 1;
-    protected static ?string $label = 'Kelola Tim';
-    protected static string|UnitEnum|null $navigationGroup = 'Kelola Tim';
+    protected static ?string $label = 'Pendaftaran Tim Awal';
+    protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()->hasRole('admin');
+    }
 
     public static function form(Schema $schema): Schema
     {
