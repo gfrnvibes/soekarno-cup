@@ -6,6 +6,7 @@ use App\Models\Player;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Team extends Model
 {
@@ -40,8 +41,10 @@ class Team extends Model
             return $this->hasMany(Player::class);
         }
 
-        // public function competition()
-        // {
-        //     return $this->belongsTo(Competition::class);
-        // }
+        public function competitions(): BelongsToMany
+        {
+            return $this->belongsToMany(Competition::class)
+                ->withPivot('is_approved')
+                ->withTimestamps();
+        }
 }
