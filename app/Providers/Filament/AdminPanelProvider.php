@@ -34,6 +34,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
             ->registration(CustomRegister::class)
             // ->passwordReset()
@@ -88,7 +89,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('logo.png'))
             ->brandLogoHeight('2rem')
             ->favicon(asset('favicon.ico'))
-            ->sidebarWidth('18rem');
+            ->sidebarWidth('20rem');
 
     }
 }
