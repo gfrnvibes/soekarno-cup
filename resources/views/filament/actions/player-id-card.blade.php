@@ -137,16 +137,16 @@
                     <h2 style="font-size: 22px; font-weight: 800; color: #000000;">
                         {{ $record->name }}
                     </h2>
-                    {{-- <p style="color: #800000; font-weight: 700; letter-spacing: 2px;">PEMAIN</p> --}}
+                    <p style="color: #800000; font-weight: 700; letter-spacing: 2px;">PEMAIN</p>
 
-                    <div style="margin-top: 20px; border-top: 1px solid #cbd5e1; padding-top: 15px; text-align: left;">
-                        <div style="display: flex; justify-content: space-between;">
-                            <span style="color: #64748b;">NIK</span>
-                            <span style="font-weight: 700;">{{ $record->nik }}</span>
-                        </div>
+                    <div style="display:flex; justify-content:space-between; align-items: center;">
+                        <span style="color:#64748b; font-weight: 500;">Posisi</span>
+                        <span style="font-weight:900; font-size: 24px; color: #800000;">
+                            {{ $record->position->code }}
+                        </span>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items: center;">
-                        <span style="color:#64748b; font-weight: 500;">NO. PUNGGUNG</span>
+                        <span style="color:#64748b; font-weight: 500;">No. Punggung</span>
                         <span style="font-weight:900; font-size: 24px; color: #800000;">
                             {{ $record->back_number }}
                         </span>
