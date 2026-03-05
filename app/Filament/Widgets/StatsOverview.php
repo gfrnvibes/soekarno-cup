@@ -18,7 +18,7 @@ class StatsOverview extends StatsOverviewWidget
     {
         return [
             'sm' => 6,
-            'md' => 6,
+            'md' => 4,
             'xl' => 6,
         ];
     }
@@ -33,19 +33,16 @@ class StatsOverview extends StatsOverviewWidget
         $playerBase = Player::query();
 
         if (! $isAdmin && $user) {
-            // Team: filter by user_id if column exists
             if (Schema::hasColumn((new Team)->getTable(), 'user_id')) {
                 $teamBase->where('user_id', $user->id);
             }
 
-            // Staff: prefer direct user_id, otherwise filter by related team.user_id
             if (Schema::hasColumn((new Staff)->getTable(), 'user_id')) {
                 $staffBase->where('user_id', $user->id);
             } elseif (Schema::hasColumn((new Staff)->getTable(), 'team_id')) {
                 $staffBase->whereHas('team', fn($q) => $q->where('user_id', $user->id));
             }
 
-            // Player: prefer direct user_id, otherwise filter by related team.user_id
             if (Schema::hasColumn((new Player)->getTable(), 'user_id')) {
                 $playerBase->where('user_id', $user->id);
             } elseif (Schema::hasColumn((new Player)->getTable(), 'team_id')) {
