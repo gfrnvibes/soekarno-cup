@@ -9,6 +9,7 @@ use App\Filament\Resources\Competitions\Schemas\CompetitionForm;
 use App\Filament\Resources\Competitions\Tables\CompetitionsTable;
 use App\Models\Competition;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -21,6 +22,8 @@ class CompetitionResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquare3Stack3d;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Square3Stack3d;
     protected static ?string $navigationLabel = 'Kelola Kompetisi';
+    protected static ?int $navigationSort = 2;
+     protected static string|UnitEnum|null $navigationGroup = 'Kelola Kompetisi';
 
     public static function canAccess(): bool
     {

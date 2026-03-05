@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Competitions\Pages;
 use App\Filament\Resources\Competitions\CompetitionResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ListCompetitions extends ListRecords
 {
@@ -13,7 +14,11 @@ class ListCompetitions extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Buat Kompetisi Baru'),
         ];
     }
+
+
+
 }
