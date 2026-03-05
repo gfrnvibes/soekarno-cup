@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 class LatestStaff extends TableWidget
 {
     protected static ?int $sort = 3;
-
+    protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
     {
@@ -22,7 +22,7 @@ class LatestStaff extends TableWidget
             ->query(fn (): Builder => Staff::query()
                 ->where('is_verified', false)
                 ->latest()
-                ->limit(5)
+                ->take(5)
             )
             ->columns([
                 TextColumn::make('name')

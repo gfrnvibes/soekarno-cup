@@ -21,7 +21,7 @@ class LatestPlayer extends TableWidget
             ->query(fn (): Builder => Player::query()
                 ->where('is_verified', false)
                 ->latest()
-                ->limit(5)
+                ->take(5)
             )
             ->columns([
                 TextColumn::make('team.name')
