@@ -3,10 +3,19 @@
 namespace App\Filament\Pages;
 
 use App\Models\Competition;
+use App\Models\CompetitionTeam;
+use App\Models\Player;
+use App\Models\Staff;
+use App\Models\Team;
 use BackedEnum;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -17,7 +26,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Auth;
+use UnitEnum;
 
 class RegisterCompetition extends Page implements HasTable, HasActions, HasForms
 {
@@ -29,95 +40,146 @@ class RegisterCompetition extends Page implements HasTable, HasActions, HasForms
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquaresPlus;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::SquaresPlus;
     protected static ?string $navigationLabel = 'Pendaftaran Kompetisi';
-
-    public $competitions;
-    public $registrations;
+    protected static ?string $slug = 'competition-registration-team';
+    protected static ?int $navigationSort = 1;
+    protected static string|UnitEnum|null $navigationGroup = 'Kelola Kompetisi';
 
     public function table(Table $table): Table
     {
         return $table
-            ->query(
-                auth()->user()
-                    ->team
-                    ->competitions()
-                    ->getQuery()
-            )
+            ->emptyStateHeading('Belum ada Tim Mendaftar')
+            ->emptyStateDescription('akan muncul di sini.')
+            ->query(CompetitionTeam::query())
             ->columns([
-                TextColumn::make('name')
-                    ->label('Kompetisi')
+
+                TextColumn::make('team.name')
+                    ->label('Nama Tim')
+                    ->searchable(),
+                
+                TextColumn::make('competition.name')
+                    ->label('Nama Kompetisi')
                     ->searchable(),
 
-                    TextColumn::make('season_year')
+                TextColumn::make('competition.season_year')
                     ->label('Musim'),
 
-                    TextColumn::make('level')
-                        ->label('Level')
-                        ->badge()
-                        ->color('primary'),
-
-                TextColumn::make('is_active')
-                    ->label('Status Kompetisi')
+                TextColumn::make('competition.level')
+                    ->label('Tingkat')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => $state ? 'Sedang Berlangsung' : 'Selesai / Tutup')
-                    ->colors([
-                        'success' => true,
-                        'danger' => false,
-                    ]),
+                    ->color('primary'),
+
+                // TextColumn::make('competition.is_active')
+                //     ->label('Status Kompetisi')
+                //     ->badge()
+                //     ->formatStateUsing(fn ($state) => $state ? 'Sedang Berlangsung' : 'Selesai / Tutup')
+                //     ->colors([
+                //         'success' => true,
+                //         'danger' => false,
+                //     ])                    
+                //     ->icon(fn (?string $state): string => match ($state) {
+                //         '1' => 'heroicon-s-signal',
+                //         default => 'heroicon-s-minus-circle', 
+                //     })
+                //     ,
 
                 TextColumn::make('is_approved')
                     ->label('Status Persetujuan')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => $state ? 'Disetujui' : 'Pending')
-                    ->colors([
-                        'success' => true,
-                        'warning' => false,
-                    ]),
-            ]);
-    }
+                    ->formatStateUsing(fn ($state) => $state ? 'Disetujui' : 'Menunggu Persetujuan')
+                    ->color(fn (string $state): string => match ($state) {
+                        '0' => 'gray',
+                        '1' => 'success',
+                    })
+                    ->icon(fn (?string $state): string => match ($state) {
+                        '1' => 'heroicon-s-check-circle',
+                        default => 'heroicon-s-x-circle', 
+                    })
+                    ,
+            ])
+            ->recordActions([
+                Action::make('Setujui')
+                    ->action(function (CompetitionTeam $record) {
+                        $record->is_approved = true;
+                        $record->save();
+                    })
+                    ->icon('heroicon-s-check-circle')
+                    ->color('success')
+                    ->hidden(fn (CompetitionTeam $record): bool => $record->is_approved),
+                Action::make('Tolak')
+                    ->action(function (CompetitionTeam $record) {
+                        $record->is_approved = false;
+                        $record->save();
+                    })
+                    ->icon('heroicon-s-x-circle')
+                    ->color('danger')
+                    ->visible(fn (CompetitionTeam $record): bool => $record->is_approved),
+                ActionGroup::make([
+                    Action::make('pdf')
+                        ->label('Unduh SK')
+                        ->color('success')
+                        ->icon('heroicon-o-arrow-down-tray')
+                        ->visible(function ($record): bool {
+                            $team = $record instanceof Team ? $record : $record->team;
 
-    public function mount()
-    {
-        $this->competitions = Competition::latest()->get();
+                            if (!$team || !$team->is_verified) {
+                                return false;
+                            }
 
-        $this->registrations = Auth::user()
-            ->team
-            ->competitions()
-            ->withPivot('is_approved')
-            ->get();
-    }
+                            $hasStaff = $team->staffs()->exists();
+                            $hasPlayers = $team->players()->exists();
 
-    public function registerAction(): Action
-        {
-            return Action::make('register')
-                ->label('Daftar Sekarang')
-                ->modalHeading('Konfirmasi Pendaftaran')
-                ->modalDescription('Apakah Anda yakin ingin mendaftar di kompetisi ini?')
-                ->modalSubmitActionLabel('Ya, Daftar')
-                ->color('success')
-                // Menambahkan Form di dalam Modal (Syarat & Ketentuan)
-                ->form([
-                    Checkbox::make('terms')
-                        ->label('Saya menyetujui syarat dan ketentuan yang berlaku dalam kompetisi ini.')
-                        ->required()
+                            if (!$hasStaff || !$hasPlayers) {
+                                return false;
+                            }
+
+                            $hasUnverifiedStaff = $team->staffs()
+                                ->where('is_verified', false)
+                                ->exists();
+
+                            $hasUnverifiedPlayer = $team->players()
+                                ->where('is_verified', false)
+                                ->exists();
+
+                            $isApprovedInCompetition = $record->is_approved; 
+
+                            return !$hasUnverifiedStaff && !$hasUnverifiedPlayer && $isApprovedInCompetition;
+                        })
+                        ->action(function ($record) {
+                            $team = $record instanceof Team ? $record : $record->team;
+                            
+                            $pdf = Pdf::loadView('template-surat', ['record' => $team]);
+                            
+                            return response()->streamDownload(function () use ($pdf) {
+                                echo $pdf->output();
+                            }, "surat-{$team->id}.pdf");
+                        }),
+                     DeleteAction::make()
                 ])
-                ->action(function (array $arguments) {
-                    $competitionId = $arguments['competition'];
-                    
-            $team = Auth::user()->team;
-
-            $team->competitions()->syncWithoutDetaching([
-                $competitionId => ['is_approved' => false]
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
             ]);
-
-            Notification::make()
-                ->title('Berhasil Mendaftar')
-                ->success()
-                ->send();
-            });
     }
-    
+
     public static function canAccess(): bool
     {
-        return auth()->user()->hasRole('akun_tim');
+        return auth()->user()->hasRole('admin');
+    }
+
+    public function getTitle(): string | Htmlable
+    {
+        return __('Pendaftaran Kompetisi');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return CompetitionTeam::where('is_approved', false)->count();
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Jumlah yang belum disetujui';
     }
 }
