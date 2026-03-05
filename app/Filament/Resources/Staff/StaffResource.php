@@ -46,7 +46,7 @@ class StaffResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Users;
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
     protected static ?string $navigationLabel = 'Pendaftaran Official Awal';
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
     
@@ -82,14 +82,15 @@ class StaffResource extends Resource
                                     ->label('Jabatan')
                                     ->required(),
         
-                                Toggle::make('is_verified')
-                                    ->hidden(!$isAdmin)
+                                Select::make('is_verified')
                                     ->label('Verifikasi')
-                                    ->onColor('success')
-                                    ->offColor('danger')
-                                    ->offIcon(Heroicon::XCircle)
-                                    ->onIcon(Heroicon::CheckBadge)
-                                    ->required(),
+                                    ->options([
+                                        '1' => 'Ya, Verifikasi Sekarang',
+                                        '0' => 'Tidak, Verifikasi Nanti',
+                                    ])
+                                    ->required()
+                                    ->native(false)
+                                    ->visible(fn () => $isAdmin)
                                     
                             ])->columnSpanFull()
                 ]),
@@ -262,15 +263,12 @@ class StaffResource extends Resource
                                 ->label('Catatan / Alasan')
                                 ->placeholder('Masukkan alasan jika ditolak...')
                                 ->rows(3)
-                                // Logika default value sesuai permintaan Anda
-                                ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
-                                ->helperText('Catatan ini akan dikirimkan/dilihat oleh player.')
                                 ->columnSpanFull(),
                         ])
                         ->action(function (Staff $record, array $data): void {
                             $record->update([
                                 'is_verified' => $data['is_verified'],
-                                'verification_note' => $data['verification_note'], // Pastikan kolom ini ada di database
+                                'verification_note' => $data['verification_note'],
                             ]);
                         })
                         ->successNotificationTitle('Status verifikasi berhasil diperbarui'),
@@ -283,7 +281,12 @@ class StaffResource extends Resource
                             'record' => $record,
                         ]);
                     })
-                    ->visible(fn (Staff $record): bool => $record->is_verified)
+                    ->visible(fn (Staff $record): bool => 
+                        $record->is_verified &&
+                        $record->team->competitions()
+                            ->wherePivot('is_approved', true)
+                            ->exists()
+                    )
                     ->modalWidth('md')
                     ->modalSubmitAction(false)
                     ->modalFooterActions([]),
@@ -305,17 +308,11 @@ class StaffResource extends Resource
                             ->label('Verifikasi Massal')
                             ->icon('heroicon-o-check-badge')
                             ->color('success')
-                            // Menampilkan modal konfirmasi sebelum eksekusi
                             ->requiresConfirmation()
                             ->modalIcon('heroicon-o-exclamation-triangle')
-                            ->modalIconColor('warning')
-                            
-                            // Menampilkan jumlah staff di judul
-                            ->modalHeading(fn (Collection $records): string => "Verifikasi " . $records->count() . " Staff")
-                            
-                            // Deskripsi dengan peringatan (hanya memproses yang is_verified = false)
-                            ->modalDescription('Sistem hanya akan memproses staff yang belum terverifikasi. Catatan yang Anda tulis akan diterapkan ke semua staff terpilih.')
-                            
+                            ->modalIconColor('warning')                            
+                            ->modalHeading(fn (Collection $records): string => "Verifikasi " . $records->count() . " Staff")                           
+                            ->modalDescription('Sistem hanya akan memproses staff yang belum terverifikasi. Catatan yang Anda tulis akan diterapkan ke semua staff terpilih.')                                    
                             ->form([
                                 Select::make('is_verified')
                                     ->label('Status Baru')
@@ -330,12 +327,10 @@ class StaffResource extends Resource
                                 Textarea::make('verification_note')
                                     ->label('Catatan / Alasan')
                                     ->rows(3)
-                                    // Default value jika status ditolak
                                     ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
                                     ->columnSpanFull(),
                             ])
                             ->action(function (Collection $records, array $data): void {
-                                // Hanya memproses record yang is_verified-nya masih false
                                 $filteredRecords = $records->where('is_verified', false);
 
                                 $filteredRecords->each(function (Staff $staff) use ($data) {
@@ -345,14 +340,13 @@ class StaffResource extends Resource
                                     ]);
                                 });
 
-                                // Memberikan notifikasi sesuai jumlah yang benar-benar terupdate
                                 $count = $filteredRecords->count();
                                 if ($count > 0) {
                                     Notification::make()
                                         ->title("$count Player berhasil diperbarui")
                                         ->success()
                                         ->send();
-                                } else {
+                                } else {    
                                     Notification::make()
                                         ->title("Tidak ada data yang perlu diperbarui")
                                         ->warning()
