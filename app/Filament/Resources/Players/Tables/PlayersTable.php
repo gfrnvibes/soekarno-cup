@@ -127,7 +127,12 @@ class PlayersTable
                             'record' => $record,
                         ]);
                     })
-                    ->visible(fn (Player $record): bool => $record->is_verified)
+                    ->visible(fn (Player $record): bool => 
+                        $record->is_verified &&
+                        $record->team->competitions()
+                            ->wherePivot('is_approved', true)
+                            ->exists()
+                    )
                     ->modalWidth('md')
                     ->modalSubmitAction(false)
                     ->modalFooterActions([]),
