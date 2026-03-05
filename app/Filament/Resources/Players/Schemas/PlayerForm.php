@@ -30,11 +30,8 @@ class PlayerForm
                                     ->label('Tim')
                                     ->relationship('team', 'name')
                                     ->required()
-                                    // 1. Admin bisa pilih, tapi User biasa akan terkunci (disabled)
                                     ->disabled(!$isAdmin) 
-                                    // 2. Penting: Agar data tetap terkirim ke DB saat save meski di-disable
                                     ->dehydrated(true) 
-                                    // 3. Set default ke tim milik user tersebut jika dia bukan admin
                                     ->default(fn () => !$isAdmin ? $userTeamId : null)
                                     ->searchable()
                                     ->preload(),
@@ -64,12 +61,13 @@ class PlayerForm
                                         ->searchable()
                                         ->required()
                                         ->native(false)
-                                        ->createOptionForm([
-                                            TextInput::make('code')
-                                                ->required(),
-                                            TextInput::make('name')
-                                                ->required(),
-                                        ]),
+                                        // ->createOptionForm([
+                                        //     TextInput::make('code')
+                                        //         ->required(),
+                                        //     TextInput::make('name')
+                                        //         ->required(),
+                                        // ])
+                                        ,
                                     TextInput::make('back_number')
                                         ->label('Nomor Punggung')
                                         ->required()
@@ -85,6 +83,7 @@ class PlayerForm
                                         ])
                                         ->required()
                                         ->native(false)
+                                        ->visible(fn () => $isAdmin),
                                 ]),
                         ]),
     
