@@ -155,7 +155,7 @@ class MyRegistrationCompetition extends Page implements HasTable, HasActions, Ha
 
     public static function canAccess(): bool
     {
-        return auth()->user()->hasRole('akun_tim');
+        return auth()->user()->hasRole('user');
     }
 
     public function getTitle(): string | Htmlable

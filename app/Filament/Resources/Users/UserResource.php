@@ -55,7 +55,7 @@ class UserResource extends Resource
                         ->multiple()
                         ->preload()
                         ->searchable()
-                        ->default('akun_tim'),
+                        ->default('user'),
                     // DateTimePicker::make('email_verified_at'),
                     TextInput::make('password')
                         ->password()

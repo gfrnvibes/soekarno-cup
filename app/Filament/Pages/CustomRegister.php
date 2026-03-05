@@ -35,7 +35,7 @@ class CustomRegister extends Register
             'password' => bcrypt($data['password']),
         ]);
 
-        $user->assignRole('akun_tim');
+        $user->assignRole('user');
 
         // if ($user->hasRole('admin')) {
         //     $user->markEmailAsVerified();

@@ -32,7 +32,7 @@ class TeamSeeder extends Seeder
                 'email' => strtolower(str_replace(' ', '', $teamName)) . '@gmail.com',
                 'password' => bcrypt('password'),
             ]);
-            $user->assignRole('akun_tim');
+            $user->assignRole('user');
 
             // 2. Buat Data Tim
             $team = Team::create([

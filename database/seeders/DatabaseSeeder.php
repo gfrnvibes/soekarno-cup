@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
 
         // 1. Buat Roles
         $adminRole = Role::create(['name' => 'admin']);
-        $teamRole = Role::create(['name' => 'akun_tim']);
+        $teamRole = Role::create(['name' => 'user']);
 
         // 2. Buat Admin Utama
         $admin = User::create([

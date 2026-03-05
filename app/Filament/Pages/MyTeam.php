@@ -230,6 +230,6 @@ Callout::make('Pendaftaran Tim Berhasil Disetujui!')
 
     public static function canAccess(): bool
     {
-        return auth()->user()->hasRole('akun_tim');
+        return auth()->user()->hasRole('user');
     }
 }
