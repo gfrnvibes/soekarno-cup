@@ -31,6 +31,8 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
     protected string $view = 'filament.pages.laporan';
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::ClipboardDocumentList;
+
+    protected static ?int $navigationSort = 7;
     protected static ?string $title = 'Laporan';
     protected static ?string $navigationLabel = 'Laporan';
 
