@@ -12,12 +12,13 @@ class Competition extends Model
         'season_year',
         'start_date',
         'end_date',
+        'is_active',
+        // 
         'title',
         'banner',
         'logo',
         'description',
         'theme_color',
-        'is_active',
     ];
 
     protected $casts = [
@@ -39,6 +40,11 @@ class Competition extends Model
         return $this->belongsToMany(Team::class)
             ->withPivot(['is_approved'])
             ->withTimestamps();
+    }
+
+    public function phases()
+    {
+        return $this->hasMany(CompetitionPhase::class);
     }
 
     // // One-to-Many Match
