@@ -4,13 +4,23 @@ namespace App\Filament\Resources\Competitions\Schemas;
 
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Wizard;
+use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 
 class CompetitionForm
 {
@@ -20,80 +30,251 @@ class CompetitionForm
             ->components([
                 Grid::make(2)
                 ->schema([
+                    // Tabs::make('Tabs')
+                    //     ->tabs([
+                    //         Tab::make('Tab 1')
+                    //             ->schema([
 
-                    Section::make('Informasi Utama')
-                        ->schema([
-                            TextInput::make('name')
-                                ->label('Nama Kompetisi')
-                                ->required()
-                                ->maxLength(255),
+                    //             ]),
+                    //         Tab::make('Tab 2')
+                    //             ->schema([
 
-                            TextInput::make('title')
-                                ->label('Judul / Tagline')
-                                ->maxLength(255),
+                    //             ]),
+                    //     ]),
 
-                            TextInput::make('level')
-                                ->label('Level')
-                                ->required()
-                                ->maxLength(100),
+                    Wizard::make([
+                        Step::make('Informasi Kompetisi')
+                            ->description('Informasi, Periode, dan Status')
+                            ->completedIcon(Heroicon::CheckCircle)
+                            ->icon(Heroicon::InformationCircle)
+                            ->schema([
+                                Grid::make(3)
+                                    ->schema([
+                                        TextInput::make('name')
+                                            ->label('Nama Kompetisi')
+                                            ->required()
+                                            ->placeholder('Contoh: Soekarno Cup U-20')
+                                            ->maxLength(255),
 
-                            TextInput::make('season_year')
-                                ->label('Tahun Musim')
-                                ->numeric()
-                                ->required()
-                                ->minValue(2000)
-                                ->maxValue(date('Y') + 5),
-                        ])
-                        ->columnSpan(1),
+                                        TextInput::make('level')
+                                            ->label('Level')
+                                            ->required()
+                                            ->placeholder('Contoh: Provinsi, Kota/Kab')
+                                            ->maxLength(100),
 
-                    Section::make('Periode & Status')
-                        ->schema([
-                            DatePicker::make('start_date')
-                                ->label('Tanggal Mulai')
-                                ->required(),
+                                        TextInput::make('season_year')
+                                            ->label('Tahun Musim')
+                                            ->placeholder('Contoh: 2026/2027')
+                                            ->numeric()
+                                            ->required()
+                                            ->minValue(2000)
+                                            ->maxValue(date('Y') + 5),
+                                    ]),
+                                Grid::make(3)
+                                    ->schema([
+                                        DatePicker::make('start_date')
+                                            ->label('Tanggal Mulai')
+                                            ->required(),
+        
+                                        DatePicker::make('end_date')
+                                            ->label('Tanggal Selesai')
+                                            ->required()
+                                            ->after('start_date'),
+        
+                                        Select::make('is_active')
+                                            ->label('Status Kompetisi')
+                                            ->options([
+                                                1 => 'Aktif',
+                                                0 => 'Tidak Aktif',
+                                            ])
+                                            ->required()
+                                            ->native(false)
+                                    ]),
+                            ]),
+                        // Step::make('Periode & Status')
+                        //     ->description('Review your basket')
+                        //     ->completedIcon(Heroicon::CheckCircle)
+                        //     ->icon(Heroicon::Calendar)
+                        //     ->schema([
+                        //         DatePicker::make('start_date')
+                        //             ->label('Tanggal Mulai')
+                        //             ->required(),
 
-                            DatePicker::make('end_date')
-                                ->label('Tanggal Selesai')
-                                ->required()
-                                ->after('start_date'),
+                        //         DatePicker::make('end_date')
+                        //             ->label('Tanggal Selesai')
+                        //             ->required()
+                        //             ->after('start_date'),
 
-                            Toggle::make('is_active')
-                                ->label('Aktifkan Kompetisi')
-                                ->onColor('success')
-                                ->offColor('danger')
-                                ->inline(false),
-                        ])
-                        ->columnSpan(1),
+                        //         Toggle::make('is_active')
+                        //             ->label('Aktifkan Kompetisi')
+                        //             ->onColor('success')
+                        //             ->offColor('danger')
+                        //             ->inline(false),
+                        //     ]),
+                        Step::make('Timeline Kompetisi')
+                            ->description('Atur jadwal penting turnamen.')
+                            ->completedIcon(Heroicon::CheckCircle)
+                            ->icon(Heroicon::CalendarDays)
+                            ->schema([
+                                Callout::make('Sesuaikan Tahapan dengan Kode Sistem!')
+                                    ->description('Jumlah Tahapan sebaiknya sesuai dengan Jumlah Kode Sistem.')
+                                    ->warning(),
+                                Repeater::make('phases')
+                                    ->relationship('phases') 
+                                    ->schema([
 
-                    Section::make('Branding')
-                        ->schema([
-                            FileUpload::make('banner')
-                                ->label('Banner')
-                                ->image()
-                                ->directory('competitions/banner')
-                                ->imagePreviewHeight('150')
-                                ->maxSize(2048),
+                                        Grid::make('4')
+                                            ->schema([
+                                                TextInput::make('phase_name')
+                                                    ->label('Nama Tahapan')
+                                                    ->placeholder('Contoh: Pendaftaran Pemain')
+                                                    ->required()
+                                                    // ->columnSpan(2)
+                                                    ,
+        
+                                                Select::make('phase_code')
+                                                    ->label('Kode Sistem')
+                                                    ->options([
+                                                        'REGISTRATION_ACCOUNT' => 'Pendaftaran Akun',
+                                                        'DATA_COMPLETION' => 'Melengkapi Data & Berkas',
+                                                        'VERIFICATION_DATA' => 'Verifikasi Berkas',
+                                                        'COMPETITION_REGISTRATION' => 'Pendaftaran Kompetisi',
+                                                        'REGISTRATION_APPROVAL' => 'Persetujuan Petugas',
+                                                    ])
+                                                    ->required()
+                                                    ->native(false)
+                                                    // ->columnSpan(2)
+                                                    ,
+        
+                                                DatePicker::make('start_date')
+                                                    ->label('Waktu Mulai')
+                                                    ->required()
+                                                    // ->columnSpan(2)
+                                                    ,
+        
+                                                DatePicker::make('end_date')
+                                                    ->label('Waktu Berakhir')
+                                                    ->required()
+                                                    ->after('start_date')
+                                                    // ->columnSpan(2)
+                                                    ,
+                                            ])
+                                    ])
+                                    ->defaultItems(1)
+                                    ->addActionLabel('Tambah Tahapan Baru')
+                                    ->collapsible() 
+                            ]),
+                        Step::make('Branding')
+                            ->description('Untuk ditampilkan di Landing Page')
+                            ->completedIcon(Heroicon::CheckCircle)
+                            ->icon(Heroicon::Tag)
+                            ->schema([
+                                Grid::make(2)->schema([           
+                                    TextInput::make('title')
+                                        ->label('Judul / Tagline')
+                                        ->maxLength(255)
+                                        ->placeholder('Contoh: Turnamen Sepak Bola'),                                                         
+                                    ColorPicker::make('theme_color')
+                                        ->label('Warna Tema'),
+                                    ]),
+                                Textarea::make('description')
+                                    ->label('Deskripsi Kompetisi')
+                                    ->rows(5),
+                                Grid::make(2)->schema([                                    
+                                    FileUpload::make('banner')
+                                        ->label('Banner')
+                                        ->image()
+                                        ->directory('competitions/banner')
+                                        ->imagePreviewHeight('150')
+                                        ->maxSize(2048),
+    
+                                    FileUpload::make('logo')
+                                        ->label('Logo')
+                                        ->image()
+                                        ->directory('competitions/logo')
+                                        ->imagePreviewHeight('120')
+                                        ->maxSize(1024),
+                                    ]),
+                            ]),
+                                
+                    ])
+                    ->submitAction(new HtmlString('<button type="submit">Submit</button>'))
+                    ->skippable()
+                    ->columnSpanFull(),
 
-                            FileUpload::make('logo')
-                                ->label('Logo')
-                                ->image()
-                                ->directory('competitions/logo')
-                                ->imagePreviewHeight('120')
-                                ->maxSize(1024),
+                    
 
-                            ColorPicker::make('theme_color')
-                                ->label('Warna Tema'),
-                        ])
-                        ->columnSpan(1),
+                    
 
-                    Section::make('Deskripsi')
-                        ->schema([
-                            Textarea::make('description')
-                                ->label('Deskripsi Kompetisi')
-                                ->rows(5)
-                                ->columnSpanFull(),
-                        ])
-                        ->columnSpan(1),
+                //     Section::make('Informasi Utama')
+                //         ->schema([
+
+                //         ])
+                //         ->columnSpan(1),
+
+                //     Section::make('Periode & Status')
+                //         ->schema([
+
+                //         ])
+                //         ->columnSpan(1),
+
+                //     Section::make('Branding')
+                //         ->schema([
+
+                //         ])
+                //         ->columnSpan(1),
+
+                //     Section::make('Deskripsi')
+                //         ->schema([
+                //             Textarea::make('description')
+                //                 ->label('Deskripsi Kompetisi')
+                //                 ->rows(5)
+                //                 ->columnSpanFull(),
+                //         ])
+                //         ->columnSpan(1),
+
+                //     // Tambahkan di dalam array schema() kamu
+                // Section::make('Timeline Tahapan Kompetisi')
+                //     ->description('Atur jadwal penting untuk setiap tahapan turnamen.')
+                //     ->schema([
+                //         Repeater::make('phases')
+                //             // ->relationship('phases') 
+                //             ->schema([
+                //                 TextInput::make('phase_name')
+                //                     ->label('Nama Tahapan')
+                //                     ->placeholder('Contoh: Pendaftaran Pemain')
+                //                     ->required()
+                //                     ->columnSpan(2),
+
+                //                 Select::make('phase_code')
+                //                     ->label('Kode Sistem')
+                //                     ->options([
+                //                         'REGISTRATION_ACCOUNT' => 'Pendaftaran Akun',
+                //                         'DATA_COMPLETION' => 'Melengkapi Data & Berkas',
+                //                         'VERIFICATION_DATA' => 'Verifikasi Berkas',
+                //                         'COMPETITION_REGISTRATION' => 'Pendaftaran Kompetisi',
+                //                         'REGISTRATION_APPROVAL' => 'Persetujuan Petugas',
+                //                     ])
+                //                     ->required()
+                //                     ->columnSpan(1),
+
+                //                 DateTimePicker::make('start_date')
+                //                     ->label('Waktu Mulai')
+                //                     ->required()
+                //                     ->columnSpan(1),
+
+                //                 DateTimePicker::make('end_date')
+                //                     ->label('Waktu Berakhir')
+                //                     ->required()
+                //                     ->after('start_date')
+                //                     ->columnSpan(1),
+                //             ])
+                //             ->columns(3) // Membuat layout repeater jadi lebih rapi (grid)
+                //             ->defaultItems(1)
+                //             ->addActionLabel('Tambah Tahapan Baru')
+                //             ->collapsible() // Bisa di-minimize agar tidak panjang memenuhi layar
+                //     ])
+                //     ->columnSpanFull(),
                 ])
                 ->columnSpanFull(),
             ]);
