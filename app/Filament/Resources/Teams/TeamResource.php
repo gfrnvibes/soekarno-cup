@@ -2,33 +2,37 @@
 
 namespace App\Filament\Resources\Teams;
 
-use UnitEnum;
-use BackedEnum;
+use App\Filament\Resources\Teams\Pages\ManageTeams;
 use App\Models\Team;
 use App\Models\User;
-use Filament\Tables\Table;
-use Filament\Actions\Action;
-use Filament\Schemas\Schema;
+use BackedEnum;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Resources\Resource;
-use Filament\Actions\ActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Support\Icons\Heroicon;
-use Filament\Actions\BulkActionGroup;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Grid;
-use Filament\Support\Enums\Alignment;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\Textarea;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
-use App\Filament\Resources\Teams\Pages\ManageTeams;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+use UnitEnum;
 
 class TeamResource extends Resource
 {
@@ -36,7 +40,7 @@ class TeamResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::UserGroup;
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
     protected static ?string $label = 'Pendaftaran Tim Awal';
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
 
@@ -61,7 +65,7 @@ class TeamResource extends Resource
                         //     ->searchable()
                         //     ->required(),
                         TextInput::make('name')
-                            ->label('Nama Team')
+                            ->label('Nama Tim')
                             ->required(),
                         TextInput::make('asal_daerah')
                             ->label('Asal Daerah')
@@ -79,13 +83,14 @@ class TeamResource extends Resource
                             ->searchable()
                             ->native(false)
                             ->required(),
-                        Toggle::make('is_verified')
+                        Select::make('is_verified')
                             ->label('Verifikasi')
-                            ->onColor('success')
-                            ->offColor('danger')
-                            ->offIcon(Heroicon::XCircle)
-                            ->onIcon(Heroicon::CheckBadge)
-                            ->required(),
+                            ->options([
+                                '1' => 'Ya, Verifikasi Sekarang',
+                                '0' => 'Tidak, Verifikasi Nanti',
+                            ])
+                            ->required()
+                            ->native(false)
                     ])->columnSpanFull()
             ]);
     }
@@ -151,54 +156,38 @@ class TeamResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
-            ])
+                SelectFilter::make('competitions')
+                    ->label('Kompetisi yang diikuti')
+                    ->relationship('competitions', 'name', hasEmptyOption: true)
+                    ->preload()
+                    ->searchable()
+                    ->multiple()
+                    ->native(false)
+                    ->emptyRelationshipOptionLabel('Tidak Mengikuti Kompetisi')
+                    // ->query(function (Builder $query, array $data): Builder {
+                    //     return $query->when(
+                    //         $data['values'],
+                    //         fn (Builder $query, $values) => $query->whereHas('competitions', fn (Builder $query) => $query->whereIn('competitions.id', $values)),
+                    //         // Jika filter kosong (default), kita paksa hanya ambil tim dengan kompetisi aktif
+                    //         fn (Builder $query) => $query->whereHas('competitions', fn (Builder $query) => $query->where('is_active', true))
+                    //     );
+                    // })
+            ], layout: FiltersLayout::AboveContentCollapsible)
+            ->filtersTriggerAction(
+                fn (Action $action) => $action
+                    ->button()
+                    ->label('Filter'),
+            )
             ->recordActions([
-                Action::make('pdf')
-                    ->label('Surat Keputusan')
-                    ->color('success')
-                    ->icon('heroicon-o-arrow-down-tray')
-                    ->visible(function (?Team $record): bool {
-
-                        if (!$record || !$record->is_verified) {
-                            return false;
-                        }
-
-                        // Pastikan ada staff & player
-                        $hasStaff = $record->staffs()->exists();
-                        $hasPlayers = $record->players()->exists();
-
-                        if (!$hasStaff || !$hasPlayers) {
-                            return false;
-                        }
-
-                        // Cek apakah ada yang belum verified
-                        $hasUnverifiedStaff = $record->staffs()
-                            ->where('is_verified', false)
-                            ->exists();
-
-                        $hasUnverifiedPlayer = $record->players()
-                            ->where('is_verified', false)
-                            ->exists();
-
-                        return !$hasUnverifiedStaff && !$hasUnverifiedPlayer;
-                    })
-
-                    ->action(function ($record) {
-                        // Logika generate PDF
-                        $pdf = Pdf::loadView('template-surat', ['record' => $record]);
-                        
-                        // Return stream agar langsung ter-download
-                        return response()->streamDownload(function () use ($pdf) {
-                            echo $pdf->output();
-                        }, "surat-{$record->id}.pdf");
-                    }),
                 Action::make('verify_team')
                         ->label('Verifikasi')
                         ->icon('heroicon-o-check-circle')
                         ->color('info')
                         ->visible(fn (Team $record): bool => 
-                            auth()->user()->hasRole('admin') && !$record->is_verified
+                            auth()->user()->hasRole('admin') && 
+                            !$record->is_verified &&
+                            $record->staffs->every(fn ($staff) => $staff->is_verified) &&
+                            $record->players->every(fn ($player) => $player->is_verified)
                         )
                         ->modalIcon('heroicon-o-exclamation-triangle')
                         ->modalAlignment(Alignment::Center)
@@ -224,13 +213,12 @@ class TeamResource extends Resource
                                 ->label('Catatan / Alasan')
                                 ->placeholder('Masukkan alasan jika ditolak...')
                                 ->rows(3)
-                                ->helperText('Catatan ini akan dikirimkan/dilihat oleh player.')
                                 ->columnSpanFull(),
                         ])
                         ->action(function (Team $record, array $data): void {
                             $record->update([
                                 'is_verified' => $data['is_verified'],
-                                'verification_note' => $data['verification_note'], // Pastikan kolom ini ada di database
+                                'verification_note' => $data['verification_note'], 
                             ]);
                         })
                         ->successNotificationTitle('Status verifikasi berhasil diperbarui'),
@@ -269,7 +257,7 @@ class TeamResource extends Resource
         return $count > 0 ? (string) $count : null;
     }
 
-        public static function getNavigationBadgeTooltip(): ?string
+    public static function getNavigationBadgeTooltip(): ?string
     {
         return 'Jumlah Tim yang belum diverifikasi';
     }
