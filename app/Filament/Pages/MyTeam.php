@@ -49,14 +49,14 @@ class MyTeam extends Page implements HasForms
             $this->form->fill([
                 'name' => $this->record->name,
                 'asal_daerah' => $this->record->asal_daerah,
-                'user_id' => $this->record->user_id, // Tambahkan ini
+                'user_id' => $this->record->user_id,
                 'user_name' => auth()->user()->name,
             ]);
         } else {
             $this->form->fill([
                 'name' => null,
                 'asal_daerah' => null, 
-                'user_id' => auth()->id(), // Default ke user yang sedang login
+                'user_id' => auth()->id(),
                 'user_name' => auth()->user()->name,
             ]);
         }
@@ -68,43 +68,29 @@ class MyTeam extends Page implements HasForms
             Section::make('Identitas Tim')
                 ->schema([
 
-                    Callout::make('Semua Data Berhasil Diverifikasi!')
-                        ->description('Unduh Surat Keputusan di bawah.')
-                        ->success()
-                        ->visible(function (?Team $record): bool {
-
-                            $user = auth()->user();
-
-                            // 1. Kalau tidak ada record, user belum login, 
-                            // atau team bukan milik user, atau team belum verified → sembunyikan
-                            if (
-                                !$record ||
-                                !$user ||
-                                $record->user_id !== $user->id ||
-                                !$record->is_verified
-                            ) {
-                                return false;
-                            }
-
-                            // 2. Pastikan ada staff & player
-                            $hasStaff = $record->staffs()->exists();
-                            $hasPlayers = $record->players()->exists();
-
-                            if (!$hasStaff || !$hasPlayers) {
-                                return false;
-                            }
-
-                            // 3. Cek apakah ada yang belum verified (khusus team ini)
-                            $hasUnverifiedStaff = $record->staffs()
-                                ->where('is_verified', false)
-                                ->exists();
-
-                            $hasUnverifiedPlayer = $record->players()
-                                ->where('is_verified', false)
-                                ->exists();
-
-                            return !$hasUnverifiedStaff && !$hasUnverifiedPlayer;
-                        })
+Callout::make('Pendaftaran Tim Berhasil Disetujui!')
+    ->description('Unduh Surat Keputusan (SK) di bawah sebagai keabsahan untuk mengikuti Kompetisi!')
+    ->success()
+    ->visible(function (?Team $record): bool {
+        $user = auth()->user();
+        if (!$record || !$user || $record->user_id !== $user->id || !$record->is_verified) {
+            return false;
+        }
+        $hasStaff = $record->staffs()->exists();
+        $hasPlayers = $record->players()->exists();
+        if (!$hasStaff || !$hasPlayers) {
+            return false;
+        }
+        $hasUnverifiedStaff = $record->staffs()->where('is_verified', false)->exists();
+        $hasUnverifiedPlayer = $record->players()->where('is_verified', false)->exists();
+        if ($hasUnverifiedStaff || $hasUnverifiedPlayer) {
+            return false;
+        }
+        if (!$record->competitions()->wherePivot('is_approved', true)->exists()) {
+            return false;
+        }
+        return true;
+    })
 
                         ->actions([
                             Action::make('download')
@@ -144,8 +130,8 @@ class MyTeam extends Page implements HasForms
                                 ->placeholder('Masukkan nama penanggung jawab...'),
                         ]),
 
-                    Callout::make('Tim kamu tidak terdaftar di Kompetisi manapun.')
-                        ->description('Segera daftarkan tim kamu ke Kompetisi yang sedang Aktif!')
+                    Callout::make('Tim kamu belum terdaftar di Kompetisi manapun!')
+                        ->description('Segera lengkapi data Tim lalu daftarkan pada Kompetisi yang sedang Aktif!')
                         ->warning()
                         ->visible(function (?Team $record): bool {
                             if (!$record) return false;
