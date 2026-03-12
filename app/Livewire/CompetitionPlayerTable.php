@@ -6,6 +6,8 @@ use App\Models\CompetitionPlayer;
 use App\Models\Player;
 use Filament\Actions\Action;
 use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -29,11 +31,14 @@ class CompetitionPlayerTable extends TableWidget
             ->heading('Pemain Terdaftar')
             ->query(function () {
                 return Player::query()
-                    ->select('players.*', 'competition_player.is_approved')
+                    ->select('players.*', 'competition_player.is_approved as pivot_approved')
                     ->join('competition_player', 'players.id', '=', 'competition_player.player_id')
                     ->where('competition_player.competition_id', $this->competitionId);
             })
             ->columns([
+                SpatieMediaLibraryImageColumn::make('foto')
+                    ->collection('foto')
+                    ->imageGallery(),  
                 TextColumn::make('name')
                     ->label('Nama Player')
                     ->weight(FontWeight::SemiBold),
@@ -47,6 +52,11 @@ class CompetitionPlayerTable extends TableWidget
                     ->label('No. Punggung')
                     ->badge()
                     ->alignCenter(),
+                IconColumn::make('pivot_approved') // Sesuaikan dengan alias di query
+                    ->label('Verifikasi')
+                    ->alignCenter()
+                    ->boolean()
+                    ->tooltip(fn ($record) => $record->pivot_approved ? 'Diverifikasi' : 'Belum Diverifikasi'),       
             ])
             ->recordActions([
                 Action::make('Setujui')

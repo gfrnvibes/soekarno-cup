@@ -10,6 +10,8 @@ use Filament\Infolists\Components\SpatieMediaLibraryImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -26,15 +28,26 @@ class CompetitionStaffTable extends TableWidget
             ->paginated(false)
             ->heading('Official Terdaftar')
             ->query(function () {
-                return Staff::query()->whereHas('competitions', fn($q) => $q->where('competitions.id', $this->competitionId));
+                return Staff::query()
+                    ->select('staff.*', 'competition_staff.is_approved as pivot_approved') 
+                    ->join('competition_staff', 'staff.id', '=', 'competition_staff.staff_id')
+                    ->where('competition_staff.competition_id', $this->competitionId);
             })
             ->columns([
+                SpatieMediaLibraryImageColumn::make('foto')
+                    ->collection('foto')
+                    ->imageGallery(),                
                 TextColumn::make('name')
                     ->label('Nama Staff')
                     ->weight(FontWeight::SemiBold), 
                 TextColumn::make('position')
-                    ->label('Jabatan')
-            ])
+                    ->label('Jabatan'),
+                IconColumn::make('pivot_approved') // Sesuaikan dengan alias di query
+                    ->label('Verifikasi')
+                    ->alignCenter()
+                    ->boolean()
+                    ->tooltip(fn ($record) => $record->pivot_approved ? 'Diverifikasi' : 'Belum Diverifikasi'),             
+                ])
                 ->recordActions([
                 Action::make('Setujui')
                     ->action(function (Staff $record) {
