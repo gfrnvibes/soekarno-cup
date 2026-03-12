@@ -14,17 +14,22 @@ class DetailRegistration extends Page
     protected string $view = 'filament.pages.team-registration.detail-registration';
     protected static bool $shouldRegisterNavigation = false;
 
-    // 1. TAMBAHKAN PROPERTY INI agar Livewire bisa menangkap {record} dari URL
     public $record;
     public ?Competition $competition = null;
 
+    public function getBreadcrumbs(): array
+    {
+        return [
+            route('filament.admin.resources.competitions.index') => 'Kompetisi',
+            '#' => "Detail {$this->competition->teamname}",
+        ];
+    }
+
     public static function getRoutePath(Panel $panel): string
     {
-        // Sebaiknya hilangkan slash (/) di awal agar konsisten dengan standar rute Filament
         return 'detail-registration/{record}';
     }
 
-    // 2. Tangkap parameter di mount()
     public function mount($record): void
     {
         $this->record = $record;
@@ -33,16 +38,12 @@ class DetailRegistration extends Page
 
     protected function getHeaderWidgets(): array
     {
-        return [
-            CompetitionPlayerTable::class,
-            CompetitionStaffTable::class,
-        ];
+        return [CompetitionStaffTable::class, CompetitionPlayerTable::class];
     }
 
     public function getWidgetData(): array
     {
         return [
-            // 3. Pastikan ID dikirim dengan benar ke Widget
             'competitionId' => $this->competition?->id,
         ];
     }

@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CompetitionPlayerTable extends TableWidget
 {
+    protected int|string|array $columnSpan = 'full';
+
     public ?int $competitionId = null;
 
     public function table(Table $table): Table
@@ -24,13 +26,13 @@ class CompetitionPlayerTable extends TableWidget
                 ])
             )
             ->paginated(false)
-            ->heading('Player Terdaftar')
-->query(function () {
-    return Player::query()
-        ->select('players.*', 'competition_player.is_approved')
-        ->join('competition_player', 'players.id', '=', 'competition_player.player_id')
-        ->where('competition_player.competition_id', $this->competitionId);
-})
+            ->heading('Pemain Terdaftar')
+            ->query(function () {
+                return Player::query()
+                    ->select('players.*', 'competition_player.is_approved')
+                    ->join('competition_player', 'players.id', '=', 'competition_player.player_id')
+                    ->where('competition_player.competition_id', $this->competitionId);
+            })
             ->columns([
                 TextColumn::make('name')
                     ->label('Nama Player')

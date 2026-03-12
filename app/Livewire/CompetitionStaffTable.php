@@ -16,13 +16,15 @@ use Filament\Widgets\TableWidget;
 
 class CompetitionStaffTable extends TableWidget
 {
+    protected int|string|array $columnSpan = 'full';
+
     public ?int $competitionId = null;
 
     public function table(Table $table): Table
     {
         return $table
             ->paginated(false)
-            ->heading('Staff Terdaftar')
+            ->heading('Official Terdaftar')
             ->query(function () {
                 return Staff::query()->whereHas('competitions', fn($q) => $q->where('competitions.id', $this->competitionId));
             })
