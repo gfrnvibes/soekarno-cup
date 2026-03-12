@@ -2,44 +2,60 @@
 
 namespace Database\Seeders;
 
+use App\Models\Player;
+use App\Models\Staff;
 use App\Models\Team;
 use App\Models\User;
-use App\Models\Staff;
-use App\Models\Player;
 use Faker\Factory as Faker;
-use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
+    
     /**
      * Seed the application's database.
-     */
+    */
     public function run(): void
     {
-        // User::factory(10)->create();
 
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        $adminRole = Role::firstOrCreate([
+            'name' => 'admin'
+        ]);
 
-        // 1. Buat Roles
-        $adminRole = Role::create(['name' => 'admin']);
-        $teamRole = Role::create(['name' => 'user']);
-
-        // 2. Buat Admin Utama
         $admin = User::create([
             'name' => 'Admin Liga',
             'email' => 'admin@liga.com',
             'password' => bcrypt('password'),
         ]);
+
         $admin->assignRole($adminRole);
 
-        // 3. Jalankan TeamSeeder
-        // $this->call(TeamSeeder::class);
+        $userRole = Role::firstOrCreate(['name' => 'user']);
+
+        $userRole->givePermissionTo([
+            'ViewAny:Player',
+            'View:Player',
+            'Create:Player',
+            'Update:Player',
+            'Delete:Player',
+            'ViewAny:Staff',
+            'View:Staff',
+            'Create:Staff',
+            'Update:Staff',
+            'Delete:Staff',
+        ]);
+
+        $this->call([
+            PositionSeeder::class,
+            TeamSeeder::class
+        ]);
+
+        DB::unprepared(file_get_contents((database_path('seeders/indonesia.sql'))));
+
     }
 }

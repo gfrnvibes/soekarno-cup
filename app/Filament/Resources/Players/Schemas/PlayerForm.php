@@ -2,15 +2,17 @@
 
 namespace App\Filament\Resources\Players\Schemas;
 
+use App\Models\Province;
+use App\Models\Regency;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Grid;
-use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Section;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 
 class PlayerForm
 {
@@ -25,7 +27,7 @@ class PlayerForm
                 Grid::make(1)->schema([
                     Section::make('Informasi Pemain')
                         ->schema([
-                            Grid::make(3)->schema([
+                            Grid::make(4)->schema([
                                 Select::make('team_id')
                                     ->label('Tim')
                                     ->relationship('team', 'name')
@@ -48,9 +50,7 @@ class PlayerForm
                                         'digits' => 'NIK harus terdiri dari 16 digit.',
                                         'regex' => 'NIK hanya boleh berisi angka.',
                                     ]),
-                            ]),
-                            Grid::make(3)
-                                ->schema([
+
                                     Select::make('position_id')
                                         ->label('Posisi')
                                         ->relationship('position', 'code')
@@ -75,21 +75,53 @@ class PlayerForm
                                         ->minValue(1)
                                         ->maxValue(99)
                                         ->rule('integer'),
+                                        
+                                    Select::make('province_id') // Harus sama dengan nama kolom di DB
+                                        ->label('Provinsi')
+                                        ->options(Province::all()->pluck('name', 'id'))
+                                        ->searchable()
+                                        ->preload()
+                                        ->live() // Wajib agar memicu perubahan ke field regency
+                                        ->afterStateUpdated(function (callable $set) {
+                                            $set('regency_id', null); // Reset regency jika provinsi berubah
+                                        })
+                                        ->native(false),
+
+                                    Select::make('regency_id') // Harus sama dengan nama kolom di DB
+                                        ->label('Kabupaten/Kota')
+                                        ->options(function (callable $get) {
+                                            $provinceId = $get('province_id');
+                                            
+                                            if (!$provinceId) {
+                                                return [];
+                                            }
+
+                                            return Regency::where('province_id', $provinceId)
+                                                ->pluck('name', 'id');
+                                        })
+                                        ->searchable()
+                                        ->preload()
+                                        ->live()
+                                        ->disabled(fn (callable $get) => !$get('province_id'))
+                                        ->native(false),
+
                                     Select::make('is_verified')
-                                        ->label('Verifikasi')
-                                        ->options([
-                                            '1' => 'Ya, Verifikasi Sekarang',
-                                            '0' => 'Tidak, Verifikasi Nanti',
-                                        ])
-                                        ->required()
-                                        ->native(false)
-                                        ->visible(fn () => $isAdmin),
+                                            ->label('Verifikasi')
+                                            ->options([
+                                                '1' => 'Ya, Verifikasi Sekarang',
+                                                '0' => 'Tidak, Verifikasi Nanti',
+                                            ])
+                                            ->default(1)
+                                            ->required()
+                                            ->native(false)
+                                            ->visible(fn () => $isAdmin),
+                                    
                                 ]),
                         ]),
     
                     Section::make('Berkas Pendukung')
                         ->schema([
-                            Grid::make(2)->schema([
+                            Grid::make(3)->schema([
                                 SpatieMediaLibraryFileUpload::make('foto')
                                     ->label('Foto')
                                     ->maxSize(2048)
@@ -101,15 +133,46 @@ class PlayerForm
                                     ->disk('local')
                                     ->conversionsDisk('local'),
                                     
-                                SpatieMediaLibraryFileUpload::make('dokumen')
-                                    ->label('Dokumen (SIM/KTP, KK, Akta)')
-                                    ->image()
-                                    ->multiple()
-                                    ->maxSize(2048)
-                                    ->maxFiles(3)
+                                SpatieMediaLibraryFileUpload::make('kartu_identitas')
+                                    ->label('KTP/SIM/Kartu Pelajar')
+                                    ->image()                                    
+                                    ->maxSize(2048)                                   
                                     ->previewable(false)
                                     ->openable()
-                                    ->collection('dokumen')
+                                    ->collection('kartu_identitas')
+                                    ->conversion('preview')
+                                    ->disk('local')
+                                    ->conversionsDisk('local'),
+
+                                SpatieMediaLibraryFileUpload::make('ijazah')
+                                    ->label('Ijazah Terakhir')
+                                    ->image()                                   
+                                    ->maxSize(2048)                                    
+                                    ->previewable(false)
+                                    ->openable()
+                                    ->collection('ijazah')
+                                    ->conversion('preview')
+                                    ->disk('local')
+                                    ->conversionsDisk('local'),
+
+                                SpatieMediaLibraryFileUpload::make('kk')
+                                    ->label('Kartu Kelurga')
+                                    ->image()                                   
+                                    ->maxSize(2048)                                    
+                                    ->previewable(false)
+                                    ->openable()
+                                    ->collection('kk')
+                                    ->conversion('preview')
+                                    ->disk('local')
+                                    ->conversionsDisk('local'),
+
+                                SpatieMediaLibraryFileUpload::make('akta_kelahiran')
+                                    ->label('Akta Kelahiran')
+                                    ->image()                                    
+                                    ->maxSize(2048)                                    
+                                    ->previewable(false)
+                                    ->openable()
+                                    ->collection('akta_kelahiran')
                                     ->conversion('preview')
                                     ->disk('local')
                                     ->conversionsDisk('local'),
