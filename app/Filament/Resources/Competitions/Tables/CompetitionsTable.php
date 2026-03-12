@@ -29,9 +29,9 @@ class CompetitionsTable
                     ->weight('bold'),
 
                 TextColumn::make('level')
-                    ->label('Level')
+                    ->label('Tingkat')
                     ->badge()
-                    ->color('primary')
+                    ->color('info')
                     ->sortable(),
 
                 TextColumn::make('season_year')
