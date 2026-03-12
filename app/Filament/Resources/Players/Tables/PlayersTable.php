@@ -81,21 +81,22 @@ class PlayersTable
                     ->label('NIK')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-TextColumn::make('asal_daerah')
-    ->label('Asal Daerah')
-    ->state(function ($record) {
-        $regency = $record->regency?->name;
-        $province = $record->province?->name;
+                TextColumn::make('asal_daerah')
+                    ->label('Asal Daerah')
+                    ->state(function ($record) {
+                        $regency = $record->regency?->name;
+                        $province = $record->province?->name;
 
-        if (!$regency && !$province) {
-            return '-';
-        }
+                        if (!$regency && !$province) {
+                            return '-';
+                        }
 
-        $regency = str_replace('KABUPATEN', 'Kab.', $regency);
+                        $regency = str_replace('KABUPATEN', 'Kab.', $regency);
 
-        return Str::title("$regency, $province");
-    })
-    ->searchable(),
+                        return Str::title("$regency, $province");
+                    })
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('position.code')
                     ->label('Posisi')
                     ->badge()
@@ -107,15 +108,6 @@ TextColumn::make('asal_daerah')
                     ->label('No. Punggung')
                     ->alignCenter()
                     ->badge(),
-                // SpatieMediaLibraryImageColumn::make('dokumen')
-                //     ->collection('dokumen')
-                //     ->circular()
-                //     ->stacked()
-                //     ->limit(3)
-                //     ->overlap(4)
-                //     ->remainingTextBadge(true)
-                //     ->imageGallery()
-                //     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
                     ->sortable()
