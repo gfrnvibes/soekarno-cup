@@ -18,15 +18,26 @@ class LatestPlayer extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => Player::query()
-                ->where('is_verified', false)
-                ->latest()
-                ->take(5)
-            )
+            ->heading('Pemain Terbaru')
+            ->query(function () {
+                $user = auth()->user();
+
+                return Player::query()
+                    ->where('is_verified', false)
+                    ->when(!$user->hasRole('admin'), function ($query) use ($user) {
+                        // Jika bukan admin, filter Player yang Team-nya dimiliki oleh User ini
+                        return $query->whereHas('team', function ($q) use ($user) {
+                            $q->where('user_id', $user->id);
+                        });
+                    })
+                    ->latest()
+                    ->take(5);
+            })
             ->columns([
                 TextColumn::make('team.name')
                     ->label('Tim')
-                    ->sortable(),
+                    ->sortable()
+                    ->visible(fn () => auth()->user()?->hasRole('admin')),
                 TextColumn::make('name')
                     ->label('Nama Pemain'),
                 TextColumn::make('nik')

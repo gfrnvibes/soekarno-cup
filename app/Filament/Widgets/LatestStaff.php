@@ -18,6 +18,7 @@ class LatestStaff extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+        ->heading('Official Terbaru')
         ->paginated(false)
             ->query(fn (): Builder => Staff::query()
                 ->where('is_verified', false)
@@ -25,6 +26,9 @@ class LatestStaff extends TableWidget
                 ->take(5)
             )
             ->columns([
+                TextColumn::make('team.name')
+                    ->label('Nama Tim')
+                    ->visible(fn () => auth()->user()?->hasRole('admin')),
                 TextColumn::make('name')
                     ->label('Nama Staff'),
                 TextColumn::make('position')
