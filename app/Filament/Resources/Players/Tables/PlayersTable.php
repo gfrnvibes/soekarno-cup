@@ -76,7 +76,9 @@ class PlayersTable
                 TextColumn::make('name')
                     ->label('Nama Pemain')
                     ->sortable()
-                    ->searchable(),
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->where('players.name', 'like', "%{$search}%");
+                    }),
                 TextColumn::make('nik')
                     ->label('NIK')
                     ->searchable()
@@ -92,10 +94,16 @@ class PlayersTable
                         }
 
                         $regency = str_replace('KABUPATEN', 'Kab.', $regency);
-
                         return Str::title("$regency, $province");
                     })
-                    ->searchable()
+
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->whereHas('regency', function (Builder $q) use ($search) {
+                            $q->where('name', 'like', "%{$search}%");
+                        })->orWhereHas('province', function (Builder $q) use ($search) {
+                            $q->where('name', 'like', "%{$search}%");
+                        });
+                    })
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('position.code')
                     ->label('Posisi')
