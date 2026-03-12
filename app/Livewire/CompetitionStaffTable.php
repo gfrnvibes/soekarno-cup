@@ -2,12 +2,10 @@
 
 namespace App\Livewire;
 
-use App\Filament\Resources\Staff\StaffResource;
+use App\Models\CompetitionStaff;
 use App\Models\Staff;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\SpatieMediaLibraryImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Fieldset;
@@ -15,8 +13,6 @@ use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
-use Illuminate\Contracts\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 
 class CompetitionStaffTable extends TableWidget
 {
@@ -38,26 +34,31 @@ class CompetitionStaffTable extends TableWidget
                     ->label('Jabatan')
             ])
                 ->recordActions([
-                    Action::make('verify')
-                        ->label('Verifikasi')
-                        ->icon('heroicon-m-check-badge')
-                        ->color('success')
-                        ->visible(fn () => auth()->user()->hasRole('admin')) // Sesuaikan logic role
-                        ->form([
-                            Toggle::make('is_approved')
-                                ->label('Setujui Pemain')
-                                ->default(fn ($record) => $record->pivot->is_approved),
-                            TextInput::make('note')
-                                ->label('Catatan/Alasan')
-                                ->default(fn ($record) => $record->pivot->note),
-                        ])
-                        ->action(function ($record, array $data) {
-                            // Update data ke tabel pivot
-                            $record->competitions()->updateExistingPivot($this->competitionId, [
-                                'is_approved' => $data['is_approved'],
-                                'note' => $data['note'],
+                Action::make('Setujui')
+                    ->action(function (Staff $record) {
+                        $pivotRecord = CompetitionStaff::where('competition_id', $this->competitionId)
+                            ->where('staff_id', $record->id)
+                            ->first();
+
+                        if ($pivotRecord) {
+                            $pivotRecord->update([
+                                'is_approved' => true
                             ]);
-                        }),
+                        }
+                    })
+                    ->icon('heroicon-s-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->modalHeading('Konfirmasi Persetujuan')
+                    ->modalDescription('Apakah kamu yakin akan menyetujui pemain ini?')
+                    ->modalSubmitActionLabel('Ya, Saya yakin')
+                    ->hidden(function (Staff $record): bool {
+                        $pivotRecord = CompetitionStaff::where('competition_id', $this->competitionId)
+                            ->where('staff_id', $record->id)
+                            ->first();
+                            
+                        return $pivotRecord?->is_approved ?? false;
+                    }),
                     ViewAction::make()
                         ->infolist([
                                 Fieldset::make('Identitas Diri')

@@ -75,19 +75,19 @@ class RegisterCompetition extends Page implements HasTable, HasActions, HasForms
                     ->badge()
                     ->color('primary'),
 
-                // TextColumn::make('competition.is_active')
-                //     ->label('Status Kompetisi')
-                //     ->badge()
-                //     ->formatStateUsing(fn ($state) => $state ? 'Sedang Berlangsung' : 'Selesai / Tutup')
-                //     ->colors([
-                //         'success' => true,
-                //         'danger' => false,
-                //     ])                    
-                //     ->icon(fn (?string $state): string => match ($state) {
-                //         '1' => 'heroicon-s-signal',
-                //         default => 'heroicon-s-minus-circle', 
-                //     })
-                //     ,
+                TextColumn::make('competition.is_active')
+                    ->label('Status Kompetisi')
+                    ->badge()
+                    ->formatStateUsing(fn ($state) => $state ? 'Sedang Berlangsung' : 'Selesai / Tutup')
+                    ->colors([
+                        'success' => true,
+                        'danger' => false,
+                    ])                    
+                    ->icon(fn (?string $state): string => match ($state) {
+                        '1' => 'heroicon-s-signal',
+                        default => 'heroicon-s-minus-circle', 
+                    })
+                    ,
 
                 TextColumn::make('is_approved')
                     ->label('Status Persetujuan')

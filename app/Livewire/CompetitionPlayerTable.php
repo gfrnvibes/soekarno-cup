@@ -2,8 +2,9 @@
 
 namespace App\Livewire;
 
-use App\Filament\Resources\Players\Schemas\PlayerInfolist;
+use App\Models\CompetitionPlayer;
 use App\Models\Player;
+use Filament\Actions\Action;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -24,10 +25,12 @@ class CompetitionPlayerTable extends TableWidget
             )
             ->paginated(false)
             ->heading('Player Terdaftar')
-            ->query(function () {
-                return Player::query()
-                    ->whereHas('competitions', fn ($q) => $q->where('competitions.id', $this->competitionId));
-            })
+->query(function () {
+    return Player::query()
+        ->select('players.*', 'competition_player.is_approved')
+        ->join('competition_player', 'players.id', '=', 'competition_player.player_id')
+        ->where('competition_player.competition_id', $this->competitionId);
+})
             ->columns([
                 TextColumn::make('name')
                     ->label('Nama Player')
@@ -42,6 +45,33 @@ class CompetitionPlayerTable extends TableWidget
                     ->label('No. Punggung')
                     ->badge()
                     ->alignCenter(),
+            ])
+            ->recordActions([
+                Action::make('Setujui')
+                    ->action(function (Player $record) {
+                        $pivotRecord = CompetitionPlayer::where('competition_id', $this->competitionId)
+                            ->where('player_id', $record->id)
+                            ->first();
+
+                        if ($pivotRecord) {
+                            $pivotRecord->update([
+                                'is_approved' => true
+                            ]);
+                        }
+                    })
+                    ->icon('heroicon-s-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->modalHeading('Konfirmasi Persetujuan')
+                    ->modalDescription('Apakah kamu yakin akan menyetujui pemain ini?')
+                    ->modalSubmitActionLabel('Ya, Saya yakin')
+                    ->hidden(function (Player $record): bool {
+                        $pivotRecord = CompetitionPlayer::where('competition_id', $this->competitionId)
+                            ->where('player_id', $record->id)
+                            ->first();
+                            
+                        return $pivotRecord?->is_approved ?? false;
+                    }),
             ]);
     }
 }
