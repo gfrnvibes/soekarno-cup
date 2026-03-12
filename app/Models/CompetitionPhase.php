@@ -26,13 +26,11 @@ class CompetitionPhase extends Model
         return $this->belongsTo(Competition::class);
     }
 
-    // Cek apakah fase sedang berlangsung
     public function isOpen(): bool
     {
         return now()->between($this->start_date, $this->end_date);
     }
     
-    // Cek apakah fase sudah lewat
     public function isExpired(): bool
     {
         return now()->gt($this->end_date);

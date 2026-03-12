@@ -55,22 +55,13 @@ class TeamResource extends Resource
             ->components([
                 Grid::make(1)
                     ->schema([
-                        // Select::make('competition_id')
-                        //     ->label('Kompetisi')
-                        //     ->relationship('competition', 'name')
-                        //     ->getOptionLabelFromRecordUsing(
-                        // fn ($record) => "{$record->season_year} - {$record->name}"
-                        //     )
-                        //     ->preload()
-                        //     ->searchable()
-                        //     ->required(),
                         TextInput::make('name')
                             ->label('Nama Tim')
                             ->required(),
                         TextInput::make('asal_daerah')
                             ->label('Asal Daerah')
                             ->required(),
-                        Select::make('user_id') // Pastikan menggunakan nama kolom foreign key (biasanya user_id)
+                        Select::make('user_id')
                             ->label('Penanggung Jawab')
                             ->relationship(
                                 'user', 
@@ -89,6 +80,7 @@ class TeamResource extends Resource
                                 '1' => 'Ya, Verifikasi Sekarang',
                                 '0' => 'Tidak, Verifikasi Nanti',
                             ])
+                            ->default(1)
                             ->required()
                             ->native(false)
                     ])->columnSpanFull()
@@ -98,12 +90,14 @@ class TeamResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema
+            ->inlineLabel()
+            ->columns(1)
             ->components([
+                TextEntry::make('name')
+                    ->label('Nama Tim'),
                 TextEntry::make('user.name')
                     ->label('Penanggung Jawab')
                     ->badge(),
-                TextEntry::make('name')
-                    ->label('Nama Tim'),
                 TextEntry::make('is_verified')
                     ->label('Status Verifikasi')
                     ->badge()
@@ -164,15 +158,7 @@ class TeamResource extends Resource
                     ->multiple()
                     ->native(false)
                     ->emptyRelationshipOptionLabel('Tidak Mengikuti Kompetisi')
-                    // ->query(function (Builder $query, array $data): Builder {
-                    //     return $query->when(
-                    //         $data['values'],
-                    //         fn (Builder $query, $values) => $query->whereHas('competitions', fn (Builder $query) => $query->whereIn('competitions.id', $values)),
-                    //         // Jika filter kosong (default), kita paksa hanya ambil tim dengan kompetisi aktif
-                    //         fn (Builder $query) => $query->whereHas('competitions', fn (Builder $query) => $query->where('is_active', true))
-                    //     );
-                    // })
-            ], layout: FiltersLayout::AboveContentCollapsible)
+            ])
             ->filtersTriggerAction(
                 fn (Action $action) => $action
                     ->button()
@@ -186,7 +172,11 @@ class TeamResource extends Resource
                         ->visible(fn (Team $record): bool => 
                             auth()->user()->hasRole('admin') && 
                             !$record->is_verified &&
+
+                            $record->staffs->isNotEmpty() && 
                             $record->staffs->every(fn ($staff) => $staff->is_verified) &&
+                            
+                            $record->players->isNotEmpty() && 
                             $record->players->every(fn ($player) => $player->is_verified)
                         )
                         ->modalIcon('heroicon-o-exclamation-triangle')
@@ -223,7 +213,8 @@ class TeamResource extends Resource
                         })
                         ->successNotificationTitle('Status verifikasi berhasil diperbarui'),
                 ActionGroup::make([
-                    ViewAction::make(),
+                    ViewAction::make()
+                        ->modalWidth('md'),
                     EditAction::make()
                         ->modalWidth('md'),
                     DeleteAction::make(),

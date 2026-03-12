@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\Staff\Pages;
 
-use Filament\Actions\CreateAction;
-use Illuminate\Contracts\Support\Htmlable;
-use Filament\Resources\Pages\ManageRecords;
 use App\Filament\Resources\Staff\StaffResource;
+use App\Models\Competition;
+use Filament\Actions\CreateAction;
+use Filament\Resources\Pages\ManageRecords;
+use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ManageStaff extends ManageRecords
 {
@@ -20,20 +23,16 @@ class ManageStaff extends ManageRecords
         ];
     }
 
-
     public function getTitle(): string | Htmlable
     {
         $user = auth()->user();
 
-        // 1. Jika Admin, tampilkan judul default
         if ($user->hasRole('admin')) {
             return __('Daftar Staff Tim');
         }
 
-        // 2. Jika bukan Admin (Staff)
         $teamName = $user->team?->name;
 
-        // Jika punya tim, tampilkan "Staff + Nama Tim", jika tidak ada tampilkan "Staff" saja
         return $teamName 
             ? "Pendaftaran Official {$teamName}" 
             : "Pendaftaran Official";

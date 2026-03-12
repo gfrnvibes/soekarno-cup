@@ -37,9 +37,10 @@ class LatestPlayer extends TableWidget
                     ->alignCenter()
                     ->numeric()
                     ->sortable(),
-                TextColumn::make('verification_notes')
-                    ->label('Catatan Verifikasi')
-                    ->limit(20)
+                TextColumn::make('position.code')
+                    ->label('Posisi')
+                    ->badge()
+                    ->color('info')
                     ->placeholder('Tidak ada'),
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
@@ -47,10 +48,6 @@ class LatestPlayer extends TableWidget
                     ->boolean(),
                 TextColumn::make('created_at')
                     ->label('Dibuat pada')
-                    ->dateTime('d/m/y, H:i')
-                    ->sortable(),
-                TextColumn::make('updated_at')
-                    ->label('Diubah pada')
                     ->dateTime('d/m/y, H:i')
                     ->sortable(),
             ])
