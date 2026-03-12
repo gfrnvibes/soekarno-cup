@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Players\Tables;
 
+use App\Models\Competition;
 use App\Models\Player;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -18,12 +19,15 @@ use Filament\Support\Enums\Alignment;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class PlayersTable
 {
@@ -33,12 +37,8 @@ class PlayersTable
         $isAdmin = $user->hasRole('admin');
 
         return $table
-                ->defaultSort('positions.name') // ini di table, bukan column
-        ->modifyQueryUsing(function ($query) {
-            $query->leftJoin('positions', 'players.position_id', '=', 'positions.id')
-                  ->select('players.*');
-        })
-            ->defaultPaginationPageOption(50)
+            ->defaultSort('positions.name')
+            ->defaultPaginationPageOption(25)
             ->defaultGroup('team.name')
             ->groups([
                 Group::make('team.name')
@@ -48,9 +48,18 @@ class PlayersTable
             ])
             ->modifyQueryUsing(function (Builder $query) {
                 $user = auth()->user();
+
+                $query->with(['team.competitions', 'position'])
+                    ->leftJoin('positions', 'players.position_id', '=', 'positions.id')
+                    ->select('players.*');
+
                 if (!$user->hasRole('admin')) {
-                    $query->whereHas('team', fn ($q) => $q->where('user_id', $user->id));
+                    $query->whereHas('team', fn ($q) => 
+                        $q->where('user_id', $user->id)
+                    );
                 }
+
+                return $query;
             })
             ->columns([
                 TextColumn::make('team.name')
@@ -72,6 +81,21 @@ class PlayersTable
                     ->label('NIK')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
+TextColumn::make('asal_daerah')
+    ->label('Asal Daerah')
+    ->state(function ($record) {
+        $regency = $record->regency?->name;
+        $province = $record->province?->name;
+
+        if (!$regency && !$province) {
+            return '-';
+        }
+
+        $regency = str_replace('KABUPATEN', 'Kab.', $regency);
+
+        return Str::title("$regency, $province");
+    })
+    ->searchable(),
                 TextColumn::make('position.code')
                     ->label('Posisi')
                     ->badge()
@@ -83,15 +107,15 @@ class PlayersTable
                     ->label('No. Punggung')
                     ->alignCenter()
                     ->badge(),
-                SpatieMediaLibraryImageColumn::make('dokumen')
-                    ->collection('dokumen')
-                    ->circular()
-                    ->stacked()
-                    ->limit(3)
-                    ->overlap(4)
-                    ->remainingTextBadge(true)
-                    ->imageGallery()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                // SpatieMediaLibraryImageColumn::make('dokumen')
+                //     ->collection('dokumen')
+                //     ->circular()
+                //     ->stacked()
+                //     ->limit(3)
+                //     ->overlap(4)
+                //     ->remainingTextBadge(true)
+                //     ->imageGallery()
+                //     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
                     ->sortable()
@@ -115,8 +139,20 @@ class PlayersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('competitions')
+                    ->label('Kompetisi yang diikuti')
+                    ->relationship('competitions', 'name', hasEmptyOption: true)
+                    ->preload()
+                    ->searchable()
+                    ->multiple()
+                    ->native(false)
+                    ->emptyRelationshipOptionLabel('Tidak Mengikuti Kompetisi')
             ])
+            ->filtersTriggerAction(
+                fn (Action $action) => $action
+                    ->button()
+                    ->label('Filter'),
+            )
             ->recordActions([
                 Action::make('print_id')
                     ->label('ID Card')
@@ -128,6 +164,7 @@ class PlayersTable
                         ]);
                     })
                     ->visible(fn (Player $record): bool => 
+                        auth()->user()->hasRole('admin') &&
                         $record->is_verified &&
                         $record->team->competitions()
                             ->wherePivot('is_approved', true)
@@ -155,16 +192,13 @@ class PlayersTable
                                 false => 'Tolak (Tidak Valid)',
                             ])
                             ->required()
-                            ->native(false)
-                            ->live()
-                            ->default(fn (Player $record) => $record->is_verified),
+                            ->default(true)
+                            ->native(false),
 
                         Textarea::make('verification_notes')
                             ->label('Catatan / Alasan')
                             ->placeholder('Masukkan alasan jika ditolak...')
                             ->rows(3)
-                            ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
-                            ->helperText('Catatan ini akan dikirimkan/dilihat oleh player.')
                             ->columnSpanFull(),
                     ])
                     ->action(function (Player $record, array $data): void {
@@ -207,13 +241,11 @@ class PlayersTable
                                     ])
                                     ->required()
                                     ->native(false)
-                                    ->live()
-                                    ->default(false),
+                                    ->default(true),
 
                                 Textarea::make('verification_notes')
                                     ->label('Catatan / Alasan')
                                     ->rows(3)
-                                    ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
                                     ->columnSpanFull(),
                             ])
                             ->action(function (Collection $records, array $data): void {
