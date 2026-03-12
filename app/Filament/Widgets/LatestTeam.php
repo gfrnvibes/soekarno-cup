@@ -23,6 +23,7 @@ class LatestTeam extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->heading('Tim Terbaru')
             ->paginated(false)
             ->query(fn (): Builder => Team::query()
                 ->where('is_verified', false)
