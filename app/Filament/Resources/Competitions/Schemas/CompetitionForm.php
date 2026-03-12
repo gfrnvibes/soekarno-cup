@@ -116,10 +116,11 @@ class CompetitionForm
                             ->completedIcon(Heroicon::CheckCircle)
                             ->icon(Heroicon::CalendarDays)
                             ->schema([
-                                Callout::make('Sesuaikan Tahapan dengan Kode Sistem!')
-                                    ->description('Jumlah Tahapan sebaiknya sesuai dengan Jumlah Kode Sistem.')
-                                    ->warning(),
+                                // Callout::make('Sesuaikan Tahapan dengan Kode Sistem!')
+                                //     ->description('Jumlah Tahapan sebaiknya sesuai dengan Jumlah Kode Sistem.')
+                                //     ->warning(),
                                 Repeater::make('phases')
+                                    ->label('Tahapan')
                                     ->relationship('phases') 
                                     ->schema([
 
@@ -135,9 +136,8 @@ class CompetitionForm
                                                 Select::make('phase_code')
                                                     ->label('Kode Sistem')
                                                     ->options([
-                                                        'REGISTRATION_ACCOUNT' => 'Pendaftaran Akun',
-                                                        'DATA_COMPLETION' => 'Melengkapi Data & Berkas',
-                                                        'VERIFICATION_DATA' => 'Verifikasi Berkas',
+                                                        'DATA_COMPLETION' => 'Pendaftaran & Melengkapi Data',
+                                                        'VERIFICATION_DATA' => 'Verifikasi Data',
                                                         'COMPETITION_REGISTRATION' => 'Pendaftaran Kompetisi',
                                                         'REGISTRATION_APPROVAL' => 'Persetujuan Petugas',
                                                     ])
@@ -160,42 +160,43 @@ class CompetitionForm
                                                     ,
                                             ])
                                     ])
-                                    ->defaultItems(1)
+                                    ->defaultItems(4)
                                     ->addActionLabel('Tambah Tahapan Baru')
                                     ->collapsible() 
                             ]),
-                        Step::make('Branding')
-                            ->description('Untuk ditampilkan di Landing Page')
-                            ->completedIcon(Heroicon::CheckCircle)
-                            ->icon(Heroicon::Tag)
-                            ->schema([
-                                Grid::make(2)->schema([           
-                                    TextInput::make('title')
-                                        ->label('Judul / Tagline')
-                                        ->maxLength(255)
-                                        ->placeholder('Contoh: Turnamen Sepak Bola'),                                                         
-                                    ColorPicker::make('theme_color')
-                                        ->label('Warna Tema'),
-                                    ]),
-                                Textarea::make('description')
-                                    ->label('Deskripsi Kompetisi')
-                                    ->rows(5),
-                                Grid::make(2)->schema([                                    
-                                    FileUpload::make('banner')
-                                        ->label('Banner')
-                                        ->image()
-                                        ->directory('competitions/banner')
-                                        ->imagePreviewHeight('150')
-                                        ->maxSize(2048),
+
+                        // Step::make('Branding')
+                        //     ->description('Untuk ditampilkan di Landing Page')
+                        //     ->completedIcon(Heroicon::CheckCircle)
+                        //     ->icon(Heroicon::Tag)
+                        //     ->schema([
+                        //         Grid::make(2)->schema([           
+                        //             TextInput::make('title')
+                        //                 ->label('Judul / Tagline')
+                        //                 ->maxLength(255)
+                        //                 ->placeholder('Contoh: Turnamen Sepak Bola'),                                                         
+                        //             ColorPicker::make('theme_color')
+                        //                 ->label('Warna Tema'),
+                        //             ]),
+                        //         Textarea::make('description')
+                        //             ->label('Deskripsi Kompetisi')
+                        //             ->rows(5),
+                        //         Grid::make(2)->schema([                                    
+                        //             FileUpload::make('banner')
+                        //                 ->label('Banner')
+                        //                 ->image()
+                        //                 ->directory('competitions/banner')
+                        //                 ->imagePreviewHeight('150')
+                        //                 ->maxSize(2048),
     
-                                    FileUpload::make('logo')
-                                        ->label('Logo')
-                                        ->image()
-                                        ->directory('competitions/logo')
-                                        ->imagePreviewHeight('120')
-                                        ->maxSize(1024),
-                                    ]),
-                            ]),
+                        //             FileUpload::make('logo')
+                        //                 ->label('Logo')
+                        //                 ->image()
+                        //                 ->directory('competitions/logo')
+                        //                 ->imagePreviewHeight('120')
+                        //                 ->maxSize(1024),
+                        //             ]),
+                        //     ]),
                                 
                     ])
                     ->submitAction(new HtmlString('<button type="submit">Submit</button>'))
