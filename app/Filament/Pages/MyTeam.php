@@ -2,29 +2,30 @@
 
 namespace App\Filament\Pages;
 
-use UnitEnum;
-use BackedEnum;
+use App\Filament\Pages\TeamRegistration\ListRegistration;
 use App\Models\Team;
-use Filament\Pages\Page;
-use Filament\Actions\Action;
+use BackedEnum;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Facades\Auth;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Grid;
-use Filament\Support\Enums\Alignment;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Components\Repeater\TableColumn;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+use UnitEnum;
 
 class MyTeam extends Page implements HasForms
 {
@@ -68,29 +69,29 @@ class MyTeam extends Page implements HasForms
             Section::make('Identitas Tim')
                 ->schema([
 
-Callout::make('Pendaftaran Tim Berhasil Disetujui!')
-    ->description('Unduh Surat Keputusan (SK) di bawah sebagai keabsahan untuk mengikuti Kompetisi!')
-    ->success()
-    ->visible(function (?Team $record): bool {
-        $user = auth()->user();
-        if (!$record || !$user || $record->user_id !== $user->id || !$record->is_verified) {
-            return false;
-        }
-        $hasStaff = $record->staffs()->exists();
-        $hasPlayers = $record->players()->exists();
-        if (!$hasStaff || !$hasPlayers) {
-            return false;
-        }
-        $hasUnverifiedStaff = $record->staffs()->where('is_verified', false)->exists();
-        $hasUnverifiedPlayer = $record->players()->where('is_verified', false)->exists();
-        if ($hasUnverifiedStaff || $hasUnverifiedPlayer) {
-            return false;
-        }
-        if (!$record->competitions()->wherePivot('is_approved', true)->exists()) {
-            return false;
-        }
-        return true;
-    })
+            Callout::make('Pendaftaran Tim Berhasil Disetujui!')
+                ->description('Unduh Surat Keputusan (SK) di bawah sebagai keabsahan untuk mengikuti Kompetisi!')
+                ->success()
+                ->visible(function (?Team $record): bool {
+                    $user = auth()->user();
+                    if (!$record || !$user || $record->user_id !== $user->id || !$record->is_verified) {
+                        return false;
+                    }
+                    $hasStaff = $record->staffs()->exists();
+                    $hasPlayers = $record->players()->exists();
+                    if (!$hasStaff || !$hasPlayers) {
+                        return false;
+                    }
+                    $hasUnverifiedStaff = $record->staffs()->where('is_verified', false)->exists();
+                    $hasUnverifiedPlayer = $record->players()->where('is_verified', false)->exists();
+                    if ($hasUnverifiedStaff || $hasUnverifiedPlayer) {
+                        return false;
+                    }
+                    if (!$record->competitions()->wherePivot('is_approved', true)->exists()) {
+                        return false;
+                    }
+                    return true;
+                })
 
                         ->actions([
                             Action::make('download')
@@ -133,6 +134,11 @@ Callout::make('Pendaftaran Tim Berhasil Disetujui!')
                     Callout::make('Tim kamu belum terdaftar di Kompetisi manapun!')
                         ->description('Segera lengkapi data Tim lalu daftarkan pada Kompetisi yang sedang Aktif!')
                         ->warning()
+                        ->actions([
+                            Action::make('Daftar Sekarang')
+                                ->url(ListRegistration::getUrl())
+                                ->button()
+                        ])
                         ->visible(function (?Team $record): bool {
                             if (!$record) return false;
 
