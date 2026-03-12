@@ -35,20 +35,6 @@ class PlayerResource extends Resource
         return 'Jumlah Pemain yang belum diverifikasi';
     }
 
-    public static function canCreate(): bool
-    {
-        $activeCompetition = Competition::where('is_active', true)->first();
-        
-        if (!$activeCompetition) return false;
-
-        $phase = $activeCompetition->phases()
-            ->where('phase_code', 'PLAYER_REGISTRATION')
-            ->first();
-
-        return $phase ? $phase->isOpen() : false;
-    }
-    
-
     public static function getNavigationBadge(): ?string
     {
         $user = auth()->user();
@@ -92,7 +78,6 @@ class PlayerResource extends Resource
             'create' => CreatePlayer::route('/create'),
             'view' => ViewPlayer::route('/{record}'),
             'edit' => EditPlayer::route('/{record}/edit'),
-            // 'view_card' => PlayerCard::route('/{record}/card')
         ];
     }
 }
