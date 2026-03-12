@@ -18,6 +18,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Facades\Excel;
@@ -39,28 +40,28 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Daftar Tim - Soekarno Cup 2026')
             ->query(Team::query())
             ->modifyQueryUsing(function (Builder $query) {
-                    $user = auth()->user();
-                    
-                    if (!$user->hasRole('admin')) {
-                        $query->where('user_id', $user->id);
-                    }
-                })
+                $user = auth()->user();
+                
+                if (!$user->hasRole('admin')) {
+                    $query->where('user_id', $user->id);
+                }
+            })
             ->columns([
-                ColumnGroup::make('Daftar Tim', [
-                    TextColumn::make('name')
-                        ->label('Nama Tim')
-                        ->searchable(),
-                    TextColumn::make('asal_daerah')
-                        ->label('Asal Daerah')
-                        ->searchable(),
-                    TextColumn::make('user.name')
-                        ->label('Penanggung Jawab')
-                        ->badge()
-                        ->searchable(),
-                ]),
+                TextColumn::make('team_info')
+                    ->label('Tim')
+                    ->state(fn ($record) => $record)
+                    ->formatStateUsing(function ($record) {
+                        return "
+                            <div>
+                                <strong>{$record->name}</strong><br>
+                                Asal Daerah: {$record->asal_daerah}<br>
+                                PJ: {$record->user->name}
+                            </div>
+                        ";
+                    })
+                    ->html(),
                 ColumnGroup::make('Daftar Staff', [
                     TextColumn::make('staffs.name')
                         ->label('Nama Staff')
@@ -75,11 +76,15 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
                     TextColumn::make('players.name')
                         ->label('Nama Pemain')
                         ->bulleted()
-                        ->searchable(),
+                        ->searchable()
+                        ->limitList(6)
+                        ->expandableLimitedList(),
                     TextColumn::make('players.back_number')
-                        ->label('No. Punggung Pemain')
+                        ->label('No. Punggung')
                         ->bulleted()
-                        ->searchable(),
+                        ->searchable()
+                        ->limitList(6)
+                        ->expandableLimitedList(),
                 ]),
                 ColumnGroup::make('Verifikasi Dokumen', [
                     IconColumn::make('is_verified')
@@ -115,7 +120,26 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-            ]);
+            ])
+            ->stackedOnMobile()
+            ->filters([
+                SelectFilter::make('competitions')
+                    ->label('Kompetisi yang diikuti')
+                    ->relationship('competitions', 'name', function ($query) {
+                        // Hanya tampilkan kompetisi yang memiliki tim yang terdaftar
+                        $query->whereHas('teams');
+                    })
+                    ->preload()
+                    ->searchable()
+                    ->multiple()
+                    ->native(false)
+                    ->emptyRelationshipOptionLabel('Tidak Mengikuti Kompetisi')
+            ])
+            ->filtersTriggerAction(
+                fn (Action $action) => $action
+                    ->button()
+                    ->label('Filter'),
+            );
     }
 
     protected function getHeaderActions(): array
@@ -125,32 +149,27 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
                 ->label('Export PDF')
                 ->color('danger')
                 ->icon('heroicon-o-arrow-down-tray')
-                ->url(route('teams.print'))
-                ->openUrlInNewTab()
-                // ->action(function () {
-                //         return redirect()->route('teams.print');
-                //     })
-                //     ->openUrlInNewTab()
+                ->action(function () {
+                    // Get filtered teams with active filters applied
+                    $teams = $this->getFilteredTeamsForExport();
 
-                    // ->action(function () {
-                    //     $teams = Team::with(['staffs', 'players', 'user'])->get();
+                    $pdf = Pdf::loadView('exports.laporan-pdf', [
+                        'teams' => $teams
+                    ]);
 
-                    //     $pdf = Pdf::loadView('exports.laporan-pdf', [
-                    //         'teams' => $teams,
-                    //     ])->setPaper('a4', 'landscape'); 
-
-                    //     return response()->streamDownload(function () use ($pdf) {
-                    //         echo $pdf->stream();
-                    //     }, 'laporan-tim-' . now()->format('Y-m-d') . '.pdf');
-                    // })
-                    ,
-                    
+                    return response()->streamDownload(
+                        fn () => print($pdf->output()),
+                        'data-tim.pdf'
+                    );
+                }),
+                
             Action::make('exportExcel')
                 ->label('Export Excel')
                 ->color('success')
                 ->icon('heroicon-o-table-cells')
                 ->action(function () {
-                    $teams = Team::with(['staffs','players','user'])->get();
+                    // Get filtered teams with active filters applied
+                    $teams = $this->getFilteredTeamsForExport();
 
                     return Excel::download(
                         new TeamsExport($teams),
@@ -160,8 +179,40 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
         ];
     }
 
-    // public static function canAccess(): bool
-    // {
-    //     return auth()->user()->hasRole('admin');
-    // }
+    /**
+     * Get filtered teams for export with competition filter applied
+     */
+    protected function getFilteredTeamsForExport()
+    {
+        try {
+            $query = $this->getFilteredTableQuery();
+            
+            // Get active competition filter
+            $competitionFilter = $this->getTableFilterState('competitions');
+            $competitionIds = is_array($competitionFilter) ? $competitionFilter : [];
+            
+            // Apply competition filter to staff and players if active
+            if (!empty($competitionIds)) {
+                return $query->with([
+                    'user',
+                    'staffs' => function ($query) use ($competitionIds) {
+                        $query->whereHas('competitions', function ($q) use ($competitionIds) {
+                            $q->whereIn('competitions.id', $competitionIds);
+                        });
+                    },
+                    'players' => function ($query) use ($competitionIds) {
+                        $query->whereHas('competitions', function ($q) use ($competitionIds) {
+                            $q->whereIn('competitions.id', $competitionIds);
+                        });
+                    }
+                ])->get();
+            }
+            
+            // No competition filter, load all related data
+            return $query->with(['user', 'staffs', 'players'])->get();
+            
+        } catch (\Exception $e) {
+            return collect(); // Return empty collection on error
+        }
+    }
 }
