@@ -73,7 +73,10 @@ class CompetitionStaffTable extends TableWidget
                             ->first();
                             
                         return $pivotRecord?->is_approved ?? false;
-                    }),
+                    })
+                    ->visible(fn (Staff $record): bool => 
+                            auth()->user()->hasRole('admin')
+                        ),
                     ViewAction::make()
                         ->infolist([
                                 Fieldset::make('Identitas Diri')

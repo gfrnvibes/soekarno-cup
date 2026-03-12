@@ -83,7 +83,10 @@ class CompetitionPlayerTable extends TableWidget
                             ->first();
                             
                         return $pivotRecord?->is_approved ?? false;
-                    }),
+                    })
+                    ->visible(fn (Player $record): bool => 
+                            auth()->user()->hasRole('admin') && !$record->pivot_approved
+                        ),
             ]);
     }
 }
