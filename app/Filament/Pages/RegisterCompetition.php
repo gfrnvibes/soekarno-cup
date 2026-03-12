@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Pages\TeamRegistration\DetailRegistration;
 use App\Models\Competition;
 use App\Models\CompetitionTeam;
 use App\Models\Player;
@@ -27,6 +28,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
@@ -47,6 +49,11 @@ class RegisterCompetition extends Page implements HasTable, HasActions, HasForms
     public function table(Table $table): Table
     {
         return $table
+            ->recordUrl(
+                fn(Model $record): string => DetailRegistration::getUrl([
+                    'record' => $record->id, 
+                ]),
+            )
             ->emptyStateHeading('Belum ada Tim Mendaftar')
             ->emptyStateDescription('akan muncul di sini.')
             ->query(CompetitionTeam::query())
@@ -104,55 +111,63 @@ class RegisterCompetition extends Page implements HasTable, HasActions, HasForms
                     })
                     ->icon('heroicon-s-check-circle')
                     ->color('success')
+                    ->requiresConfirmation()
+                    ->modalHeading('Konfirmasi Persetujuan')
+                    ->modalDescription('Apakah kamu yakin akan menyetujui Tim ini? Setelah disetujui tidak dapat diubah lagi.')
+                    ->modalSubmitActionLabel('Ya, Saya yakin')
                     ->hidden(fn (CompetitionTeam $record): bool => $record->is_approved),
-                Action::make('Tolak')
-                    ->action(function (CompetitionTeam $record) {
-                        $record->is_approved = false;
-                        $record->save();
+                // Action::make('Tolak')
+                //     ->action(function (CompetitionTeam $record) {
+                //         $record->is_approved = false;
+                //         $record->save();
+                //     })
+                //     ->icon('heroicon-s-x-circle')
+                //     ->color('danger')
+                //     ->requiresConfirmation()
+                //     ->modalHeading('Konfirmasi Penolakan')
+                //     ->modalDescription('Apakah kamu yakin akan menolak Tim ini?')
+                //     ->modalSubmitActionLabel('Ya, Saya yakin')
+                //     ->visible(fn (CompetitionTeam $record): bool => $record->is_approved),
+                Action::make('pdf')
+                    ->label('Unduh Surat Keputusan')
+                    ->color('success')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->visible(function ($record): bool {
+                        $team = $record instanceof Team ? $record : $record->team;
+
+                        if (!$team || !$team->is_verified) {
+                            return false;
+                        }
+
+                        $hasStaff = $team->staffs()->exists();
+                        $hasPlayers = $team->players()->exists();
+
+                        if (!$hasStaff || !$hasPlayers) {
+                            return false;
+                        }
+
+                        $hasUnverifiedStaff = $team->staffs()
+                            ->where('is_verified', false)
+                            ->exists();
+
+                        $hasUnverifiedPlayer = $team->players()
+                            ->where('is_verified', false)
+                            ->exists();
+
+                        $isApprovedInCompetition = $record->is_approved; 
+
+                        return !$hasUnverifiedStaff && !$hasUnverifiedPlayer && $isApprovedInCompetition;
                     })
-                    ->icon('heroicon-s-x-circle')
-                    ->color('danger')
-                    ->visible(fn (CompetitionTeam $record): bool => $record->is_approved),
+                    ->action(function ($record) {
+                        $team = $record instanceof Team ? $record : $record->team;
+                        
+                        $pdf = Pdf::loadView('template-surat', ['record' => $team]);
+                        
+                        return response()->streamDownload(function () use ($pdf) {
+                            echo $pdf->output();
+                        }, "surat-{$team->id}.pdf");
+                    }),
                 ActionGroup::make([
-                    Action::make('pdf')
-                        ->label('Unduh SK')
-                        ->color('success')
-                        ->icon('heroicon-o-arrow-down-tray')
-                        ->visible(function ($record): bool {
-                            $team = $record instanceof Team ? $record : $record->team;
-
-                            if (!$team || !$team->is_verified) {
-                                return false;
-                            }
-
-                            $hasStaff = $team->staffs()->exists();
-                            $hasPlayers = $team->players()->exists();
-
-                            if (!$hasStaff || !$hasPlayers) {
-                                return false;
-                            }
-
-                            $hasUnverifiedStaff = $team->staffs()
-                                ->where('is_verified', false)
-                                ->exists();
-
-                            $hasUnverifiedPlayer = $team->players()
-                                ->where('is_verified', false)
-                                ->exists();
-
-                            $isApprovedInCompetition = $record->is_approved; 
-
-                            return !$hasUnverifiedStaff && !$hasUnverifiedPlayer && $isApprovedInCompetition;
-                        })
-                        ->action(function ($record) {
-                            $team = $record instanceof Team ? $record : $record->team;
-                            
-                            $pdf = Pdf::loadView('template-surat', ['record' => $team]);
-                            
-                            return response()->streamDownload(function () use ($pdf) {
-                                echo $pdf->output();
-                            }, "surat-{$team->id}.pdf");
-                        }),
                      DeleteAction::make()
                 ])
             ])
