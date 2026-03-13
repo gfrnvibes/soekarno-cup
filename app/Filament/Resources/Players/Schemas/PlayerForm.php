@@ -79,6 +79,7 @@ class PlayerForm
                                         
                                     Select::make('province_id')
                                         ->label('Provinsi')
+                                        ->required()
                                         ->searchable()
                                         ->options(function () {
                                             $response = Http::get('https://wilayah.web.id/api/provinces');
@@ -94,6 +95,7 @@ class PlayerForm
 
                                     Select::make('regency_id')
                                         ->label('Kabupaten / Kota')
+                                        ->required()
                                         ->searchable()
                                         ->options(function (callable $get) {
 
@@ -128,6 +130,7 @@ class PlayerForm
                             Grid::make(3)->schema([
                                 SpatieMediaLibraryFileUpload::make('foto')
                                     ->label('Foto')
+                                    ->required()
                                     ->maxSize(2048)
                                     ->image()
                                     ->openable()
@@ -139,6 +142,7 @@ class PlayerForm
                                     
                                 SpatieMediaLibraryFileUpload::make('kartu_identitas')
                                     ->label('KTP/SIM/Kartu Pelajar')
+                                    ->required()
                                     ->image()                                    
                                     ->maxSize(2048)                                   
                                     ->previewable(false)
@@ -150,6 +154,7 @@ class PlayerForm
 
                                 SpatieMediaLibraryFileUpload::make('ijazah')
                                     ->label('Ijazah Terakhir')
+                                    ->required()
                                     ->image()                                   
                                     ->maxSize(2048)                                    
                                     ->previewable(false)
@@ -161,6 +166,7 @@ class PlayerForm
 
                                 SpatieMediaLibraryFileUpload::make('kk')
                                     ->label('Kartu Kelurga')
+                                    ->required()
                                     ->image()                                   
                                     ->maxSize(2048)                                    
                                     ->previewable(false)
@@ -172,6 +178,7 @@ class PlayerForm
 
                                 SpatieMediaLibraryFileUpload::make('akta_kelahiran')
                                     ->label('Akta Kelahiran')
+                                    ->required()
                                     ->image()                                    
                                     ->maxSize(2048)                                    
                                     ->previewable(false)

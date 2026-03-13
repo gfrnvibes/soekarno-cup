@@ -115,6 +115,7 @@ class StaffResource extends Resource
                         //     ->schema([
                                 SpatieMediaLibraryFileUpload::make('foto')
                                     ->label('Foto')
+                                    ->required()
                                     ->maxSize(2048)
                                     ->image()
                                     ->openable()
@@ -126,6 +127,7 @@ class StaffResource extends Resource
                                             
                                         SpatieMediaLibraryFileUpload::make('kartu_identitas')
                                             ->label('KTP/SIM/Kartu Pelajar')
+                                            ->required()
                                             ->image()                                    
                                             ->maxSize(2048)                                   
                                             ->previewable(false)
@@ -137,6 +139,7 @@ class StaffResource extends Resource
         
                                         SpatieMediaLibraryFileUpload::make('ijazah')
                                             ->label('Ijazah Terakhir')
+                                            ->required()
                                             ->image()                                   
                                             ->maxSize(2048)                                    
                                             ->previewable(false)
@@ -148,6 +151,7 @@ class StaffResource extends Resource
         
                                         SpatieMediaLibraryFileUpload::make('kk')
                                             ->label('Kartu Kelurga')
+                                            ->required()
                                             ->image()                                   
                                             ->maxSize(2048)                                    
                                             ->previewable(false)
@@ -159,6 +163,7 @@ class StaffResource extends Resource
         
                                         SpatieMediaLibraryFileUpload::make('akta_kelahiran')
                                             ->label('Akta Kelahiran')
+                                            ->required()
                                             ->image()                                    
                                             ->maxSize(2048)                                    
                                             ->previewable(false)
