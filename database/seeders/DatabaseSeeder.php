@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'admin'
         ]);
 
-        $admin = User::create([
+        $admin = User::firstOrCreate([
             'name' => 'Admin Liga',
             'email' => 'admin@liga.com',
             'password' => bcrypt('password'),
