@@ -1,38 +1,68 @@
+# ================================
+# Stage 1: Build Frontend Assets
+# ================================
+FROM node:20-alpine AS assets
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+
+# ================================
+# Stage 2: Production Container
+# ================================
 FROM php:8.3-fpm
 
+# Install dependencies
 RUN apt-get update && apt-get install -y \
-    git curl zip unzip nginx nodejs npm \
+    git curl zip unzip nginx \
     libonig-dev libxml2-dev libzip-dev libicu-dev \
     libpng-dev libjpeg-dev libfreetype6-dev \
     libpq-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-configure intl \
-    && docker-php-ext-install pdo pdo_mysql pdo_pgsql mbstring xml intl zip gd opcache exif
+    && docker-php-ext-install \
+        pdo pdo_mysql pdo_pgsql \
+        mbstring xml intl zip gd opcache exif
 
+# Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
+# Copy composer files first (cache layer)
+COPY composer.json composer.lock ./
+
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --no-interaction
+
+# Copy source
 COPY . .
 
-ENV COMPOSER_ALLOW_SUPERUSER=1
-RUN git config --global --add safe.directory /var/www/html
+# Copy built assets
+COPY --from=assets /app/public/build /var/www/html/public/build
 
-RUN composer install --no-dev --optimize-autoloader
-RUN npm install
-RUN npm run build
+# Fix permissions
+RUN mkdir -p storage/framework/{cache,sessions,views} \
+ && mkdir -p storage/app/public \
+ && mkdir -p bootstrap/cache \
+ && chown -R www-data:www-data storage bootstrap/cache \
+ && chmod -R 775 storage bootstrap/cache
 
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public
-
+# Copy nginx config
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+
+# Copy entrypoint
+COPY docker/docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 EXPOSE 8000
 
-CMD sh -c "php artisan optimize:clear && \
-    php artisan config:cache && \
-    php artisan route:cache && \
-    php artisan view:cache && \
-    php artisan filament:optimize && \
-    php artisan migrate --force && \
-    php-fpm -D && \
-    nginx -g 'daemon off;'"
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["sh","-c","php-fpm -D && nginx -g 'daemon off;'"]
