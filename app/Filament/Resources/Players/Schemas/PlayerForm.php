@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 class PlayerForm
 {
@@ -76,33 +77,36 @@ class PlayerForm
                                         ->maxValue(99)
                                         ->rule('integer'),
                                         
-                                    Select::make('province_id') // Harus sama dengan nama kolom di DB
+                                    Select::make('province_id')
                                         ->label('Provinsi')
-                                        ->options(Province::all()->pluck('name', 'id'))
                                         ->searchable()
-                                        ->preload()
-                                        ->live() // Wajib agar memicu perubahan ke field regency
-                                        ->afterStateUpdated(function (callable $set) {
-                                            $set('regency_id', null); // Reset regency jika provinsi berubah
+                                        ->options(function () {
+                                            $response = Http::get('https://wilayah.web.id/api/provinces');
+
+                                            return collect($response['data'])
+                                                ->pluck('name', 'code');
+                                        })
+                                        ->live()
+                                        ->afterStateUpdated(function ($state, callable $set) {
+                                            $set('regency_id', null);
                                         })
                                         ->native(false),
 
-                                    Select::make('regency_id') // Harus sama dengan nama kolom di DB
-                                        ->label('Kabupaten/Kota')
-                                        ->options(function (callable $get) {
-                                            $provinceId = $get('province_id');
-                                            
-                                            if (!$provinceId) {
-                                                return [];
-                                            }
-
-                                            return Regency::where('province_id', $provinceId)
-                                                ->pluck('name', 'id');
-                                        })
+                                    Select::make('regency_id')
+                                        ->label('Kabupaten / Kota')
                                         ->searchable()
-                                        ->preload()
+                                        ->options(function (callable $get) {
+
+                                            $province = $get('province_id');
+
+                                            if (!$province) return [];
+
+                                            $response = Http::get("https://wilayah.web.id/api/regencies/$province");
+
+                                            return collect($response['data'])
+                                                ->pluck('name', 'code');
+                                        })
                                         ->live()
-                                        ->disabled(fn (callable $get) => !$get('province_id'))
                                         ->native(false),
 
                                     Select::make('is_verified')
