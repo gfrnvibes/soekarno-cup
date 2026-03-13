@@ -52,24 +52,32 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-# copy project
+# 1. Copy file konfigurasi composer dulu (biar cache layer efisien)
+COPY composer.json composer.lock ./
+
+# 2. Jalankan Composer install SEKARANG (karena ekstensi sudah terinstal di stage ini)
+RUN composer install \
+    --no-dev \
+    --prefer-dist \
+    --no-interaction \
+    --optimize-autoloader
+
+# 3. Copy seluruh file project
 COPY . .
 
-# copy vendor
-COPY --from=vendor /app/vendor /var/www/html/vendor
-
-# copy assets
+# 4. Copy assets yang sudah di-build dari stage 'assets'
 COPY --from=assets /app/public/build /var/www/html/public/build
 
+# Setup Permissions
 RUN mkdir -p storage/framework/{cache,sessions,views} \
  && mkdir -p storage/app/public \
  && mkdir -p bootstrap/cache \
  && chown -R www-data:www-data storage bootstrap/cache \
  && chmod -R 775 storage bootstrap/cache
 
+# Konfigurasi Nginx & Entrypoint
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY docker/docker-entrypoint.sh /usr/local/bin/
-
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 EXPOSE 8000

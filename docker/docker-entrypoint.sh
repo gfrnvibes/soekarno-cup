@@ -1,54 +1,27 @@
-#!/bin/sh
+#!/sh
 set -e
 
 echo "🚀 Starting Laravel container..."
 
-cd /var/www/html
+# Pastikan folder log ada agar tidak Error 500
+mkdir -p /var/www/html/storage/logs
+touch /var/www/html/storage/logs/laravel.log
 
 # Fix permissions
 echo "Fixing permissions..."
-chown -R www-data:www-data storage bootstrap/cache
-chmod -R 775 storage bootstrap/cache
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Generate APP_KEY jika belum ada
-if [ -z "$APP_KEY" ]; then
-    echo "Generating APP_KEY..."
-    export APP_KEY=$(php artisan key:generate --show)
-fi
-
-# Clear cache
-echo "Clearing caches..."
+# Clear cache & Link storage
+echo "Optimizing..."
 php artisan optimize:clear || true
+php artisan storage:link --force || true # Gunakan --force agar tidak error jika link sudah ada
 
-# Storage link
-echo "Creating storage link..."
-php artisan storage:link || true
-
-# Wait database
+# Run migrations (pastikan DB_HOST sudah ada di environment variable)
 if [ ! -z "$DB_HOST" ]; then
-    echo "Waiting for database..."
-
-    until php -r "
-        try {
-            new PDO(
-                'pgsql:host=' . getenv('DB_HOST') . ';port=' . getenv('DB_PORT') . ';dbname=' . getenv('DB_DATABASE'),
-                getenv('DB_USERNAME'),
-                getenv('DB_PASSWORD')
-            );
-            exit(0);
-        } catch (Exception \$e) {
-            exit(1);
-        }
-    "; do
-        echo "Database not ready... waiting"
-        sleep 2
-    done
-
-    echo "Database connected"
+    echo "Running migrations..."
+    php artisan migrate --force || echo "Migration failed, but continuing..."
 fi
-
-# Run migrations
-php artisan migrate --force || true
 
 # Cache for production
 if [ "$APP_ENV" = "production" ]; then
@@ -58,5 +31,4 @@ if [ "$APP_ENV" = "production" ]; then
 fi
 
 echo "✅ Container ready"
-
 exec "$@"
