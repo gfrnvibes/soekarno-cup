@@ -31,21 +31,11 @@
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            @php
-                $registrationPhase = isset($phases) ? $phases->firstWhere('phase_code', 'REGISTRATION_ACCOUNT') : null;
-                $canRegister = $registrationPhase && now() <= $registrationPhase->end_date;
-            @endphp
             @guest
                 <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
                     <div class="d-flex gap-2">
                         <a href="/admin/login" class="btn btn-outline-light px-4">Login</a>
-                        @php
-                            $registrationPhase = isset($phases) ? $phases->firstWhere('phase_code', 'REGISTRATION_ACCOUNT') : null;
-                            $canRegister = $registrationPhase && now() <= $registrationPhase->end_date;
-                        @endphp
-                        @if ($canRegister)
-                            <a href="/admin/register" class="btn btn-light text-danger fw-semibold px-4">Daftar Tim</a>
-                        @endif
+                        <a href="/admin/register" class="btn btn-light text-danger fw-semibold px-4">Daftar Tim</a>
                     </div>
                 </div>
             @endguest
@@ -71,79 +61,14 @@
                         Diselenggarakan oleh Partai PDI Perjuangan sebagai ajang sportivitas,
                         persatuan, dan semangat nasionalisme anak bangsa.
                     </p>
-                    @if ($canRegister)
                         <a href="/admin/register" class="btn btn-lg btn-light text-danger fw-bold mt-3 px-5">
                             Daftarkan Tim Sekarang
                         </a>
-                    @else
-                        <button class="btn btn-lg btn-light text-danger fw-bold mt-3 px-5" disabled>
-                            Pendaftaran Tim Ditutup
-                        </button>
-                    @endif
                 </div>
-
-                {{-- <div class="col-lg-6 text-center mt-5 mt-lg-0 position-relative">
-                    <img src="https://via.placeholder.com/400x500.png?text=Tokoh+PDI+(PNG)"
-                        class="img-fluid hero-figure" alt="Tokoh PDI">
-
-                    <img src="https://via.placeholder.com/150x100.png?text=Bendera+Indonesia" class="flag-1"
-                        alt="Bendera Indonesia">
-
-                    <img src="https://via.placeholder.com/200x150.png?text=Peta+Indonesia" class="map-indo"
-                        alt="Peta Indonesia">
-                </div> --}}
 
             </div>
         </div>
     </section>
-
-    <!-- TIMELINE SECTION -->
-    <!-- … bagian sebelumnya … -->
-
-    @if (isset($phases) && $phases->isNotEmpty())
-        <section class="timeline-section py-5">
-            <div class="container">
-                <h2 class="text-center fw-bold mb-4">Tahapan Kompetisi</h2>
-
-                @php
-                    $iconMap = [
-                        'REGISTRATION_ACCOUNT' => 'bi-person-plus',
-                        'DATA_COMPLETION' => 'bi-folder2-open',
-                        'VERIFICATION_DATA' => 'bi-search',
-                        'COMPETITION_REGISTRATION' => 'bi-trophy',
-                        'REGISTRATION_APPROVAL' => 'bi-check-circle',
-                    ];
-                @endphp
-
-                <div class="timeline-horizontal">
-                    @foreach ($phases as $phase)
-                        @php
-                            // pilih ikon berdasarkan code, kalau tidak ada gunakan bendera
-                            $icon = $iconMap[$phase->phase_code] ?? 'bi-flag';
-                        @endphp
-
-                        <div class="timeline-item">
-                            <div class="timeline-icon">
-                                <i class="bi {{ $icon }}"></i>
-                            </div>
-                            <div class="timeline-content">
-                                <h5 class="fw-semibold">{{ $phase->phase_name }}</h5>
-                                <small class="text-muted">
-                                    {{ $phase->start_date->format('d M Y') }}
-                                    – {{ $phase->end_date->format('d M Y') }}
-                                </small>
-                                @if ($phase->description)
-                                    <p class="mt-2">{{ $phase->description }}</p>
-                                @endif
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
-
-    <!-- … bagian berikutnya … -->
 
     <!-- ABOUT SECTION -->
     <section class="py-5 bg-light">
@@ -185,13 +110,7 @@
         <div class="container">
             <h1 class="fw-bold text-danger mb-3">Siap Bertanding?</h1>
             <p class="mb-4 lead">Segera daftarkan tim terbaikmu dan jadilah juara Soekarno Cup!</p>
-            @if ($canRegister)
                 <a href="/admin/my-team" class="btn btn-danger btn-lg px-5">Daftar Sekarang</a>
-            @else
-                <button class="btn btn-danger btn-lg px-5" disabled>
-                    Pendaftaran Tim Ditutup
-                </button>
-            @endif
         </div>
     </section>
 

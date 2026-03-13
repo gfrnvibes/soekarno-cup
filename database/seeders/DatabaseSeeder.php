@@ -51,17 +51,12 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
-            PositionSeeder::class,
+            // PositionSeeder::class,
             // TeamSeeder::class,
             // CompetitionSeeder::class,
         ]);
 
-        if (DB::table('provinces')->count() == 0) {
-            $this->command->info('Mengimport data wilayah Indonesia...');
-            DB::unprepared(file_get_contents(database_path('seeders/indonesia.sql')));
-        } else {
-            $this->command->warn('Tabel wilayah sudah berisi data, import dibatalkan untuk keamanan.');
-        }
+        // DB::unprepared(file_get_contents((database_path('seeders/indonesia.sql'))));
 
     }
 }
