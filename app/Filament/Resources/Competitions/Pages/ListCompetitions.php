@@ -19,6 +19,8 @@ class ListCompetitions extends ListRecords
         ];
     }
 
-
-
+    public function getTitle(): string | Htmlable
+    {
+        return __('Daftar Kompetisi');
+    }
 }
