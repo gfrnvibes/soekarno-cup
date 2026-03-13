@@ -15,11 +15,11 @@ class Competition extends Model
         'end_date',
         'is_active',
         // 
-        'title',
-        'banner',
-        'logo',
-        'description',
-        'theme_color',
+        // 'title',
+        // 'banner',
+        // 'logo',
+        // 'description',
+        // 'theme_color',
     ];
 
     protected $casts = [

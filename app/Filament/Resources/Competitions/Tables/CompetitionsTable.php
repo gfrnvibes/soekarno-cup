@@ -18,9 +18,9 @@ class CompetitionsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('logo')
-                    ->label('Logo')
-                    ->circular(),
+                // ImageColumn::make('logo')
+                //     ->label('Logo')
+                //     ->circular(),
 
                 TextColumn::make('name')
                     ->label('Nama Kompetisi')
