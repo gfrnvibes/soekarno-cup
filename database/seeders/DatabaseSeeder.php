@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
-            // PositionSeeder::class,
+            PositionSeeder::class,
             // TeamSeeder::class,
             // CompetitionSeeder::class,
         ]);
