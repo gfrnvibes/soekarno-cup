@@ -1,4 +1,4 @@
-FROM php:8.2-fpm
+FROM php:8.3-fpm
 
 RUN apt-get update && apt-get install -y \
     git curl zip unzip nginx nodejs npm \
@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y \
     libpng-dev libjpeg-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-configure intl \
-    && docker-php-ext-install pdo pdo_mysql mbstring xml intl zip gd opcache
+    && docker-php-ext-install pdo pdo_mysql mbstring xml intl zip gd opcache exif
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -14,13 +14,13 @@ WORKDIR /var/www/html
 
 COPY . .
 
-# install php dependency
+ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN git config --global --add safe.directory /var/www/html
+
 RUN composer install --no-dev --optimize-autoloader
 
-# install node dependency
 RUN npm install
 
-# build vite assets
 RUN npm run build
 
 RUN chown -R www-data:www-data storage bootstrap/cache
