@@ -36,7 +36,8 @@ CMD sh -c "php artisan optimize:clear && \
     php artisan config:cache && \
     php artisan route:cache && \
     php artisan view:cache && \
-    php artisan filament:optimize && \
+    php artisan filament:upgrade --ansi && \
+    php artisan filament:optimize --ansi && \
     php artisan storage:link && \
     php artisan migrate --force && \
     php-fpm -D && \
