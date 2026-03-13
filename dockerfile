@@ -26,6 +26,7 @@ RUN npm install
 RUN npm run build
 
 RUN chown -R www-data:www-data storage bootstrap/cache public
+RUN chmod -R 775 storage bootstrap/cache
 
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 
@@ -33,12 +34,13 @@ EXPOSE 8000
 
 # 2. Tambahkan php artisan storage:link di sini
 CMD sh -c "php artisan optimize:clear && \
+    rm -rf public/storage && \
+    php artisan storage:link && \
     php artisan config:cache && \
     php artisan route:cache && \
     php artisan view:cache && \
     php artisan filament:upgrade --ansi && \
     php artisan filament:optimize --ansi && \
-    php artisan storage:link && \
     php artisan migrate --force && \
     php-fpm -D && \
     nginx -g 'daemon off;'"
