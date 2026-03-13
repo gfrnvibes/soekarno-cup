@@ -56,7 +56,7 @@ class DatabaseSeeder extends Seeder
             // CompetitionSeeder::class,
         ]);
 
-        // DB::unprepared(file_get_contents((database_path('seeders/indonesia.sql'))));
+        DB::unprepared(file_get_contents((database_path('seeders/indonesia.sql'))));
 
     }
 }
