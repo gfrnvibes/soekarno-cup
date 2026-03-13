@@ -26,7 +26,6 @@ class TeamSeeder extends Seeder
         ];
 
         foreach ($liga1Teams as $teamName) {
-            // 1. Buat User untuk Login Tim
             $user = User::create([
                 'name' => "Official $teamName",
                 'email' => strtolower(str_replace(' ', '', $teamName)) . '@gmail.com',
@@ -34,7 +33,6 @@ class TeamSeeder extends Seeder
             ]);
             $user->assignRole('user');
 
-            // 2. Buat Data Tim
             $team = Team::create([
                 'user_id' => $user->id,
                 'name' => $teamName,
@@ -42,7 +40,6 @@ class TeamSeeder extends Seeder
                 'is_verified' => fake()->boolean(),
             ]);
 
-            // 3. Buat 11 Pemain (CRUD Player) per Tim
             $positionIds = Position::pluck('id')->toArray();
 
             for ($i = 1; $i <= 11; $i++) {
@@ -56,7 +53,6 @@ class TeamSeeder extends Seeder
                 ]);
             }
 
-            // 4. Buat 3 Staf per Tim
             $positions = ['Pelatih Kepala', 'Asisten Pelatih', 'Manajer'];
             foreach ($positions as $pos) {
                 Staff::create([
