@@ -25,6 +25,10 @@ class AppServiceProvider extends ServiceProvider
         //
         Livewire::component('edit_profile_form', EditProfileForm::class);
 
+        if (config('app.env') !== 'local') {
+            URL::forceScheme('https');
+        }
+
         if (app()->environment('staging') || config('app.env') === 'staging') {
             URL::forceScheme('https');
         }

@@ -19,12 +19,10 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 RUN git config --global --add safe.directory /var/www/html
 
 RUN composer install --no-dev --optimize-autoloader
-
 RUN npm install
-
 RUN npm run build
 
-RUN chown -R www-data:www-data storage bootstrap/cache
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public
 
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 
