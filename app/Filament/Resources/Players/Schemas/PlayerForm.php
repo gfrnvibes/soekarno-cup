@@ -11,12 +11,19 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class PlayerForm
 {
     public static function configure(Schema $schema): Schema
     {
         $user = Auth::user();
+        
+        // Null checking untuk user
+        if (!$user) {
+            throw new \Exception('User not authenticated');
+        }
+        
         $isAdmin = $user->hasRole('admin');
         $userTeamId = $user->team?->id;
 
@@ -72,11 +79,22 @@ class PlayerForm
                                         ->required()
                                         ->searchable()
                                         ->options(fn () => Cache::remember('provinces', 3600, function () {
-                                            $response = Http::get('https://wilayah.web.id/api/provinces');
-                                            if (!$response->successful()) {
-                                                return [];
+                                            try {
+                                                $response = Http::timeout(30)->retry(3, 1000)->get('https://wilayah.web.id/api/provinces');
+                                                if (!$response->successful()) {
+                                                    Log::warning('Province API returned non-successful status: ' . $response->status());
+                                                    return self::getFallbackProvinces();
+                                                }
+                                                $data = $response->json();
+                                                if (!isset($data['data']) || !is_array($data['data'])) {
+                                                    Log::warning('Province API returned invalid data structure');
+                                                    return self::getFallbackProvinces();
+                                                }
+                                                return collect($data['data'])->pluck('name', 'code');
+                                            } catch (\Throwable $e) {
+                                                Log::error('Failed to fetch provinces: ' . $e->getMessage());
+                                                return self::getFallbackProvinces();
                                             }
-                                            return collect($response['data'])->pluck('name', 'code');
                                         }))
                                         ->live()
                                         ->afterStateUpdated(function ($state, callable $set) {
@@ -89,15 +107,28 @@ class PlayerForm
                                         ->required()
                                         ->searchable()
                                         ->options(function (callable $get) {
-
                                             $province = $get('province_id');
 
                                             if (!$province) return [];
 
-                                            $response = Http::get("https://wilayah.web.id/api/regencies/$province");
-
-                                            return collect($response['data'])
-                                                ->pluck('name', 'code');
+                                            return Cache::remember("regencies_{$province}", 3600, function () use ($province) {
+                                                try {
+                                                    $response = Http::timeout(30)->retry(3, 1000)->get("https://wilayah.web.id/api/regencies/$province");
+                                                    if (!$response->successful()) {
+                                                        Log::warning("Regency API returned non-successful status for province {$province}: " . $response->status());
+                                                        return [];
+                                                    }
+                                                    $data = $response->json();
+                                                    if (!isset($data['data']) || !is_array($data['data'])) {
+                                                        Log::warning("Regency API returned invalid data structure for province {$province}");
+                                                        return [];
+                                                    }
+                                                    return collect($data['data'])->pluck('name', 'code');
+                                                } catch (\Throwable $e) {
+                                                    Log::error("Failed to fetch regencies for province {$province}: " . $e->getMessage());
+                                                    return [];
+                                                }
+                                            });
                                         })
                                         ->live()
                                         ->native(false),
@@ -182,5 +213,48 @@ class PlayerForm
                         ]),
                 ])->columnSpanFull()
             ]);
+    }
+    
+    /**
+     * Fallback provinces data jika API tidak tersedia
+     */
+    private static function getFallbackProvinces(): array
+    {
+        return [
+            '11' => 'ACEH',
+            '12' => 'SUMATERA UTARA',
+            '13' => 'SUMATERA BARAT',
+            '14' => 'RIAU',
+            '15' => 'JAMBI',
+            '16' => 'SUMATERA SELATAN',
+            '17' => 'BENGKULU',
+            '18' => 'LAMPUNG',
+            '19' => 'KEPULAUAN BANGKA BELITUNG',
+            '21' => 'KEPULAUAN RIAU',
+            '31' => 'DKI JAKARTA',
+            '32' => 'JAWA BARAT',
+            '33' => 'JAWA TENGAH',
+            '34' => 'DI YOGYAKARTA',
+            '35' => 'JAWA TIMUR',
+            '36' => 'BANTEN',
+            '51' => 'BALI',
+            '52' => 'NUSA TENGGARA BARAT',
+            '53' => 'NUSA TENGGARA TIMUR',
+            '61' => 'KALIMANTAN BARAT',
+            '62' => 'KALIMANTAN TENGAH',
+            '63' => 'KALIMANTAN SELATAN',
+            '64' => 'KALIMANTAN TIMUR',
+            '65' => 'KALIMANTAN UTARA',
+            '71' => 'SULAWESI UTARA',
+            '72' => 'SULAWESI TENGAH',
+            '73' => 'SULAWESI SELATAN',
+            '74' => 'SULAWESI TENGGARA',
+            '75' => 'GORONTALO',
+            '76' => 'SULAWESI BARAT',
+            '81' => 'MALUKU',
+            '82' => 'MALUKU UTARA',
+            '91' => 'PAPUA BARAT',
+            '94' => 'PAPUA',
+        ];
     }
 }

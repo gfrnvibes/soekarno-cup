@@ -11,6 +11,27 @@ Route::get('/', function () {
     return view('welcome', compact('phases'));
 });
 
+// Health check route untuk Koyeb
+Route::get('/health', function () {
+    try {
+        // Check database connection
+        \DB::connection()->getPdo();
+        
+        return response()->json([
+            'status' => 'healthy',
+            'timestamp' => now()->toISOString(),
+            'app' => config('app.name'),
+            'env' => config('app.env'),
+        ], 200);
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'unhealthy',
+            'error' => $e->getMessage(),
+            'timestamp' => now()->toISOString(),
+        ], 503);
+    }
+});
+
 Route::get('/media/{media}', function (Media $media) {
     return response()->file($media->getPath());
 })->name('media.show');

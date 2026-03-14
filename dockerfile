@@ -1,97 +1,74 @@
-# =============================================================================
-# Stage 1: Composer dependencies
-# =============================================================================
-FROM composer:2 AS composer
-WORKDIR /app
-COPY composer.json composer.lock ./
-RUN composer install \
-    --no-dev \
-    --optimize-autoloader \
-    --prefer-dist \
-    --no-interaction \
-    --no-scripts 
-    
-# =============================================================================
-# Stage 2: Node.js frontend build (Vite / Mix / dll)
-# =============================================================================
-FROM node:20-alpine AS node-builder
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-COPY --from=composer /app/vendor ./vendor
-RUN npm run build
+FROM php:8.3-fpm
 
-# =============================================================================
-# Stage 3: Final production image (PHP + Nginx + Supervisor)
-# =============================================================================
-FROM php:8.3-fpm-alpine
-
-# Install sistem dependencies minimal + supervisord
-RUN apk add --no-cache \
-    nginx \
+# Install system dependencies dan PHP extensions
+RUN apt-get update && apt-get install -y \
+    git curl zip unzip nginx nodejs npm \
+    libonig-dev libxml2-dev libzip-dev libicu-dev \
+    libpng-dev libjpeg-dev libfreetype6-dev \
+    libpq-dev libmagickwand-dev imagemagick \
     supervisor \
-    ca-certificates \
-    libpng-dev \
-    libjpeg-turbo-dev \
-    freetype-dev \
-    libzip-dev \
-    icu-dev \
-    libxml2-dev \
-    oniguruma-dev \
-    postgresql-dev \
-    jpegoptim optipng pngquant gifsicle \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install \
-        pdo_mysql \
-        pdo_pgsql \
-        mbstring \
-        xml \
-        intl \
-        zip \
-        gd \
-        opcache \
-        exif \
-    && rm -rf /var/cache/apk/*
+    && docker-php-ext-configure intl \
+    && docker-php-ext-install pdo pdo_mysql pdo_pgsql mbstring xml intl zip gd opcache exif bcmath \
+    && pecl install imagick \
+    && docker-php-ext-enable imagick \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install Composer dari stage sebelumnya
-COPY --from=composer /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Copy aplikasi & dependensi Composer
+# Set working directory
 WORKDIR /var/www/html
-COPY --from=composer /app/vendor ./vendor
-COPY --from=node-builder /app/public/build ./public/build
+
+# Copy application files
 COPY . .
 
+# Set environment variables
 ENV COMPOSER_ALLOW_SUPERUSER=1
+ENV CONTAINER=true
+
+# Configure git safe directory
 RUN git config --global --add safe.directory /var/www/html
 
-RUN composer install --no-dev --optimize-autoloader
+# Install PHP dependencies
+RUN composer install --no-dev --optimize-autoloader --no-scripts
 
-# Copy konfigurasi
-COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
+# Install Node dependencies dan build assets
+RUN npm ci --production=false
+RUN npm run build
+
+# Create required directories dan set permissions
+RUN mkdir -p storage/logs \
+    && mkdir -p storage/framework/cache \
+    && mkdir -p storage/framework/sessions \
+    && mkdir -p storage/framework/views \
+    && mkdir -p storage/app/public \
+    && mkdir -p bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+# Run composer scripts setelah permissions di-set
+RUN composer run-script post-autoload-dump
+
+# Copy nginx configuration
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+
+# Copy supervisor configuration
 COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 
-# Buat folder storage & set permission (hanya sekali di sini)
-RUN mkdir -p storage/logs \
-    storage/framework/{cache,sessions,views} \
-    bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache public \
-    && chmod -R 775 storage bootstrap/cache \
-    && php artisan optimize:clear \
-    && php artisan config:cache \
-    && php artisan route:cache \
-    && php artisan view:cache \
-    && php artisan storage:link --force || true
+# Create healthcheck script
+RUN echo '#!/bin/bash\nset -e\ncurl -f http://localhost/health || exit 1' > /usr/local/bin/healthcheck \
+    && chmod +x /usr/local/bin/healthcheck
 
-# Healthcheck (penting untuk orchestrator)
-HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --retries=3 \
-    CMD wget --quiet --tries=1 --spider http://localhost:80 || exit 1
-
-# Jalankan sebagai non-root
-USER www-data
-
+# Expose port
 EXPOSE 80
 
-# Supervisor sebagai entrypoint utama
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD /usr/local/bin/healthcheck
+
+# Startup script
+CMD ["/usr/local/bin/start.sh"]
+
+# Copy startup script
+COPY docker/start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
