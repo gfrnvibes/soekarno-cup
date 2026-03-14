@@ -4,8 +4,13 @@
 FROM composer:2 AS composer
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-scripts --ignore-platform-req=ext-*
-
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --prefer-dist \
+    --no-interaction \
+    --no-scripts 
+    
 # =============================================================================
 # Stage 2: Node.js frontend build (Vite / Mix / dll)
 # =============================================================================
@@ -50,7 +55,7 @@ RUN apk add --no-cache \
     && rm -rf /var/cache/apk/*
 
 # Install Composer dari stage sebelumnya
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer /usr/bin/composer /usr/bin/composer
 
 # Copy aplikasi & dependensi Composer
 WORKDIR /var/www/html
