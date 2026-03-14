@@ -2,17 +2,14 @@
 
 namespace App\Filament\Resources\Players\Schemas;
 
-use App\Models\Province;
-use App\Models\Regency;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class PlayerForm
@@ -61,14 +58,7 @@ class PlayerForm
                                         ->preload()
                                         ->searchable()
                                         ->required()
-                                        ->native(false)
-                                        // ->createOptionForm([
-                                        //     TextInput::make('code')
-                                        //         ->required(),
-                                        //     TextInput::make('name')
-                                        //         ->required(),
-                                        // ])
-                                        ,
+                                        ->native(false),
                                     TextInput::make('back_number')
                                         ->label('Nomor Punggung')
                                         ->required()
@@ -81,12 +71,13 @@ class PlayerForm
                                         ->label('Provinsi')
                                         ->required()
                                         ->searchable()
-                                        ->options(function () {
+                                        ->options(fn () => Cache::remember('provinces', 3600, function () {
                                             $response = Http::get('https://wilayah.web.id/api/provinces');
-
-                                            return collect($response['data'])
-                                                ->pluck('name', 'code');
-                                        })
+                                            if (!$response->successful()) {
+                                                return [];
+                                            }
+                                            return collect($response['data'])->pluck('name', 'code');
+                                        }))
                                         ->live()
                                         ->afterStateUpdated(function ($state, callable $set) {
                                             $set('regency_id', null);
