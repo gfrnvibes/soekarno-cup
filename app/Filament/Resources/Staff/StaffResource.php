@@ -122,8 +122,8 @@ class StaffResource extends Resource
                                     ->previewable(false)
                                     ->collection('foto')
                                     ->conversion('preview')
-                                    ->disk('local')
-                                    ->conversionsDisk('local'),
+                                    ->disk('public')
+                                    ->conversionsDisk('public'),
                                             
                                         SpatieMediaLibraryFileUpload::make('kartu_identitas')
                                             ->label('KTP/SIM/Kartu Pelajar')
@@ -134,8 +134,8 @@ class StaffResource extends Resource
                                             ->openable()
                                             ->collection('kartu_identitas')
                                             ->conversion('preview')
-                                            ->disk('local')
-                                            ->conversionsDisk('local'),
+                                            ->disk('public')
+                                            ->conversionsDisk('public'),
         
                                         SpatieMediaLibraryFileUpload::make('ijazah')
                                             ->label('Ijazah Terakhir')
@@ -146,8 +146,8 @@ class StaffResource extends Resource
                                             ->openable()
                                             ->collection('ijazah')
                                             ->conversion('preview')
-                                            ->disk('local')
-                                            ->conversionsDisk('local'),
+                                            ->disk('public')
+                                            ->conversionsDisk('public'),
         
                                         SpatieMediaLibraryFileUpload::make('kk')
                                             ->label('Kartu Kelurga')
@@ -158,8 +158,8 @@ class StaffResource extends Resource
                                             ->openable()
                                             ->collection('kk')
                                             ->conversion('preview')
-                                            ->disk('local')
-                                            ->conversionsDisk('local'),
+                                            ->disk('public')
+                                            ->conversionsDisk('public'),
         
                                         SpatieMediaLibraryFileUpload::make('akta_kelahiran')
                                             ->label('Akta Kelahiran')
@@ -170,8 +170,8 @@ class StaffResource extends Resource
                                             ->openable()
                                             ->collection('akta_kelahiran')
                                             ->conversion('preview')
-                                            ->disk('local')
-                                            ->conversionsDisk('local'),
+                                            ->disk('public')
+                                            ->conversionsDisk('public'),
                             // ])
                     ]),
             ]);

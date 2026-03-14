@@ -78,30 +78,29 @@ class RegisterCompetition extends Page implements HasTable, HasActions, HasForms
                 TextColumn::make('competition.is_active')
                     ->label('Status Kompetisi')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => $state ? 'Sedang Berlangsung' : 'Selesai / Tutup')
+                    ->formatStateUsing(fn ($state): string => $state ? 'Sedang Berlangsung' : 'Selesai / Tutup')
                     ->colors([
                         'success' => true,
-                        'danger' => false,
+                        'danger'  => false,
                     ])                    
-                    ->icon(fn (?string $state): string => match ($state) {
-                        '1' => 'heroicon-s-signal',
-                        default => 'heroicon-s-minus-circle', 
-                    })
-                    ,
+                    ->icon(fn ($state): string => match (true) {
+                        filled($state) && $state == true || $state === '1' => 'heroicon-s-signal',
+                        default => 'heroicon-s-minus-circle',
+                    }),
 
                 TextColumn::make('is_approved')
                     ->label('Status Persetujuan')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => $state ? 'Disetujui' : 'Menunggu Persetujuan')
-                    ->color(fn (string $state): string => match ($state) {
-                        '0' => 'gray',
-                        '1' => 'success',
+                    ->formatStateUsing(fn ($state): string => $state ? 'Disetujui' : 'Menunggu Persetujuan')
+                    ->color(fn ($state): string => match (true) {
+                        filled($state) && $state == true || $state === '1' => 'success',
+                        filled($state) && $state == false || $state === '0' => 'gray',
+                        default => 'gray', 
                     })
-                    ->icon(fn (?string $state): string => match ($state) {
-                        '1' => 'heroicon-s-check-circle',
-                        default => 'heroicon-s-x-circle', 
-                    })
-                    ,
+                    ->icon(fn ($state): string => match (true) {
+                        filled($state) && $state == true || $state === '1'  => 'heroicon-s-check-circle',
+                        default => 'heroicon-s-x-circle',
+                    }),
             ])
             ->recordActions([
                 Action::make('Setujui')
@@ -116,18 +115,6 @@ class RegisterCompetition extends Page implements HasTable, HasActions, HasForms
                     ->modalDescription('Apakah kamu yakin akan menyetujui Tim ini? Setelah disetujui tidak dapat diubah lagi.')
                     ->modalSubmitActionLabel('Ya, Saya yakin')
                     ->hidden(fn (CompetitionTeam $record): bool => $record->is_approved),
-                // Action::make('Tolak')
-                //     ->action(function (CompetitionTeam $record) {
-                //         $record->is_approved = false;
-                //         $record->save();
-                //     })
-                //     ->icon('heroicon-s-x-circle')
-                //     ->color('danger')
-                //     ->requiresConfirmation()
-                //     ->modalHeading('Konfirmasi Penolakan')
-                //     ->modalDescription('Apakah kamu yakin akan menolak Tim ini?')
-                //     ->modalSubmitActionLabel('Ya, Saya yakin')
-                //     ->visible(fn (CompetitionTeam $record): bool => $record->is_approved),
                 Action::make('pdf')
                     ->label('Unduh Surat Keputusan')
                     ->color('success')

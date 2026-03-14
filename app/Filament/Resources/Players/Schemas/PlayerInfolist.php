@@ -8,6 +8,8 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class PlayerInfolist
@@ -36,20 +38,38 @@ class PlayerInfolist
                             ->label('Riwayat Kompetisi')
                             ->placeholder('Tidak ada atau belum terdaftar'),
 
-                        TextEntry::make('asal_daerah')
-                            ->label('Asal Daerah')
-                            ->state(function ($record) {
-                                $regency = $record->regency?->name;
-                                $province = $record->province?->name;
+TextEntry::make('asal_daerah')
+    ->label('Asal Daerah')
+    ->state(function ($record) {
+        $provinceId = $record->province_id;
+        $regencyId  = $record->regency_id;
 
-                                if (!$regency && !$province) {
-                                    return '-';
-                                }
+        if (!$provinceId && !$regencyId) {
+            return '-';
+        }
 
-                                $regency = str_replace('Kabupaten', 'Kab.', $regency);
+        // Cache province name (optional, biar cepat)
+        $provinceName = Cache::remember("province_name_{$provinceId}", now()->addHours(24), function () use ($provinceId) {
+            $response = Http::get("https://wilayah.web.id/api/provinces");
+            $data = $response->json()['data'] ?? [];
+            $province = collect($data)->firstWhere('code', $provinceId);
+            return $province['name'] ?? 'Provinsi Tidak Ditemukan';
+        });
 
-                                return Str::title("$regency, $province");
-                            }),
+        // Cache regency name
+        $regencyName = Cache::remember("regency_name_{$regencyId}", now()->addHours(24), function () use ($regencyId) {
+            // Ambil province_id dari regency_id (ambil 2 digit pertama)
+            $provinceIdFromRegency = substr($regencyId, 0, 2);
+            $response = Http::get("https://wilayah.web.id/api/regencies/{$provinceIdFromRegency}");
+            $data = $response->json()['data'] ?? [];
+            $regency = collect($data)->firstWhere('code', $regencyId);
+            return $regency['name'] ?? 'Kab/Kota Tidak Ditemukan';
+        });
+
+        $regencyShort = str_replace(['Kabupaten ', 'Kota '], ['Kab. ', ''], $regencyName);
+
+        return Str::title("{$regencyShort}, {$provinceName}");
+    }),
 
                         TextEntry::make('is_verified')
                             ->label('Status Verifikasi')
