@@ -50,13 +50,18 @@ RUN apk add --no-cache \
     && rm -rf /var/cache/apk/*
 
 # Install Composer dari stage sebelumnya
-COPY --from=composer /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Copy aplikasi & dependensi Composer
 WORKDIR /var/www/html
 COPY --from=composer /app/vendor ./vendor
-COPY --from=node-builder /app/public/build ./public/build   # sesuaikan path kalau vite/mix beda
+COPY --from=node-builder /app/public/build ./public/build
 COPY . .
+
+ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN git config --global --add safe.directory /var/www/html
+
+RUN composer install --no-dev --optimize-autoloader
 
 # Copy konfigurasi
 COPY docker/nginx/default.conf /etc/nginx/http.d/default.conf
