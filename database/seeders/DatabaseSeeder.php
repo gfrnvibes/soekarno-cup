@@ -53,7 +53,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PositionSeeder::class,
             CompetitionSeeder::class,
-            TeamSeeder::class,
+            // TeamSeeder::class,
         ]);
 
         // DB::unprepared(file_get_contents((database_path('seeders/indonesia.sql'))));
