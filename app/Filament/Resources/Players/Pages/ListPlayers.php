@@ -35,4 +35,7 @@ class ListPlayers extends ListRecords
             ? "Pendaftaran Pemain {$teamName}" 
             : "Pendaftaran Pemain";
     }
+
+    // hanya bisa diakses user yang sedang login
+    
 }
