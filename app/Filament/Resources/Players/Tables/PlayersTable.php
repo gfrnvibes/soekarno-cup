@@ -83,28 +83,6 @@ class PlayersTable
                     ->label('NIK')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('asal_daerah')
-                    ->label('Asal Daerah')
-                    ->state(function ($record) {
-                        $regency = $record->regency?->name;
-                        $province = $record->province?->name;
-
-                        if (!$regency && !$province) {
-                            return '-';
-                        }
-
-                        $regency = str_replace('KABUPATEN', 'Kab.', $regency);
-                        return Str::title("$regency, $province");
-                    })
-
-                    ->searchable(query: function (Builder $query, string $search): Builder {
-                        return $query->whereHas('regency', function (Builder $q) use ($search) {
-                            $q->where('name', 'like', "%{$search}%");
-                        })->orWhereHas('province', function (Builder $q) use ($search) {
-                            $q->where('name', 'like', "%{$search}%");
-                        });
-                    })
-                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('position.code')
                     ->label('Posisi')
                     ->badge()
@@ -154,25 +132,25 @@ class PlayersTable
                     ->label('Filter'),
             )
             ->recordActions([
-                Action::make('print_id')
-                    ->label('ID Card')
-                    ->icon('heroicon-o-identification')
-                    ->color('info')
-                    ->modalContent(function ($record): View {
-                        return view('filament.actions.player-id-card', [
-                            'record' => $record,
-                        ]);
-                    })
-                    ->visible(fn (Player $record): bool => 
-                        auth()->user()->hasRole('admin') &&
-                        $record->is_verified &&
-                        $record->team->competitions()
-                            ->wherePivot('is_approved', true)
-                            ->exists()
-                    )
-                    ->modalWidth('md')
-                    ->modalSubmitAction(false)
-                    ->modalFooterActions([]),
+                // Action::make('print_id')
+                //     ->label('ID Card')
+                //     ->icon('heroicon-o-identification')
+                //     ->color('info')
+                //     ->modalContent(function ($record): View {
+                //         return view('filament.actions.player-id-card', [
+                //             'record' => $record,
+                //         ]);
+                //     })
+                //     ->visible(fn (Player $record): bool => 
+                //         auth()->user()->hasRole('admin') &&
+                //         $record->is_verified &&
+                //         $record->team->competitions()
+                //             ->wherePivot('is_approved', true)
+                //             ->exists()
+                //     )
+                //     ->modalWidth('md')
+                //     ->modalSubmitAction(false)
+                //     ->modalFooterActions([]),
 
                 Action::make('verify_player')
                     ->label('Verifikasi')
