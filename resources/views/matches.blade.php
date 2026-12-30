@@ -103,19 +103,19 @@
     <main class="flex-1 py-14">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            {{-- 3-Tab Switcher --}}
-            <div class="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b border-zinc-800" role="tablist">
+            {{-- 3-Tab Switcher (compact horizontal strip on mobile) --}}
+            <div class="flex items-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 pb-3 sm:pb-4 border-b border-zinc-800 overflow-x-auto whitespace-nowrap" role="tablist">
                 <button type="button" role="tab" aria-selected="{{ $activeTab === 'bracket' ? 'true' : 'false' }}" data-match-tab="bracket"
-                    class="px-5 py-3 border text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer {{ $activeTab === 'bracket' ? 'bg-red-600 text-white border-red-500' : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white' }}">
-                    Bagan Turnamen
+                    class="px-3 py-2 sm:px-5 sm:py-3 border text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.18em] transition-all cursor-pointer shrink-0 {{ $activeTab === 'bracket' ? 'bg-red-600 text-white border-red-500' : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white' }}">
+                    Bagan
                 </button>
                 <button type="button" role="tab" aria-selected="{{ $activeTab === 'standings' ? 'true' : 'false' }}" data-match-tab="standings"
-                    class="px-5 py-3 border text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer {{ $activeTab === 'standings' ? 'bg-red-600 text-white border-red-500' : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white' }}">
-                    Klasemen Grup
+                    class="px-3 py-2 sm:px-5 sm:py-3 border text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.18em] transition-all cursor-pointer shrink-0 {{ $activeTab === 'standings' ? 'bg-red-600 text-white border-red-500' : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white' }}">
+                    Klasemen
                 </button>
                 <button type="button" role="tab" aria-selected="{{ $activeTab === 'history' ? 'true' : 'false' }}" data-match-tab="history"
-                    class="px-5 py-3 border text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer {{ $activeTab === 'history' ? 'bg-red-600 text-white border-red-500' : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white' }}">
-                    Riwayat &amp; Jadwal ({{ $matches->count() }})
+                    class="px-3 py-2 sm:px-5 sm:py-3 border text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.18em] transition-all cursor-pointer shrink-0 {{ $activeTab === 'history' ? 'bg-red-600 text-white border-red-500' : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white' }}">
+                    Jadwal &amp; Skor ({{ $matches->count() }})
                 </button>
             </div>
 
@@ -208,68 +208,68 @@
 
             {{-- TAB 3: MATCH SCHEDULE & SCORES --}}
             <section data-match-panel="history" class="{{ $activeTab === 'history' ? '' : 'hidden' }}">
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="font-display text-xl sm:text-3xl font-bold uppercase text-white">
                         Jadwal &amp; Hasil Pertandingan <span class="text-red-500">({{ $matches->count() }})</span>
                     </h2>
                 </div>
 
                 @if ($matches->isNotEmpty())
-                    <div class="grid md:grid-cols-2 gap-5">
+                    <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
                         @foreach ($matches as $match)
-                            <div class="bg-zinc-900/60 border {{ $match->status === 'live' ? 'border-red-500 shadow-lg shadow-red-950/50' : 'border-zinc-800' }} p-6">
+                            <div class="bg-zinc-900/60 border {{ $match->status === 'live' ? 'border-red-500 shadow-lg shadow-red-950/50' : 'border-zinc-800' }} p-4 sm:p-6">
                                 {{-- Top Meta --}}
-                                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-zinc-800 text-[11px]">
-                                    <div class="font-bold uppercase tracking-[0.14em] text-zinc-400">
+                                <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800 text-[10px] sm:text-[11px]">
+                                    <div class="font-bold uppercase tracking-[0.1em] text-zinc-400 truncate">
                                         {{ $match->competition?->name }}
                                         @if ($match->group_name) • <span class="text-red-400">{{ $match->group_name }}</span> @endif
                                         @if ($match->round_name) • {{ $match->round_name }} @endif
                                     </div>
                                     @if ($match->status === 'live')
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-red-600 text-white font-extrabold uppercase tracking-widest">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-red-600 text-white font-extrabold uppercase tracking-wider shrink-0">
                                             <span class="w-1.5 h-1.5 bg-amber-300 animate-ping"></span> LIVE
                                         </span>
                                     @elseif ($match->status === 'finished')
-                                        <span class="px-2.5 py-0.5 bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 font-bold uppercase tracking-wider">Selesai</span>
+                                        <span class="px-2 py-0.5 bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 font-bold uppercase tracking-wider shrink-0">Selesai</span>
                                     @elseif ($match->status === 'postponed')
-                                        <span class="px-2.5 py-0.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold uppercase tracking-wider">Ditunda</span>
+                                        <span class="px-2 py-0.5 bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold uppercase tracking-wider shrink-0">Ditunda</span>
                                     @else
-                                        <span class="px-2.5 py-0.5 bg-zinc-800 text-zinc-300 font-bold uppercase tracking-wider">Terjadwal</span>
+                                        <span class="px-2 py-0.5 bg-zinc-800 text-zinc-300 font-bold uppercase tracking-wider shrink-0">Terjadwal</span>
                                     @endif
                                 </div>
 
                                 {{-- Scoreboard --}}
-                                <div class="py-6 grid grid-cols-11 items-center gap-3">
-                                    <div class="col-span-4 text-right">
-                                        <div class="font-display text-xl sm:text-2xl font-bold uppercase text-white leading-tight">
+                                <div class="py-4 sm:py-5 flex items-center justify-between gap-2.5 sm:gap-4">
+                                    <div class="flex-1 min-w-0 text-right">
+                                        <div class="font-display text-sm sm:text-xl font-bold uppercase text-white leading-snug">
                                             {{ $match->homeTeam?->name ?? 'TBD' }}
                                         </div>
-                                        <div class="text-[11px] text-zinc-500 mt-0.5">{{ $match->homeTeam?->asal_daerah }}</div>
+                                        <div class="text-[10px] sm:text-[11px] text-zinc-500 mt-0.5 truncate">{{ $match->homeTeam?->asal_daerah }}</div>
                                     </div>
 
-                                    <div class="col-span-3 flex justify-center">
+                                    <div class="shrink-0">
                                         @if ($match->home_score !== null && $match->away_score !== null)
-                                            <div class="px-4 py-2 bg-zinc-950 border border-red-600/60 font-display text-2xl sm:text-3xl font-bold text-white tracking-wider">
+                                            <div class="px-2.5 py-1 sm:px-4 sm:py-2 bg-zinc-950 border border-red-600/60 font-display text-lg sm:text-2xl font-bold text-white tracking-wider whitespace-nowrap">
                                                 {{ $match->home_score }} <span class="text-red-500">:</span> {{ $match->away_score }}
                                             </div>
                                         @else
-                                            <div class="px-4 py-2 bg-zinc-950 border border-zinc-800 font-display text-xl font-bold text-zinc-400">
+                                            <div class="px-2.5 py-1 sm:px-4 sm:py-2 bg-zinc-950 border border-zinc-800 font-display text-sm sm:text-lg font-bold text-zinc-400 whitespace-nowrap">
                                                 VS
                                             </div>
                                         @endif
                                     </div>
 
-                                    <div class="col-span-4 text-left">
-                                        <div class="font-display text-xl sm:text-2xl font-bold uppercase text-white leading-tight">
+                                    <div class="flex-1 min-w-0 text-left">
+                                        <div class="font-display text-sm sm:text-xl font-bold uppercase text-white leading-snug">
                                             {{ $match->awayTeam?->name ?? 'TBD' }}
                                         </div>
-                                        <div class="text-[11px] text-zinc-500 mt-0.5">{{ $match->awayTeam?->asal_daerah }}</div>
+                                        <div class="text-[10px] sm:text-[11px] text-zinc-500 mt-0.5 truncate">{{ $match->awayTeam?->asal_daerah }}</div>
                                     </div>
                                 </div>
 
                                 {{-- Bottom Venue & Date --}}
-                                <div class="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
-                                    <span>{{ $match->match_date?->translatedFormat('l, d M Y • H:i') }} WIB</span>
+                                <div class="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs text-zinc-400">
+                                    <span>{{ $match->match_date?->translatedFormat('d M Y • H:i') }} WIB</span>
                                     <span class="text-zinc-300 font-semibold">{{ $match->venue ?: 'Stadion TBA' }}</span>
                                 </div>
                             </div>

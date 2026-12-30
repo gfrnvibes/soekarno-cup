@@ -887,19 +887,19 @@
                 </div>
             </div>
 
-            {{-- 3-Tab Switcher --}}
-            <div class="reveal flex flex-wrap items-center gap-2 mb-8 pb-4 border-b border-zinc-800" role="tablist">
+            {{-- 3-Tab Switcher (compact horizontal strip on mobile) --}}
+            <div class="reveal flex items-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 pb-3 sm:pb-4 border-b border-zinc-800 overflow-x-auto whitespace-nowrap" role="tablist">
                 <button type="button" role="tab" aria-selected="true" data-match-tab="bracket"
-                    class="px-5 py-3 border bg-red-600 text-white border-red-500 text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer">
-                    Bagan Turnamen
+                    class="px-3 py-2 sm:px-5 sm:py-3 border bg-red-600 text-white border-red-500 text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.18em] transition-all cursor-pointer shrink-0">
+                    Bagan
                 </button>
                 <button type="button" role="tab" aria-selected="false" data-match-tab="standings"
-                    class="px-5 py-3 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer">
-                    Klasemen Grup
+                    class="px-3 py-2 sm:px-5 sm:py-3 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.18em] transition-all cursor-pointer shrink-0">
+                    Klasemen
                 </button>
                 <button type="button" role="tab" aria-selected="false" data-match-tab="history"
-                    class="px-5 py-3 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer">
-                    Riwayat &amp; Jadwal ({{ isset($latestMatches) ? $latestMatches->count() : 0 }})
+                    class="px-3 py-2 sm:px-5 sm:py-3 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.18em] transition-all cursor-pointer shrink-0">
+                    Jadwal &amp; Skor ({{ isset($latestMatches) ? $latestMatches->count() : 0 }})
                 </button>
             </div>
 
@@ -964,40 +964,38 @@
             {{-- TAB 3: RIWAYAT & JADWAL PERTANDINGAN --}}
             <div data-match-panel="history" class="hidden">
                 @if (isset($latestMatches) && $latestMatches->isNotEmpty())
-                    <div class="grid md:grid-cols-2 gap-5">
+                    <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
                         @foreach ($latestMatches as $match)
-                            <div class="bg-zinc-900/60 border {{ $match->status === 'live' ? 'border-red-500' : 'border-zinc-800 hover:border-red-600/60' }} p-6 transition-colors">
-                                <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800 text-[11px]">
-                                    <span class="font-bold uppercase tracking-[0.14em] text-zinc-400">
+                            <div class="bg-zinc-900/60 border {{ $match->status === 'live' ? 'border-red-500' : 'border-zinc-800 hover:border-red-600/60' }} p-4 sm:p-6 transition-colors">
+                                <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800 text-[10px] sm:text-[11px]">
+                                    <span class="font-bold uppercase tracking-[0.1em] text-zinc-400 truncate">
                                         {{ $match->group_name ?: ($match->competition?->name ?? 'Turnamen') }}
                                         @if ($match->round_name) • {{ $match->round_name }} @endif
                                     </span>
                                     @if ($match->status === 'live')
-                                        <span class="px-2 py-0.5 bg-red-600 text-white font-extrabold uppercase tracking-widest">LIVE</span>
+                                        <span class="px-2 py-0.5 bg-red-600 text-white font-extrabold uppercase tracking-wider shrink-0">LIVE</span>
                                     @elseif ($match->status === 'finished')
-                                        <span class="px-2 py-0.5 bg-emerald-600/20 text-emerald-400 font-bold uppercase">Selesai</span>
+                                        <span class="px-2 py-0.5 bg-emerald-600/20 text-emerald-400 font-bold uppercase shrink-0">Selesai</span>
                                     @else
-                                        <span class="px-2 py-0.5 bg-zinc-800 text-zinc-300 font-bold uppercase">Terjadwal</span>
+                                        <span class="px-2 py-0.5 bg-zinc-800 text-zinc-300 font-bold uppercase shrink-0">Terjadwal</span>
                                     @endif
                                 </div>
-                                <div class="py-5 grid grid-cols-11 items-center gap-2">
-                                    <div class="col-span-4 text-right font-display text-lg sm:text-xl font-bold uppercase text-white leading-tight">
+                                <div class="py-4 sm:py-5 flex items-center justify-between gap-2.5 sm:gap-4">
+                                    <div class="flex-1 min-w-0 text-right font-display text-sm sm:text-xl font-bold uppercase text-white leading-snug">
                                         {{ $match->homeTeam?->name ?? 'TBD' }}
                                     </div>
-                                    <div class="col-span-3 flex justify-center">
-                                        <div class="px-3 py-1.5 bg-zinc-950 border border-red-600/50 font-display text-xl font-bold text-white">
-                                            @if ($match->home_score !== null && $match->away_score !== null)
-                                                {{ $match->home_score }} <span class="text-red-500">:</span> {{ $match->away_score }}
-                                            @else
-                                                VS
-                                            @endif
-                                        </div>
+                                    <div class="shrink-0 px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-zinc-950 border border-red-600/50 font-display text-lg sm:text-xl font-bold text-white whitespace-nowrap">
+                                        @if ($match->home_score !== null && $match->away_score !== null)
+                                            {{ $match->home_score }} <span class="text-red-500">:</span> {{ $match->away_score }}
+                                        @else
+                                            VS
+                                        @endif
                                     </div>
-                                    <div class="col-span-4 text-left font-display text-lg sm:text-xl font-bold uppercase text-white leading-tight">
+                                    <div class="flex-1 min-w-0 text-left font-display text-sm sm:text-xl font-bold uppercase text-white leading-snug">
                                         {{ $match->awayTeam?->name ?? 'TBD' }}
                                     </div>
                                 </div>
-                                <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
+                                <div class="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-1.5 text-[11px] sm:text-xs text-zinc-400">
                                     <span>{{ $match->match_date?->translatedFormat('d M Y • H:i') }} WIB</span>
                                     <span class="text-zinc-300 font-semibold">{{ $match->venue ?: 'Stadion TBA' }}</span>
                                 </div>
