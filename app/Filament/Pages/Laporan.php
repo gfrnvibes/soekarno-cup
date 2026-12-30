@@ -13,14 +13,14 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ColumnGroup;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 
 class Laporan extends Page implements HasForms, HasTable, HasActions
@@ -37,109 +37,183 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
     protected static ?string $title = 'Laporan';
     protected static ?string $navigationLabel = 'Laporan';
 
+    public function getSummaryStats(): array
+    {
+        $query = Team::query()->with(['staffs:id,team_id,is_verified', 'players:id,team_id,is_verified']);
+
+        $user = auth()->user();
+        if ($user && ! $user->hasRole('admin')) {
+            $query->where('user_id', $user->id);
+        }
+
+        $teams = $query->get();
+
+        $readyTeams = $teams->filter(function (Team $team): bool {
+            return $team->is_verified
+                && $team->staffs->isNotEmpty()
+                && $team->staffs->every(fn ($s) => $s->is_verified)
+                && $team->players->isNotEmpty()
+                && $team->players->every(fn ($p) => $p->is_verified);
+        })->count();
+
+        $totalStaffs = $teams->sum(fn (Team $t) => $t->staffs->count());
+        $verifiedStaffs = $teams->sum(fn (Team $t) => $t->staffs->where('is_verified', true)->count());
+        $totalPlayers = $teams->sum(fn (Team $t) => $t->players->count());
+        $verifiedPlayers = $teams->sum(fn (Team $t) => $t->players->where('is_verified', true)->count());
+
+        return [
+            'total_teams' => $teams->count(),
+            'ready_teams' => $readyTeams,
+            'pending_teams' => max(0, $teams->count() - $readyTeams),
+            'total_staffs' => $totalStaffs,
+            'verified_staffs' => $verifiedStaffs,
+            'total_players' => $totalPlayers,
+            'verified_players' => $verifiedPlayers,
+        ];
+    }
+
     public function table(Table $table): Table
     {
         return $table
-            ->query(Team::query())
+            ->query(
+                Team::query()
+                    ->with(['user', 'staffs', 'players.position'])
+                    ->withCount([
+                        'staffs',
+                        'staffs as verified_staffs_count' => fn ($q) => $q->where('is_verified', true),
+                        'players',
+                        'players as verified_players_count' => fn ($q) => $q->where('is_verified', true),
+                    ])
+            )
             ->modifyQueryUsing(function (Builder $query) {
                 $user = auth()->user();
-                
-                if (!$user->hasRole('admin')) {
+
+                if (! $user->hasRole('admin')) {
                     $query->where('user_id', $user->id);
                 }
             })
             ->columns([
-                TextColumn::make('team_info')
+                TextColumn::make('name')
                     ->label('Tim')
-                    ->state(fn ($record) => $record)
-                    ->formatStateUsing(function ($record) {
-                        return "
-                            <div>
-                                <strong>{$record->name}</strong><br>
-                                Asal Daerah: {$record->asal_daerah}<br>
-                                PJ: {$record->user->name}
-                            </div>
-                        ";
-                    })
-                    ->html(),
-                ColumnGroup::make('Daftar Staff', [
-                    TextColumn::make('staffs.name')
-                        ->label('Nama Staff')
-                        ->bulleted()
-                        ->searchable(),
-                    TextColumn::make('staffs.position')
-                        ->label(label: 'Jabatan Staff')
-                        ->bulleted()
-                        ->searchable(),
-                ]),
-                ColumnGroup::make('Daftar Pemain', [
-                    TextColumn::make('players.name')
-                        ->label('Nama Pemain')
-                        ->bulleted()
-                        ->searchable()
-                        ->limitList(6)
-                        ->expandableLimitedList(),
-                    TextColumn::make('players.back_number')
-                        ->label('No. Punggung')
-                        ->bulleted()
-                        ->searchable()
-                        ->limitList(6)
-                        ->expandableLimitedList(),
-                ]),
-                ColumnGroup::make('Verifikasi Dokumen', [
-                    IconColumn::make('is_verified')
-                        ->label('Tim')
-                        ->alignCenter()
-                        ->boolean(),
-
-                    TextColumn::make('staffs_count')
-                        ->label('Staff')
-                        ->counts([
-                            'staffs' => fn ($query) => $query->where('is_verified', false)
-                        ])
-                        ->badge()
-                        ->color(fn ($state): string => $state > 0 ? 'danger' : 'success')
-                        ->tooltip(fn ($state): string => "Ada {$state} staff belum diverifikasi")
-                        ->alignCenter(),
-
-                    TextColumn::make('players_count')
-                        ->label('Pemain')
-                        ->counts([
-                            'players' => fn ($query) => $query->where('is_verified', false)
-                        ])
-                        ->badge()
-                        ->color(fn ($state): string => $state > 0 ? 'danger' : 'success')
-                        ->tooltip(fn ($state): string => "Ada {$state} pemain belum diverifikasi")
-                        ->alignCenter(),
-                ]),
-                TextColumn::make('created_at')
-                    ->dateTime()
+                    ->searchable()
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->weight('bold')
+                    ->description(fn (Team $record): string => "{$record->asal_daerah} • PJ: " . ($record->user?->name ?? '-')),
+
+                TextColumn::make('official_progress')
+                    ->label('Official')
+                    ->state(fn (Team $record): string => "{$record->verified_staffs_count} / {$record->staffs_count}")
+                    ->badge()
+                    ->color(function (Team $record): string {
+                        if ($record->staffs_count === 0) {
+                            return 'gray';
+                        }
+
+                        return $record->verified_staffs_count === $record->staffs_count ? 'success' : 'warning';
+                    })
+                    ->tooltip(fn (Team $record): string => ($record->staffs_count - $record->verified_staffs_count) . ' official belum diverifikasi')
+                    ->alignCenter(),
+
+                TextColumn::make('player_progress')
+                    ->label('Pemain')
+                    ->state(fn (Team $record): string => "{$record->verified_players_count} / {$record->players_count}")
+                    ->badge()
+                    ->color(function (Team $record): string {
+                        if ($record->players_count === 0) {
+                            return 'gray';
+                        }
+
+                        return $record->verified_players_count === $record->players_count ? 'success' : 'warning';
+                    })
+                    ->tooltip(fn (Team $record): string => ($record->players_count - $record->verified_players_count) . ' pemain belum diverifikasi')
+                    ->alignCenter(),
+
+                TextColumn::make('overall_status')
+                    ->label('Status Dokumen')
+                    ->state(function (Team $record): string {
+                        $isReady = $record->is_verified
+                            && $record->staffs_count > 0
+                            && $record->verified_staffs_count === $record->staffs_count
+                            && $record->players_count > 0
+                            && $record->verified_players_count === $record->players_count;
+
+                        return $isReady ? 'Lengkap' : ($record->is_verified ? 'Proses' : 'Pending');
+                    })
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'Lengkap' => 'success',
+                        'Proses' => 'warning',
+                        default => 'danger',
+                    })
+                    ->tooltip(function (Team $record): string {
+                        $tim = $record->is_verified ? 'Valid' : 'Belum';
+                        $staf = "{$record->verified_staffs_count}/{$record->staffs_count}";
+                        $pemain = "{$record->verified_players_count}/{$record->players_count}";
+
+                        return "Tim: {$tim} | Official: {$staf} | Pemain: {$pemain}";
+                    })
+                    ->alignCenter(),
+
+                TextColumn::make('created_at')
+                    ->label('Terdaftar')
+                    ->dateTime('d M Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->stackedOnMobile()
             ->filters([
                 SelectFilter::make('competitions')
                     ->label('Kompetisi yang diikuti')
                     ->relationship('competitions', 'name', function ($query) {
-                        // Hanya tampilkan kompetisi yang memiliki tim yang terdaftar
                         $query->whereHas('teams');
                     })
                     ->preload()
                     ->searchable()
                     ->multiple()
                     ->native(false)
-                    ->emptyRelationshipOptionLabel('Tidak Mengikuti Kompetisi')
+                    ->emptyRelationshipOptionLabel('Tidak Mengikuti Kompetisi'),
+
+                TernaryFilter::make('is_verified')
+                    ->label('Status Verifikasi Tim')
+                    ->placeholder('Semua Tim')
+                    ->trueLabel('Tim Terverifikasi')
+                    ->falseLabel('Belum Diverifikasi')
+                    ->native(false),
             ])
             ->filtersTriggerAction(
                 fn (Action $action) => $action
                     ->button()
                     ->label('Filter'),
-            );
+            )
+            ->recordActions([
+                Action::make('view_roster')
+                    ->label('Lihat Roster')
+                    ->icon('heroicon-o-users')
+                    ->color('gray')
+                    ->slideOver()
+                    ->modalWidth('2xl')
+                    ->modalHeading(fn (Team $record): string => "Roster — {$record->name}")
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup')
+                    ->modalContent(fn (Team $record): View => view('filament.pages.partials.laporan-roster', [
+                        'team' => $record->load(['user', 'staffs', 'players.position']),
+                    ])),
+
+                Action::make('download_team_pdf')
+                    ->label('PDF')
+                    ->icon('heroicon-o-document-arrow-down')
+                    ->color('danger')
+                    ->action(function (Team $record) {
+                        $record->load(['user', 'staffs', 'players']);
+                        $pdf = Pdf::loadView('exports.laporan-pdf', [
+                            'teams' => collect([$record]),
+                        ]);
+
+                        return response()->streamDownload(
+                            fn () => print($pdf->output()),
+                            'laporan-' . str($record->name)->slug() . '.pdf'
+                        );
+                    }),
+            ]);
     }
 
     protected function getHeaderActions(): array
@@ -150,11 +224,10 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
                 ->color('danger')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->action(function () {
-                    // Get filtered teams with active filters applied
                     $teams = $this->getFilteredTeamsForExport();
 
                     $pdf = Pdf::loadView('exports.laporan-pdf', [
-                        'teams' => $teams
+                        'teams' => $teams,
                     ]);
 
                     return response()->streamDownload(
@@ -162,20 +235,19 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
                         'data-tim.pdf'
                     );
                 }),
-                
+
             Action::make('exportExcel')
                 ->label('Export Excel')
                 ->color('success')
                 ->icon('heroicon-o-table-cells')
                 ->action(function () {
-                    // Get filtered teams with active filters applied
                     $teams = $this->getFilteredTeamsForExport();
 
                     return Excel::download(
                         new TeamsExport($teams),
                         'data-tim.xlsx'
                     );
-                })
+                }),
         ];
     }
 
@@ -186,13 +258,11 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
     {
         try {
             $query = $this->getFilteredTableQuery();
-            
-            // Get active competition filter
+
             $competitionFilter = $this->getTableFilterState('competitions');
             $competitionIds = is_array($competitionFilter) ? $competitionFilter : [];
-            
-            // Apply competition filter to staff and players if active
-            if (!empty($competitionIds)) {
+
+            if (! empty($competitionIds)) {
                 return $query->with([
                     'user',
                     'staffs' => function ($query) use ($competitionIds) {
@@ -204,15 +274,13 @@ class Laporan extends Page implements HasForms, HasTable, HasActions
                         $query->whereHas('competitions', function ($q) use ($competitionIds) {
                             $q->whereIn('competitions.id', $competitionIds);
                         });
-                    }
+                    },
                 ])->get();
             }
-            
-            // No competition filter, load all related data
+
             return $query->with(['user', 'staffs', 'players'])->get();
-            
         } catch (\Exception $e) {
-            return collect(); // Return empty collection on error
+            return collect();
         }
     }
 }
