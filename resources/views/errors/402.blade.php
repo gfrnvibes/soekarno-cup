@@ -1,5 +1,6 @@
-@extends('errors::minimal')
+@extends('errors.layout')
 
-@section('title', __('Payment Required'))
 @section('code', '402')
-@section('message', __('Payment Required'))
+@section('tag', 'Pembayaran Diperlukan')
+@section('title', 'Akses Memerlukan Pembayaran')
+@section('message', 'Permintaan ini memerlukan verifikasi atau pembayaran terlebih dahulu sebelum dapat dilanjutkan.')
