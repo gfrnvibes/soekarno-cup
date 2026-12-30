@@ -430,10 +430,10 @@
                         Tokoh &amp; <span class="text-red-500">Pejabat</span> Soekarno Cup
                     </h2>
                 </div>
-                <p class="reveal-right text-sm text-zinc-400 max-w-md">
+                {{-- <p class="reveal-right text-sm text-zinc-400 max-w-md">
                     Ruang khusus yang disiapkan untuk menampilkan foto resmi pejabat, sambutan pimpinan, serta jajaran
                     panitia pelaksana turnamen.
-                </p>
+                </p> --}}
             </div>
 
             <!-- Featured Leader Greeting Card -->
