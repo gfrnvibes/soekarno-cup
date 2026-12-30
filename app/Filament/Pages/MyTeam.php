@@ -154,7 +154,7 @@ class MyTeam extends Page implements HasForms
     // Logika Status
     $teamStatus = $record->is_verified ? 'Sudah Diverifikasi' : 'Belum Diverifikasi';
     
-    $staffStatus = ($staffs->isNotEmpty() && $staff->every(fn($s) => $s->is_verified)) 
+    $staffStatus = ($staffs->isNotEmpty() && $staffs->every(fn($s) => $s->is_verified)) 
         ? 'Sudah Diverifikasi' 
         : 'Belum Diverifikasi';
         
