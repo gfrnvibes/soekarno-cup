@@ -1,134 +1,799 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Soekarno Cup - Turnamen Sepak Bola Nasional</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>{{ $site->site_name }} — {{ $site->site_subtitle }}</title>
+    <link rel="icon" href="{{ $site->favicon_url }}">
+    <meta name="description"
+        content="{{ $site->hero_description }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('style.css') }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased overflow-x-hidden selection:bg-red-600 selection:text-white">
+
+    <!-- SCROLL PROGRESS BAR -->
+    <div class="fixed top-0 left-0 right-0 z-50 h-[3px] bg-zinc-900/80">
+        <div id="scroll-progress"
+            class="h-full w-0 bg-gradient-to-r from-red-700 via-red-500 to-amber-400 transition-[width] duration-75">
+        </div>
+    </div>
 
     <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-pdi fixed-top shadow">
-        <div class="container">
-            <a class="navbar-brand fw-bold text-uppercase" href="#">
-                <img src="{{ asset('logo-white.png') }}" alt="PDI" class="me-2 mb-1" width="180">
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            @guest
-                <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                    <div class="d-flex gap-2">
-                        <a href="/admin/login" class="btn btn-outline-light px-4">Login</a>
-                        <a href="/admin/register" class="btn btn-light text-danger fw-semibold px-4">Daftar Tim</a>
-                    </div>
+    <header id="main-navbar"
+        class="fixed top-[3px] inset-x-0 z-40 border-b border-white/10 bg-transparent transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand -->
+                <a href="#beranda" class="flex items-center gap-3 group">
+                    <img src="{{ $site->logo_light_url }}" alt="{{ $site->site_name }}"
+                        class="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden lg:flex items-center gap-8 text-xs font-bold tracking-[0.18em] uppercase text-zinc-300">
+                    <a href="#tentang" class="hover:text-red-500 transition-colors">Tentang</a>
+                    <a href="#tokoh" class="hover:text-red-500 transition-colors">Pejabat</a>
+                    <a href="#keunggulan" class="hover:text-red-500 transition-colors">Keunggulan</a>
+                    <a href="#alur" class="hover:text-red-500 transition-colors">Alur Daftar</a>
+                    <a href="#faq" class="hover:text-red-500 transition-colors">FAQ</a>
+                </nav>
+
+                <!-- Auth Actions -->
+                <div class="hidden md:flex items-center gap-3">
+                    @guest
+                        <a href="/admin/login"
+                            class="px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white border border-white/25 hover:border-red-500 hover:bg-red-600/15 transition-all">
+                            Login
+                        </a>
+                        <a href="/admin/register"
+                            class="btn-sharp clip-slant-br px-6 py-2.5 text-xs font-extrabold uppercase tracking-[0.16em] bg-red-600 text-white hover:text-red-700 transition-colors">
+                            Daftar Tim
+                        </a>
+                    @endguest
+                    @auth
+                        <a href="/admin/my-team"
+                            class="px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white border border-white/25 hover:border-red-500 hover:bg-red-600/15 transition-all">
+                            Tim Saya
+                        </a>
+                        <a href="/admin"
+                            class="btn-sharp clip-slant-br px-6 py-2.5 text-xs font-extrabold uppercase tracking-[0.16em] bg-red-600 text-white hover:text-red-700 transition-colors">
+                            Dasbor
+                        </a>
+                    @endauth
                 </div>
-            @endguest                
-            @auth
-                <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                    <div class="d-flex gap-2">
-                        <a href="/admin" class="btn btn-outline-light px-4">Dasbor</a>
-                    </div>
-                </div>
-            @endauth
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-toggle" type="button" aria-label="Toggle Menu"
+                    class="lg:hidden inline-flex items-center justify-center w-11 h-11 border border-white/20 text-white hover:border-red-500 hover:bg-red-600/20 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="square" d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+            </div>
         </div>
-    </nav>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-zinc-950/98 backdrop-blur-xl border-t border-red-600/30">
+            <div class="px-6 py-6 space-y-4">
+                <div class="flex flex-col space-y-3 text-sm font-bold uppercase tracking-[0.16em] text-zinc-200">
+                    <a href="#tentang" class="py-2 border-b border-zinc-800 hover:text-red-500">Tentang</a>
+                    <a href="#tokoh" class="py-2 border-b border-zinc-800 hover:text-red-500">Pejabat</a>
+                    <a href="#keunggulan" class="py-2 border-b border-zinc-800 hover:text-red-500">Keunggulan</a>
+                    <a href="#alur" class="py-2 border-b border-zinc-800 hover:text-red-500">Alur Daftar</a>
+                    <a href="#faq" class="py-2 border-b border-zinc-800 hover:text-red-500">FAQ</a>
+                </div>
+                <div class="pt-3 flex flex-col gap-3">
+                    @guest
+                        <a href="/admin/login"
+                            class="w-full text-center py-3 text-xs font-bold uppercase tracking-[0.16em] border border-white/25 text-white hover:border-red-500">
+                            Login
+                        </a>
+                        <a href="/admin/register"
+                            class="w-full text-center py-3 text-xs font-extrabold uppercase tracking-[0.16em] bg-red-600 text-white">
+                            Daftar Tim Sekarang
+                        </a>
+                    @endguest
+                    @auth
+                        <a href="/admin/my-team"
+                            class="w-full text-center py-3 text-xs font-bold uppercase tracking-[0.16em] border border-white/25 text-white">
+                            Tim Saya
+                        </a>
+                        <a href="/admin"
+                            class="w-full text-center py-3 text-xs font-extrabold uppercase tracking-[0.16em] bg-red-600 text-white">
+                            Dasbor Admin
+                        </a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+    </header>
 
     <!-- HERO SECTION -->
-    <section class="hero-section text-white d-flex align-items-center">
-        <div class="container">
-            <div class="row align-items-center">
+    <section id="beranda" class="relative min-h-screen flex items-center pt-28 pb-20 lg:pt-32 lg:pb-24 overflow-hidden">
+        <!-- Stadium Backdrop + Aggressive Bold Red Grading -->
+        <div class="absolute inset-0 z-0">
+            <img src="{{ $site->hero_banner_url }}" alt=""
+                class="w-full h-full object-cover object-center opacity-30 scale-105">
+            <div class="absolute inset-0 bg-gradient-to-r from-zinc-950 via-red-950/90 to-red-900/75"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/70"></div>
+            <div class="absolute inset-0 bg-tactical-grid"></div>
+        </div>
 
-                <div class="col-lg-6">
-                    <h1 class="display-4 fw-bold">Turnamen Sepak Bola Nasional</h1>
-                    <h2 class="fw-bold text-warning mb-3">SOEKARNO CUP</h2>
-                    <p class="lead">
-                        Diselenggarakan oleh Partai PDI Perjuangan sebagai ajang sportivitas,
-                        persatuan, dan semangat nasionalisme anak bangsa.
+        <!-- Sharp Diagonal Red Accent Slab -->
+        <div class="pointer-events-none absolute -right-24 top-0 bottom-0 w-1/2 bg-gradient-to-b from-red-600/20 via-red-700/10 to-transparent -skew-x-12 border-l border-red-500/25 hidden lg:block">
+        </div>
+
+        <!-- Glowing Red Spotlight -->
+        <div class="pointer-events-none absolute right-[12%] top-1/4 w-[420px] h-[420px] bg-red-600/30 blur-[130px] animate-pulse-glow">
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+                <!-- Left: Editorial Sports Typography & CTA -->
+                <div class="lg:col-span-7 space-y-7">
+                    <div class="reveal inline-flex items-center gap-3 px-4 py-2 bg-red-600/20 border-l-4 border-red-500 backdrop-blur-sm">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex h-2.5 w-2.5 bg-red-500"></span>
+                        </span>
+                        <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-red-200">
+                            {{ $site->edition_label }}
+                        </span>
+                    </div>
+
+                    <div class="reveal space-y-2" data-delay="80">
+                        <p class="font-display text-lg sm:text-xl uppercase tracking-[0.28em] text-amber-400 font-semibold">
+                            {{ $site->site_subtitle }}
+                        </p>
+                        <h1 class="font-display text-6xl sm:text-7xl lg:text-8xl font-bold uppercase leading-[0.92] tracking-tight text-white">
+                            {{ $site->hero_title }}
+                            <span class="block text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-red-400 to-amber-400">
+                                {{ $site->hero_highlight }}
+                            </span>
+                        </h1>
+                    </div>
+
+                    <p class="reveal text-base sm:text-lg text-zinc-300 max-w-xl leading-relaxed border-l-2 border-white/15 pl-5"
+                        data-delay="160">
+                        {{ $site->hero_description }}
                     </p>
-                    <a href="#" class="btn btn-lg btn-light text-danger fw-bold mt-3 px-5">
-                        Daftarkan Tim Sekarang
-                    </a>
+
+                    <div class="reveal flex flex-wrap items-center gap-4 pt-2" data-delay="240">
+                        <a href="@auth /admin/my-team @else /admin/register @endauth"
+                            class="btn-sharp clip-slant-br inline-flex items-center gap-3 px-8 py-4 bg-red-600 text-white hover:text-red-700 font-extrabold text-sm uppercase tracking-[0.16em] shadow-lg shadow-red-900/50 transition-colors">
+                            <span>Daftarkan Tim Sekarang</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
+                            </svg>
+                        </a>
+
+                        <a href="#alur"
+                            class="inline-flex items-center gap-3 px-7 py-4 border border-white/25 bg-white/5 hover:bg-white/10 hover:border-red-500 text-white font-bold text-sm uppercase tracking-[0.16em] transition-all">
+                            <span>Alur Pendaftaran</span>
+                        </a>
+                    </div>
+
+                    <!-- Sharp Mini Metrics -->
+                    <div class="reveal grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-xl" data-delay="320">
+                        <div>
+                            <div class="font-display text-3xl sm:text-4xl font-bold text-white" data-counter="{{ $site->stat_regions }}" data-suffix="+">0</div>
+                            <div class="text-[11px] uppercase tracking-[0.16em] text-zinc-400 font-semibold mt-1">Wilayah / Daerah</div>
+                        </div>
+                        <div class="border-l border-white/10 pl-4">
+                            <div class="font-display text-3xl sm:text-4xl font-bold text-red-500" data-counter="100" data-suffix="%">0</div>
+                            <div class="text-[11px] uppercase tracking-[0.16em] text-zinc-400 font-semibold mt-1">Verifikasi Digital</div>
+                        </div>
+                        <div class="border-l border-white/10 pl-4">
+                            <div class="font-display text-3xl sm:text-4xl font-bold text-amber-400">SK</div>
+                            <div class="text-[11px] uppercase tracking-[0.16em] text-zinc-400 font-semibold mt-1">Resmi & Otomatis</div>
+                        </div>
+                    </div>
                 </div>
 
-                {{-- <div class="col-lg-6 text-center mt-5 mt-lg-0 position-relative">
-                    <img src="https://via.placeholder.com/400x500.png?text=Tokoh+PDI+(PNG)"
-                        class="img-fluid hero-figure" alt="Tokoh PDI">
+                <!-- Right: DEDICATED SPACE FOR MAIN OFFICIAL / PEJABAT PHOTO -->
+                <div class="lg:col-span-5 reveal-right" data-delay="180">
+                    <div class="relative mx-auto max-w-md lg:max-w-none">
+                        <!-- Sharp Corner L-Brackets -->
+                        <div class="absolute -top-3 -left-3 w-10 h-10 border-t-4 border-l-4 border-red-500 z-20"></div>
+                        <div class="absolute -top-3 -right-3 w-10 h-10 border-t-4 border-r-4 border-amber-400 z-20"></div>
+                        <div class="absolute -bottom-3 -left-3 w-10 h-10 border-b-4 border-l-4 border-amber-400 z-20"></div>
+                        <div class="absolute -bottom-3 -right-3 w-10 h-10 border-b-4 border-r-4 border-red-500 z-20"></div>
 
-                    <img src="https://via.placeholder.com/150x100.png?text=Bendera+Indonesia" class="flag-1"
-                        alt="Bendera Indonesia">
+                        <!-- Main Official Portrait Frame -->
+                        <div class="relative aspect-[4/5] bg-gradient-to-b from-red-950/90 via-zinc-900 to-zinc-950 border border-white/15 overflow-hidden shadow-2xl shadow-black/80 group">
+                            <div class="absolute inset-0 bg-stripes-red opacity-40"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-red-600/15"></div>
 
-                    <img src="https://via.placeholder.com/200x150.png?text=Peta+Indonesia" class="map-indo"
-                        alt="Peta Indonesia">
-                </div> --}}
+                            @if ($heroOfficial?->photo_url)
+                                <img src="{{ $heroOfficial->photo_url }}"
+                                    alt="{{ $heroOfficial->name }}"
+                                    class="relative z-10 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105">
+                            @else
+                                <div class="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 text-center">
+                                    <div class="w-36 h-36 sm:w-44 sm:h-44 border-2 border-dashed border-red-500/60 bg-zinc-950/60 flex items-center justify-center mb-6 animate-float-sharp">
+                                        <svg class="w-20 h-20 text-red-500/50" fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24">
+                                            <path stroke-linecap="square" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 15 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z" />
+                                        </svg>
+                                    </div>
+                                    <span class="px-3 py-1 bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-[0.22em] mb-3">
+                                        Ruang Foto Pejabat Utama
+                                    </span>
+                                    <p class="text-xs text-zinc-400 max-w-xs leading-relaxed">
+                                        Tambahkan foto Pejabat Utama melalui Panel Admin → Pengaturan Website → Foto &amp; Identitas Pejabat.
+                                    </p>
+                                </div>
+                            @endif
+
+                            <!-- Bottom Official Nameplate -->
+                            <div class="absolute inset-x-0 bottom-0 z-20 p-5 bg-gradient-to-t from-zinc-950 via-zinc-950/95 to-transparent border-t border-red-600/40">
+                                <div class="flex items-end justify-between gap-4">
+                                    <div>
+                                        <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-red-500">
+                                            {{ $heroOfficial?->position ?? 'Pelindung / Tokoh Utama' }}
+                                        </div>
+                                        <div class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white mt-0.5">
+                                            {{ $heroOfficial?->name ?? 'Nama Pejabat Utama' }}
+                                        </div>
+                                        <div class="text-xs text-zinc-400">
+                                            {{ $heroOfficial?->organization ?? $site->organizer_name }}
+                                        </div>
+                                    </div>
+                                    <img src="https://flagcdn.com/w40/id.png" alt="Indonesia"
+                                        class="w-8 h-auto border border-white/20 shrink-0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
             </div>
         </div>
     </section>
+
+    <!-- BROADCAST MARQUEE TICKER -->
+    <div class="relative z-20 bg-red-600 border-y border-red-400/40 py-3.5 overflow-hidden select-none">
+        <div class="animate-marquee font-display text-base sm:text-lg font-bold uppercase tracking-[0.24em] text-white">
+            @for ($i = 0; $i < 2; $i++)
+                <div class="flex items-center gap-10 pr-10">
+                    @foreach ($site->marquee_items as $item)
+                        <span>{{ $item }}</span>
+                        <span class="text-amber-300">◆</span>
+                    @endforeach
+                </div>
+            @endfor
+        </div>
+    </div>
 
     <!-- ABOUT SECTION -->
-    <section class="py-5 bg-light">
-        <div class="container text-center">
-            <h1 class="fw-bold text-danger mb-4">Tentang Soekarno Cup</h1>
-            <p class="mx-auto lead" style="max-width: 700px;">
-                Soekarno Cup adalah turnamen sepak bola tingkat nasional yang bertujuan
-                mempererat solidaritas, meningkatkan prestasi olahraga, serta membangun
-                semangat gotong royong dan nasionalisme.
-            </p>
-        </div>
-    </section>
+    <section id="tentang" class="relative py-24 lg:py-32 bg-zinc-950 overflow-hidden">
+        <div class="absolute inset-0 bg-tactical-grid opacity-60 pointer-events-none"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12 items-end mb-16">
+                <div class="lg:col-span-7 reveal-left">
+                    <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                        <span class="w-8 h-[2px] bg-red-600"></span>
+                        <span>Tentang Turnamen</span>
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase leading-[0.98] text-white">
+                        {{ $site->about_title }}
+                    </h2>
+                </div>
+                <div class="lg:col-span-5 reveal-right">
+                    <p class="text-zinc-400 text-base sm:text-lg leading-relaxed">
+                        {{ $site->about_description }}
+                    </p>
+                </div>
+            </div>
 
-    <!-- BENEFITS SECTION -->
-    <section class="py-5 text-white bg-pdi">
-        <div class="container">
-            <div class="row text-center">
-                <div class="col-md-4">
-                    <h3 class="fw-bold">⚽ Turnamen Nasional</h3>
-                    <p class="lead">Kompetisi resmi dengan sistem pertandingan profesional.</p>
+            <!-- Sharp Editorial Feature Strip -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-zinc-800">
+                <div class="reveal p-8 border-r border-b border-zinc-800 bg-zinc-900/40 hover:bg-red-950/30 transition-colors group" data-delay="0">
+                    <div class="font-display text-5xl font-bold text-red-600/40 group-hover:text-red-500 transition-colors mb-5">01</div>
+                    <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white mb-2">Kompetisi Resmi</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Format pertandingan berstandar nasional dengan regulasi ketat dan perangkat pertandingan profesional.
+                    </p>
                 </div>
-                <div class="col-md-4">
-                    <h3 class="fw-bold">🏆 Hadiah & Penghargaan</h3>
-                    <p class="lead">Piala, sertifikat, dan penghargaan untuk tim terbaik.</p>
+                <div class="reveal p-8 border-r border-b border-zinc-800 bg-zinc-900/40 hover:bg-red-950/30 transition-colors group" data-delay="80">
+                    <div class="font-display text-5xl font-bold text-red-600/40 group-hover:text-red-500 transition-colors mb-5">02</div>
+                    <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white mb-2">Data Terverifikasi</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Pendaftaran tim, staf, dan pemain berbasis NIK serta verifikasi dokumen secara transparan di portal online.
+                    </p>
                 </div>
-                <div class="col-md-4">
-                    <h3 class="fw-bold">
-                        <img src="https://flagcdn.com/w40/id.png" alt="Bendera Indonesia" width="34" class="me-2"> Semangat Nasionalisme</h3>
-                    <p class="lead">Menyatukan pemuda Indonesia dalam sportivitas.</p>
+                <div class="reveal p-8 border-r border-b border-zinc-800 bg-zinc-900/40 hover:bg-red-950/30 transition-colors group" data-delay="160">
+                    <div class="font-display text-5xl font-bold text-red-600/40 group-hover:text-red-500 transition-colors mb-5">03</div>
+                    <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white mb-2">SK Digital Instan</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Setelah tim, seluruh staf, dan pemain diverifikasi, Surat Keputusan resmi langsung dapat diunduh.
+                    </p>
+                </div>
+                <div class="reveal p-8 border-r border-b border-zinc-800 bg-zinc-900/40 hover:bg-red-950/30 transition-colors group" data-delay="240">
+                    <div class="font-display text-5xl font-bold text-red-600/40 group-hover:text-red-500 transition-colors mb-5">04</div>
+                    <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white mb-2">Solidaritas Daerah</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Menghubungkan perwakilan tim dari berbagai daerah dalam satu panggung kehormatan olahraga nasional.
+                    </p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- CTA SECTION -->
-    <section class="py-5 text-center">
-        <div class="container">
-            <h1 class="fw-bold text-danger mb-3">Siap Bertanding?</h1>
-            <p class="mb-4 lead">Segera daftarkan tim terbaikmu dan jadilah juara Soekarno Cup!</p>
-            <a href="/admin/my-team" class="btn btn-danger btn-lg px-5">Daftar Sekarang</a>
+    <!-- DEDICATED OFFICIALS / PEJABAT SECTION -->
+    <section id="tokoh" class="relative py-24 lg:py-32 bg-zinc-900/60 border-y border-zinc-800 overflow-hidden">
+        <div class="pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-700/15 blur-[140px]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+                <div class="reveal-left">
+                    <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                        <span class="w-8 h-[2px] bg-red-600"></span>
+                        <span>Sambutan &amp; Jajaran Penyelenggara</span>
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white leading-none">
+                        Tokoh &amp; <span class="text-red-500">Pejabat</span> Soekarno Cup
+                    </h2>
+                </div>
+                <p class="reveal-right text-sm text-zinc-400 max-w-md">
+                    Ruang khusus yang disiapkan untuk menampilkan foto resmi pejabat, sambutan pimpinan, serta jajaran
+                    panitia pelaksana turnamen.
+                </p>
+            </div>
+
+            <!-- Featured Leader Greeting Card -->
+            <div class="reveal-scale grid lg:grid-cols-12 border border-zinc-800 bg-zinc-950 mb-10 overflow-hidden">
+                <!-- Featured Official Photo Slot -->
+                <div class="lg:col-span-4 relative min-h-[340px] lg:min-h-[420px] bg-gradient-to-br from-red-950 via-zinc-900 to-zinc-950 border-b lg:border-b-0 lg:border-r border-zinc-800 flex items-center justify-center group overflow-hidden">
+                    <div class="absolute inset-0 bg-stripes-red opacity-35"></div>
+                    @if ($greetingOfficial?->photo_url)
+                        <img src="{{ $greetingOfficial->photo_url }}" alt="{{ $greetingOfficial->name }}"
+                            class="relative z-10 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105">
+                    @else
+                        <div class="relative z-10 text-center p-8">
+                            <div class="w-28 h-28 mx-auto border-2 border-dashed border-red-500/60 bg-zinc-950/70 flex items-center justify-center mb-4">
+                                <svg class="w-12 h-12 text-red-500/60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="square" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 15 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z" />
+                                </svg>
+                            </div>
+                            <span class="inline-block px-3 py-1 bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-[0.2em]">
+                                Slot Foto Sambutan
+                            </span>
+                            <p class="text-[11px] text-zinc-400 mt-2">Kelola lewat Panel Admin → Pejabat</p>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Quote Content -->
+                <div class="lg:col-span-8 p-8 sm:p-12 lg:p-14 flex flex-col justify-between relative">
+                    <div class="font-display text-8xl leading-none text-red-600/25 select-none absolute top-6 right-8">“</div>
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-red-600/15 border border-red-600/40 text-red-400 text-[11px] font-bold uppercase tracking-[0.2em] mb-6">
+                            Sambutan Kehormatan
+                        </span>
+                        <blockquote class="text-xl sm:text-2xl lg:text-3xl font-semibold text-white leading-snug tracking-tight">
+                            “{{ $greetingOfficial?->quote ?: 'Sepak bola bukan sekadar mengejar kemenangan di lapangan hijau, melainkan ruang membangun karakter, disiplin, persaudaraan, dan semangat gotong royong untuk Indonesia Raya.' }}”
+                        </blockquote>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <div class="font-display text-2xl font-bold uppercase tracking-wide text-white">
+                                {{ $greetingOfficial?->name ?? 'Nama Pejabat / Pimpinan' }}
+                            </div>
+                            <div class="text-xs uppercase tracking-[0.18em] text-red-500 font-bold mt-1">
+                                {{ $greetingOfficial?->position ?? 'Ketua Umum / Pembina ' . $site->site_name }}
+                                @if ($greetingOfficial?->organization)
+                                    • {{ $greetingOfficial->organization }}
+                                @endif
+                            </div>
+                        </div>
+                        <div class="h-1 w-20 bg-gradient-to-r from-red-600 to-amber-400"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3-Column Officials Portrait Grid -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @if ($gridOfficials->isNotEmpty())
+                    @foreach ($gridOfficials as $idx => $official)
+                        <div data-tilt data-delay="{{ ($idx % 3) * 100 }}"
+                            class="reveal group relative bg-zinc-950 border border-zinc-800 hover:border-red-600 transition-all duration-300 overflow-hidden">
+                            <div class="relative aspect-[3/4] bg-gradient-to-b from-zinc-900 via-zinc-950 to-black flex items-center justify-center overflow-hidden">
+                                <div class="absolute inset-0 bg-tactical-grid-red opacity-50 group-hover:opacity-90 transition-opacity"></div>
+                                @if ($official->photo_url)
+                                    <img src="{{ $official->photo_url }}" alt="{{ $official->name }}"
+                                        class="relative z-10 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105">
+                                @else
+                                    <div class="relative z-10 text-center p-6">
+                                        <div class="w-24 h-24 mx-auto border border-dashed border-zinc-600 group-hover:border-red-500 bg-zinc-900/80 flex items-center justify-center mb-4 transition-colors">
+                                            <svg class="w-11 h-11 text-zinc-600 group-hover:text-red-500 transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                <path stroke-linecap="square" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 15 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z" />
+                                            </svg>
+                                        </div>
+                                        <span class="px-2.5 py-1 bg-zinc-900 border border-red-600/50 text-red-400 text-[10px] font-bold uppercase tracking-[0.2em]">
+                                            Belum Ada Foto
+                                        </span>
+                                    </div>
+                                @endif
+                                <div class="absolute inset-x-0 bottom-0 h-1 bg-red-600 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 z-20"></div>
+                            </div>
+
+                            <div class="p-6 border-t border-zinc-800">
+                                <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white group-hover:text-red-400 transition-colors">
+                                    {{ $official->name }}
+                                </h3>
+                                <p class="text-xs uppercase tracking-[0.16em] text-zinc-400 mt-1 font-semibold">
+                                    {{ $official->position }}
+                                </p>
+                                @if ($official->organization)
+                                    <p class="text-[11px] text-zinc-500 mt-1">{{ $official->organization }}</p>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                @else
+                    @php
+                        $pejabatSlots = [
+                            ['tag' => 'Slot Foto Pejabat 01', 'name' => 'Nama Pejabat Pertama', 'role' => 'Ketua Panitia Pelaksana', 'delay' => 0],
+                            ['tag' => 'Slot Foto Pejabat 02', 'name' => 'Nama Pejabat Kedua', 'role' => 'Sekretaris Jenderal / Koordinator', 'delay' => 100],
+                            ['tag' => 'Slot Foto Pejabat 03', 'name' => 'Nama Pejabat Ketiga', 'role' => 'Penanggung Jawab Turnamen', 'delay' => 200],
+                        ];
+                    @endphp
+                    @foreach ($pejabatSlots as $slot)
+                        <div data-tilt data-delay="{{ $slot['delay'] }}"
+                            class="reveal group relative bg-zinc-950 border border-zinc-800 hover:border-red-600 transition-all duration-300 overflow-hidden">
+                            <div class="relative aspect-[3/4] bg-gradient-to-b from-zinc-900 via-zinc-950 to-black flex items-center justify-center overflow-hidden">
+                                <div class="absolute inset-0 bg-tactical-grid-red opacity-50 group-hover:opacity-90 transition-opacity"></div>
+                                <div class="relative z-10 text-center p-6">
+                                    <div class="w-24 h-24 mx-auto border border-dashed border-zinc-600 group-hover:border-red-500 bg-zinc-900/80 flex items-center justify-center mb-4 transition-colors">
+                                        <svg class="w-11 h-11 text-zinc-600 group-hover:text-red-500 transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="square" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 15 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z" />
+                                        </svg>
+                                    </div>
+                                    <span class="px-2.5 py-1 bg-zinc-900 border border-red-600/50 text-red-400 text-[10px] font-bold uppercase tracking-[0.2em]">
+                                        {{ $slot['tag'] }}
+                                    </span>
+                                </div>
+                                <div class="absolute inset-x-0 bottom-0 h-1 bg-red-600 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300"></div>
+                            </div>
+
+                            <div class="p-6 border-t border-zinc-800">
+                                <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white group-hover:text-red-400 transition-colors">
+                                    {{ $slot['name'] }}
+                                </h3>
+                                <p class="text-xs uppercase tracking-[0.16em] text-zinc-400 mt-1 font-semibold">
+                                    {{ $slot['role'] }}
+                                </p>
+                            </div>
+                        </div>
+                    @endforeach
+                @endif
+            </div>
+        </div>
+    </section>
+
+    <!-- BENEFITS / BOLD RED HIGHLIGHT SECTION -->
+    <section id="keunggulan" class="relative py-24 lg:py-32 bg-gradient-to-br from-red-700 via-red-800 to-red-950 overflow-hidden">
+        <div class="absolute inset-0 bg-tactical-grid opacity-30 pointer-events-none"></div>
+        <div class="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-amber-400/10 blur-[120px]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-amber-300 mb-4">
+                    <span class="w-8 h-[2px] bg-amber-300"></span>
+                    <span>Mengapa Soekarno Cup</span>
+                    <span class="w-8 h-[2px] bg-amber-300"></span>
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase text-white leading-none">
+                    Panggung Kehormatan <span class="text-amber-300">Sepak Bola Nusantara</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div data-tilt data-delay="0"
+                    class="reveal clip-slant-br bg-zinc-950/90 border border-white/15 hover:border-amber-400/70 p-8 sm:p-10 transition-all duration-300">
+                    <div class="w-14 h-14 bg-red-600 flex items-center justify-center mb-7">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9" />
+                            <path stroke-linecap="square" d="M12 7l3 2.5-1.2 3.5h-3.6L9 9.5 12 7Z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold uppercase text-white mb-3">Turnamen Nasional</h3>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        Kompetisi resmi berskala nasional dengan sistem pertandingan profesional, jadwal terukur, dan
+                        pengawasan langsung panitia pusat.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div data-tilt data-delay="120"
+                    class="reveal clip-slant-br bg-zinc-950/90 border border-white/15 hover:border-amber-400/70 p-8 sm:p-10 transition-all duration-300">
+                    <div class="w-14 h-14 bg-amber-400 flex items-center justify-center mb-7">
+                        <svg class="w-7 h-7 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="square" d="M8 21h8m-4-4v4m-5-9a5 5 0 0 0 10 0V4H7v8Zm10-6h3v2a3 3 0 0 1-3 3m-10-5H4v2a3 3 0 0 0 3 3" />
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold uppercase text-white mb-3">Hadiah &amp; Penghargaan</h3>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        Piala bergengsi Soekarno Cup, medali, sertifikat resmi, serta penghargaan individu bagi tim,
+                        pelatih, dan pemain terbaik.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div data-tilt data-delay="240"
+                    class="reveal clip-slant-br bg-zinc-950/90 border border-white/15 hover:border-amber-400/70 p-8 sm:p-10 transition-all duration-300">
+                    <div class="w-14 h-14 bg-white flex items-center justify-center mb-7">
+                        <img src="https://flagcdn.com/w40/id.png" alt="Bendera Indonesia" class="w-8 h-auto border border-zinc-200">
+                    </div>
+                    <h3 class="font-display text-2xl font-bold uppercase text-white mb-3">Semangat Nasionalisme</h3>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        Menyatukan pemuda Indonesia dari seluruh penjuru daerah dalam ikatan sportivitas, persatuan,
+                        dan nilai-nilai kebangsaan.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE REGISTRATION FLOW SECTION -->
+    <section id="alur" class="relative py-24 lg:py-32 bg-zinc-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="reveal max-w-2xl mb-14">
+                <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                    <span class="w-8 h-[2px] bg-red-600"></span>
+                    <span>Alur Pendaftaran Online</span>
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white leading-none">
+                    4 Langkah Menuju <span class="text-red-500">Lapangan Hijau</span>
+                </h2>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <!-- Interactive Step Tabs -->
+                <div class="lg:col-span-5 flex flex-col gap-3 reveal-left" role="tablist">
+                    <button type="button" role="tab" aria-selected="true" data-step-tab="1"
+                        class="text-left p-5 border bg-red-600 text-white border-red-500 transition-all flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-[0.2em] opacity-80">Langkah 01</div>
+                            <div class="font-display text-xl font-bold uppercase mt-0.5">Buat Akun Tim</div>
+                        </div>
+                        <span class="font-display text-2xl font-bold">01</span>
+                    </button>
+
+                    <button type="button" role="tab" aria-selected="false" data-step-tab="2"
+                        class="text-left p-5 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 transition-all flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-[0.2em] opacity-80">Langkah 02</div>
+                            <div class="font-display text-xl font-bold uppercase mt-0.5">Input Data Tim, Staf &amp; Pemain</div>
+                        </div>
+                        <span class="font-display text-2xl font-bold">02</span>
+                    </button>
+
+                    <button type="button" role="tab" aria-selected="false" data-step-tab="3"
+                        class="text-left p-5 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 transition-all flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-[0.2em] opacity-80">Langkah 03</div>
+                            <div class="font-display text-xl font-bold uppercase mt-0.5">Verifikasi Panitia</div>
+                        </div>
+                        <span class="font-display text-2xl font-bold">03</span>
+                    </button>
+
+                    <button type="button" role="tab" aria-selected="false" data-step-tab="4"
+                        class="text-left p-5 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 transition-all flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-[0.2em] opacity-80">Langkah 04</div>
+                            <div class="font-display text-xl font-bold uppercase mt-0.5">Unduh SK &amp; Bertanding</div>
+                        </div>
+                        <span class="font-display text-2xl font-bold">04</span>
+                    </button>
+                </div>
+
+                <!-- Interactive Step Panels -->
+                <div class="lg:col-span-7 reveal-right">
+                    <div class="border border-zinc-800 bg-zinc-900/50 p-8 sm:p-10 min-h-[340px] flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-600 via-red-500 to-amber-400"></div>
+
+                        <div data-step-panel="1" class="space-y-5">
+                            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-red-500">Langkah 01 • Registrasi</span>
+                            <h3 class="font-display text-3xl font-bold uppercase text-white">Daftarkan Akun Penanggung Jawab Tim</h3>
+                            <p class="text-zinc-300 leading-relaxed">
+                                Penanggung jawab atau manajer tim membuat akun melalui halaman registrasi resmi. Satu
+                                akun mengelola seluruh data profil tim, jajaran ofisial/staf, dan skuad pemain.
+                            </p>
+                            <ul class="space-y-2.5 text-sm text-zinc-300 pt-2">
+                                <li class="flex items-center gap-3"><span class="w-2 h-2 bg-red-500"></span>Isi nama penanggung jawab, email aktif, dan kata sandi.</li>
+                                <li class="flex items-center gap-3"><span class="w-2 h-2 bg-red-500"></span>Akses langsung ke dasbor manajemen tim.</li>
+                            </ul>
+                        </div>
+
+                        <div data-step-panel="2" class="hidden space-y-5">
+                            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-red-500">Langkah 02 • Kelengkapan Data</span>
+                            <h3 class="font-display text-3xl font-bold uppercase text-white">Lengkapi Profil Tim, Staf &amp; Skuad Pemain</h3>
+                            <p class="text-zinc-300 leading-relaxed">
+                                Masukkan nama tim, asal daerah, data staf/pelatih, serta daftar pemain lengkap dengan
+                                NIK, nomor punggung, dan berkas pendukung yang dipersyaratkan.
+                            </p>
+                            <ul class="space-y-2.5 text-sm text-zinc-300 pt-2">
+                                <li class="flex items-center gap-3"><span class="w-2 h-2 bg-red-500"></span>Upload dokumen identitas &amp; foto pemain secara digital.</li>
+                                <li class="flex items-center gap-3"><span class="w-2 h-2 bg-red-500"></span>Pantau status kelengkapan data secara real-time.</li>
+                            </ul>
+                        </div>
+
+                        <div data-step-panel="3" class="hidden space-y-5">
+                            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-red-500">Langkah 03 • Validasi</span>
+                            <h3 class="font-display text-3xl font-bold uppercase text-white">Proses Verifikasi oleh Panitia Resmi</h3>
+                            <p class="text-zinc-300 leading-relaxed">
+                                Tim admin liga akan memeriksa kesesuaian data tim, seluruh staf, dan seluruh pemain.
+                                Jika ada catatan perbaikan, notifikasi dan catatan verifikasi langsung muncul di dasbor.
+                            </p>
+                            <ul class="space-y-2.5 text-sm text-zinc-300 pt-2">
+                                <li class="flex items-center gap-3"><span class="w-2 h-2 bg-red-500"></span>Transparansi status verifikasi Tim, Staf, dan Pemain.</li>
+                                <li class="flex items-center gap-3"><span class="w-2 h-2 bg-red-500"></span>Data terkunci aman setelah dinyatakan terverifikasi.</li>
+                            </ul>
+                        </div>
+
+                        <div data-step-panel="4" class="hidden space-y-5">
+                            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-red-500">Langkah 04 • Resmi Bertanding</span>
+                            <h3 class="font-display text-3xl font-bold uppercase text-white">Unduh Surat Keputusan &amp; Siap Bertanding</h3>
+                            <p class="text-zinc-300 leading-relaxed">
+                                Begitu Tim, seluruh Staf, dan seluruh Pemain berstatus terverifikasi, tombol unduh Surat
+                                Keputusan (PDF) otomatis aktif di halaman <strong>Tim Saya</strong>.
+                            </p>
+                            <ul class="space-y-2.5 text-sm text-zinc-300 pt-2">
+                                <li class="flex items-center gap-3"><span class="w-2 h-2 bg-red-500"></span>Unduh SK Resmi format PDF kapan saja.</li>
+                                <li class="flex items-center gap-3"><span class="w-2 h-2 bg-red-500"></span>Tim resmi terdaftar dalam daftar peserta Soekarno Cup.</li>
+                            </ul>
+                        </div>
+
+                        <div class="pt-8 mt-8 border-t border-zinc-800 flex items-center justify-between">
+                            <span class="text-xs text-zinc-400">Siap memulai pendaftaran tim Anda?</span>
+                            <a href="@auth /admin/my-team @else /admin/register @endauth"
+                                class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-red-500 hover:text-amber-400 transition-colors">
+                                <span>Mulai Sekarang</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ ACCORDION SECTION -->
+    <section id="faq" class="py-24 bg-zinc-900/40 border-t border-zinc-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14 reveal">
+                <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                    <span class="w-8 h-[2px] bg-red-600"></span>
+                    <span>Pertanyaan Umum</span>
+                    <span class="w-8 h-[2px] bg-red-600"></span>
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white">
+                    Informasi <span class="text-red-500">Pendaftaran</span>
+                </h2>
+            </div>
+
+            <div class="space-y-3 reveal">
+                @php
+                    $faqs = [
+                        [
+                            'q' => 'Bagaimana cara mendaftarkan tim ke Soekarno Cup?',
+                            'a' => 'Klik tombol "Daftar Tim", buat akun penanggung jawab, lalu masuk ke dasbor untuk mengisi profil tim, data staf, dan daftar pemain beserta dokumen yang diperlukan.',
+                        ],
+                        [
+                            'q' => 'Kapan Surat Keputusan (SK) tim bisa diunduh?',
+                            'a' => 'Surat Keputusan dapat langsung diunduh dalam format PDF dari halaman Tim Saya setelah status Tim, seluruh Staf, dan seluruh Pemain dinyatakan terverifikasi oleh panitia.',
+                        ],
+                        [
+                            'q' => 'Apakah data tim masih bisa diubah sebelum diverifikasi?',
+                            'a' => 'Ya. Selama status belum diverifikasi, penanggung jawab tim dapat memperbarui nama tim, asal daerah, data staf, maupun data pemain sesuai catatan panitia.',
+                        ],
+                        [
+                            'q' => 'Siapa saja yang dapat berpartisipasi dalam turnamen ini?',
+                            'a' => 'Tim sepak bola perwakilan daerah dari seluruh Indonesia yang memenuhi syarat administrasi dan verifikasi resmi panitia Soekarno Cup.',
+                        ],
+                    ];
+                @endphp
+
+                @foreach ($faqs as $idx => $faq)
+                    <div class="faq-item border border-zinc-800 bg-zinc-950 transition-colors hover:border-red-600/50"
+                        data-open="{{ $idx === 0 ? 'true' : 'false' }}">
+                        <button type="button" data-faq-trigger
+                            class="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer">
+                            <span class="font-bold text-sm sm:text-base text-white">{{ $faq['q'] }}</span>
+                            <span class="faq-icon font-display text-2xl leading-none text-zinc-400 transition-transform duration-300 shrink-0">+</span>
+                        </button>
+                        <div class="faq-content">
+                            <div class="overflow-hidden">
+                                <p class="px-6 pb-6 text-sm text-zinc-400 leading-relaxed border-t border-zinc-900 pt-4">
+                                    {{ $faq['a'] }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA BANNER -->
+    <section class="relative py-24 overflow-hidden bg-red-600">
+        <div class="absolute inset-0 bg-stripes-red opacity-60"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-red-800 via-red-600 to-red-700 opacity-90"></div>
+        <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal-scale">
+            <p class="font-display text-sm sm:text-base uppercase tracking-[0.3em] text-amber-300 font-bold mb-3">
+                Tunjukkan Semangat Juara
+            </p>
+            <h2 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase text-white leading-[0.95] mb-6">
+                Siap Bertanding di Soekarno Cup?
+            </h2>
+            <p class="text-red-100 text-base sm:text-lg max-w-2xl mx-auto mb-10">
+                Segera daftarkan tim terbaik dari daerahmu, lengkapi verifikasi, dan rebut piala kebanggaan Soekarno Cup.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="/admin/my-team"
+                    class="btn-sharp btn-sharp-dark clip-slant-br inline-flex items-center gap-3 px-10 py-4 bg-zinc-950 text-white font-extrabold text-sm uppercase tracking-[0.18em] shadow-2xl transition-colors">
+                    <span>Daftar Sekarang</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                </a>
+                @guest
+                    <a href="/admin/login"
+                        class="inline-flex items-center gap-2 px-8 py-4 border-2 border-white text-white hover:bg-white hover:text-red-700 font-extrabold text-sm uppercase tracking-[0.18em] transition-colors">
+                        <span>Masuk Akun Tim</span>
+                    </a>
+                @endguest
+            </div>
         </div>
     </section>
 
     <!-- FOOTER -->
-    <footer class="bg-dark text-white py-3 text-center">
-        <small>© 2026 Soekarno Cup - Diselenggarakan oleh Partai PDI Perjuangan</small>
+    <footer class="bg-zinc-950 border-t border-zinc-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <img src="{{ $site->logo_light_url }}" alt="{{ $site->site_name }}" class="h-9 w-auto">
+                    <span class="h-6 w-[1px] bg-zinc-800"></span>
+                    <span class="text-xs uppercase tracking-[0.16em] text-zinc-400 font-semibold">
+                        {{ $site->site_subtitle }}
+                    </span>
+                </div>
+                <div class="flex items-center gap-6 text-xs uppercase tracking-[0.14em] text-zinc-400 font-semibold">
+                    <a href="#tentang" class="hover:text-red-500 transition-colors">Tentang</a>
+                    <a href="#tokoh" class="hover:text-red-500 transition-colors">Pejabat</a>
+                    <a href="#alur" class="hover:text-red-500 transition-colors">Alur</a>
+                    <a href="/admin/login" class="hover:text-red-500 transition-colors">Portal Admin</a>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+                <p>{{ $site->footer_copyright }}</p>
+                <p class="uppercase tracking-[0.18em] text-red-600/80 font-bold">{{ $site->footer_tagline }}</p>
+            </div>
+        </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">
-    </script>
+    <!-- BACK TO TOP BUTTON -->
+    <button id="back-to-top" type="button" aria-label="Kembali ke atas"
+        class="fixed bottom-6 right-6 z-40 w-12 h-12 bg-red-600 hover:bg-red-500 text-white border border-red-400/50 shadow-xl shadow-red-950/60 flex items-center justify-center opacity-0 pointer-events-none translate-y-4 transition-all duration-300 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="square" d="M12 19V5m-6 6 6-6 6 6" />
+        </svg>
+    </button>
+
 </body>
 
 </html>

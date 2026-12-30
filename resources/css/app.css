@@ -6,6 +6,212 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Oswald', 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+    --color-crimson-50: #fef2f2;
+    --color-crimson-100: #fee2e2;
+    --color-crimson-500: #ef4444;
+    --color-crimson-600: #dc2626;
+    --color-crimson-700: #b91c1c;
+    --color-crimson-800: #991b1b;
+    --color-crimson-900: #7f1d1d;
+    --color-crimson-950: #450a0a;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: #09090b;
+        color: #f4f4f5;
+    }
+
+    ::selection {
+        background-color: #dc2626;
+        color: #ffffff;
+    }
+}
+
+/* Sharp geometric cuts */
+.clip-slant-br {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+}
+
+.clip-slant-both {
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+}
+
+.clip-hero-diagonal {
+    clip-path: polygon(0 0, 100% 0, 100% 94%, 0 100%);
+}
+
+/* Subtle tactical grid pattern */
+.bg-tactical-grid {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+.bg-tactical-grid-red {
+    background-image:
+        linear-gradient(to right, rgba(220, 38, 38, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(220, 38, 38, 0.12) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+/* Sharp diagonal red stripes */
+.bg-stripes-red {
+    background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(220, 38, 38, 0.12),
+        rgba(220, 38, 38, 0.12) 8px,
+        transparent 8px,
+        transparent 16px
+    );
+}
+
+/* Broadcast marquee */
+@keyframes marquee-scroll {
+    0% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+
+/* Hero subtle ambient pulse & scanline */
+@keyframes pulse-glow {
+    0%, 100% {
+        opacity: 0.45;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.75;
+        transform: scale(1.06);
+    }
+}
+
+.animate-pulse-glow {
+    animation: pulse-glow 5s ease-in-out infinite;
+}
+
+@keyframes float-sharp {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.animate-float-sharp {
+    animation: float-sharp 4.5s ease-in-out infinite;
+}
+
+/* Scroll reveal animations */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-36px);
+    transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-right {
+    opacity: 0;
+    transform: translateX(36px);
+    transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-scale {
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal.is-visible,
+.reveal-left.is-visible,
+.reveal-right.is-visible,
+.reveal-scale.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Sharp button sweep */
+.btn-sharp {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.btn-sharp::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    transform: translateX(-101%);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: -1;
+}
+
+.btn-sharp:hover::before {
+    transform: translateX(0);
+}
+
+.btn-sharp-dark::before {
+    background: #dc2626;
+}
+
+/* Accordion smooth height */
+.faq-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.faq-item[data-open='true'] .faq-content {
+    grid-template-rows: 1fr;
+}
+
+.faq-item[data-open='true'] .faq-icon {
+    transform: rotate(45deg);
+    color: #ef4444;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .animate-marquee,
+    .animate-pulse-glow,
+    .animate-float-sharp {
+        animation: none;
+    }
+    .reveal,
+    .reveal-left,
+    .reveal-right,
+    .reveal-scale {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
 }
