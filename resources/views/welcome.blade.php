@@ -38,9 +38,9 @@
                         class="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
                 </a>
 
-                <!-- Desktop Mega Menu Nav -->
-                <nav class="hidden lg:flex items-center gap-6 text-xs font-bold tracking-[0.16em] uppercase text-zinc-300">
-                    <!-- Tentang (Mega Menu) -->
+                <!-- Desktop Mega Menu Nav (Left: Sequential SPA Sections | Right: Dedicated Pages) -->
+                <nav class="hidden lg:flex items-center gap-5 text-xs font-bold tracking-[0.16em] uppercase text-zinc-300">
+                    <!-- Zona 1: SPA (Urut dari atas ke bawah) -->
                     <div class="relative" data-mega-group>
                         <button type="button" data-mega-trigger="tentang" aria-expanded="false"
                             class="py-2.5 inline-flex items-center gap-1 hover:text-red-500 transition-colors cursor-pointer">
@@ -67,7 +67,7 @@
                                     </a>
                                 </div>
                                 <div class="col-span-6 space-y-1">
-                                    <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Pendaftaran</div>
+                                    <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Pendaftaran &amp; Bantuan</div>
                                     <a href="#timeline" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
                                         <div class="text-xs font-bold text-white normal-case tracking-normal">Timeline Kompetisi</div>
                                         <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Jadwal resmi tahapan turnamen</div>
@@ -86,20 +86,25 @@
                     </div>
 
                     <a href="#timeline" class="hover:text-red-500 transition-colors">Timeline</a>
+                    <a href="#dokumen" class="hover:text-red-500 transition-colors">Regulasi</a>
+                    <a href="#kontak" class="hover:text-red-500 transition-colors">Kontak</a>
 
-                    <!-- Pertandingan (Mega Menu → langsung ke /pertandingan?tab=...) -->
+                    <!-- Pemisah visual antara navigasi bagian beranda & halaman penuh -->
+                    <span class="h-4 w-[1px] bg-white/20" aria-hidden="true"></span>
+
+                    <!-- Zona 2: Halaman Penuh (/pertandingan & /peserta) -->
                     <div class="relative" data-mega-group>
                         <button type="button" data-mega-trigger="pertandingan" aria-expanded="false"
-                            class="py-2.5 inline-flex items-center gap-1 hover:text-red-500 transition-colors cursor-pointer">
+                            class="py-2.5 inline-flex items-center gap-1 text-white hover:text-red-500 transition-colors cursor-pointer">
                             <span>Pertandingan</span>
                             <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="square" d="m6 9 6 6 6-6" />
                             </svg>
                         </button>
-                        <div data-mega-panel="pertandingan" class="hidden absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[600px] z-50">
+                        <div data-mega-panel="pertandingan" class="hidden absolute right-0 top-full pt-3 w-[560px] z-50">
                             <div class="bg-zinc-950/98 backdrop-blur-xl border border-red-600/40 shadow-2xl shadow-black/90 p-5 grid grid-cols-12 gap-5">
                                 <div class="col-span-7 space-y-1">
-                                    <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Match Center (/pertandingan)</div>
+                                    <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Match Center</div>
                                     <a href="{{ route('matches.index', ['tab' => 'bracket']) }}" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
                                         <div class="text-xs font-bold text-white normal-case tracking-normal">Bagan Turnamen</div>
                                         <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Fase gugur &amp; auto-advance pemenang</div>
@@ -128,9 +133,7 @@
                         </div>
                     </div>
 
-                    <a href="{{ route('teams.directory') }}" class="hover:text-red-500 transition-colors">Peserta</a>
-                    <a href="#dokumen" class="hover:text-red-500 transition-colors">Regulasi</a>
-                    <a href="#kontak" class="hover:text-red-500 transition-colors">Kontak</a>
+                    <a href="{{ route('teams.directory') }}" class="text-white hover:text-red-500 transition-colors">Peserta</a>
                 </nav>
 
                 <!-- Auth Actions -->
@@ -166,15 +169,17 @@
         <!-- Mobile Menu -->
         <div id="mobile-menu" class="hidden lg:hidden bg-zinc-950/98 backdrop-blur-xl border-t border-red-600/30">
             <div class="px-6 py-6 space-y-4">
-                <div class="flex flex-col space-y-3 text-sm font-bold uppercase tracking-[0.16em] text-zinc-200">
+                <div class="flex flex-col space-y-2 text-sm font-bold uppercase tracking-[0.16em] text-zinc-200">
+                    <div class="text-[10px] text-red-500 tracking-[0.22em] pt-1">Beranda</div>
                     <a href="#tentang" class="py-2 border-b border-zinc-800 hover:text-red-500">Tentang</a>
                     <a href="#tokoh" class="py-2 border-b border-zinc-800 hover:text-red-500">Pejabat</a>
                     <a href="#timeline" class="py-2 border-b border-zinc-800 hover:text-red-500">Timeline</a>
-                    <a href="#pertandingan" class="py-2 border-b border-zinc-800 hover:text-red-500">Pertandingan</a>
-                    <a href="#peserta" class="py-2 border-b border-zinc-800 hover:text-red-500">Peserta</a>
                     <a href="#dokumen" class="py-2 border-b border-zinc-800 hover:text-red-500">Regulasi</a>
                     <a href="#faq" class="py-2 border-b border-zinc-800 hover:text-red-500">FAQ</a>
                     <a href="#kontak" class="py-2 border-b border-zinc-800 hover:text-red-500">Kontak</a>
+                    <div class="text-[10px] text-amber-400 tracking-[0.22em] pt-3">Halaman Turnamen</div>
+                    <a href="{{ route('matches.index', ['tab' => 'bracket']) }}" class="py-2 border-b border-zinc-800 hover:text-red-500">Pertandingan &amp; Bagan</a>
+                    <a href="{{ route('teams.directory') }}" class="py-2 border-b border-zinc-800 hover:text-red-500">Direktori Peserta</a>
                 </div>
                 <div class="pt-3 flex flex-col gap-3">
                     @guest
