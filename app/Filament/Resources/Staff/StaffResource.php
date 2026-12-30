@@ -263,7 +263,7 @@ class StaffResource extends Resource
                                 ->rows(3)
                                 // Logika default value sesuai permintaan Anda
                                 ->default(fn ($get) => $get('is_verified') == false ? 'Dokumen tidak valid, periksa kembali Dokumen anda' : '')
-                                ->helperText('Catatan ini akan dikirimkan/dilihat oleh player.')
+                                ->hintIcon('heroicon-m-information-circle', tooltip: 'Catatan ini akan dikirimkan/dilihat oleh player.')
                                 ->columnSpanFull(),
                         ])
                         ->action(function (Staff $record, array $data): void {
