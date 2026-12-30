@@ -7,6 +7,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -121,48 +122,48 @@ class CompetitionForm
                                 //     ->warning(),
                                 Repeater::make('phases')
                                     ->label('Tahapan')
-                                    ->relationship('phases') 
+                                    ->relationship('phases')
+                                    ->table([
+                                        TableColumn::make('Nama Tahapan')
+                                            ->markAsRequired(),
+                                        TableColumn::make('Kode Sistem')
+                                            ->markAsRequired(),
+                                        TableColumn::make('Waktu Mulai')
+                                            ->markAsRequired()
+                                            ->width('180px'),
+                                        TableColumn::make('Waktu Berakhir')
+                                            ->markAsRequired()
+                                            ->width('180px'),
+                                    ])
+                                    ->compact()
                                     ->schema([
+                                        TextInput::make('phase_name')
+                                            ->label('Nama Tahapan')
+                                            ->placeholder('Contoh: Pendaftaran Pemain')
+                                            ->required(),
 
-                                        Grid::make('4')
-                                            ->schema([
-                                                TextInput::make('phase_name')
-                                                    ->label('Nama Tahapan')
-                                                    ->placeholder('Contoh: Pendaftaran Pemain')
-                                                    ->required()
-                                                    // ->columnSpan(2)
-                                                    ,
-        
-                                                Select::make('phase_code')
-                                                    ->label('Kode Sistem')
-                                                    ->options([
-                                                        'DATA_COMPLETION' => 'Pendaftaran & Melengkapi Data',
-                                                        'VERIFICATION_DATA' => 'Verifikasi Data',
-                                                        'COMPETITION_REGISTRATION' => 'Pendaftaran Kompetisi',
-                                                        'REGISTRATION_APPROVAL' => 'Persetujuan Petugas',
-                                                    ])
-                                                    ->required()
-                                                    ->native(false)
-                                                    // ->columnSpan(2)
-                                                    ,
-        
-                                                DatePicker::make('start_date')
-                                                    ->label('Waktu Mulai')
-                                                    ->required()
-                                                    // ->columnSpan(2)
-                                                    ,
-        
-                                                DatePicker::make('end_date')
-                                                    ->label('Waktu Berakhir')
-                                                    ->required()
-                                                    ->after('start_date')
-                                                    // ->columnSpan(2)
-                                                    ,
+                                        Select::make('phase_code')
+                                            ->label('Kode Sistem')
+                                            ->options([
+                                                'DATA_COMPLETION' => 'Pendaftaran & Melengkapi Data',
+                                                'VERIFICATION_DATA' => 'Verifikasi Data',
+                                                'COMPETITION_REGISTRATION' => 'Pendaftaran Kompetisi',
+                                                'REGISTRATION_APPROVAL' => 'Persetujuan Petugas',
                                             ])
+                                            ->required()
+                                            ->native(false),
+
+                                        DatePicker::make('start_date')
+                                            ->label('Waktu Mulai')
+                                            ->required(),
+
+                                        DatePicker::make('end_date')
+                                            ->label('Waktu Berakhir')
+                                            ->required()
+                                            ->after('start_date'),
                                     ])
                                     ->defaultItems(4)
                                     ->addActionLabel('Tambah Tahapan Baru')
-                                    ->collapsible() 
                             ]),
 
                         // Step::make('Branding')
