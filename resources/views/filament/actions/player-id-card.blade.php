@@ -4,6 +4,7 @@
     $teamName = $record->team?->name ?? '-';
     $backNumber = $record->back_number ?? '-';
     $fileSlug = \Illuminate\Support\Str::slug($record->name . '-' . $backNumber);
+    $qrDataUri = $record->id ? \App\Services\QrCodeService::dataUri(\App\Services\QrCodeService::verifyUrl('player', (int) $record->id)) : null;
 @endphp
 
 <div class="flex flex-col items-center justify-center p-4" style="background-color: #18181b;">
@@ -55,7 +56,7 @@
         <div x-ref="idCard"
             style="
                 width: 340px;
-                height: 520px;
+                height: 556px;
                 background-color: #09090b;
                 color: #ffffff;
                 position: relative;
@@ -184,6 +185,17 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- QR Verification Strip --}}
+                @if ($qrDataUri)
+                    <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; background-color: #111114; border: 1px solid #27272a;">
+                        <div style="text-align: left;">
+                            <div style="font-size: 8px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #f59e0b;">SCAN VERIFIKASI</div>
+                            <div style="font-size: 10px; color: #a1a1aa; margin-top: 2px;">Keaslian Akreditasi Resmi</div>
+                        </div>
+                        <img src="{{ $qrDataUri }}" alt="QR Verify" style="width: 52px; height: 52px; background: #ffffff; padding: 2px; display: block;">
+                    </div>
+                @endif
             </div>
 
             {{-- Bottom Sharp Red Broadcast Strip --}}

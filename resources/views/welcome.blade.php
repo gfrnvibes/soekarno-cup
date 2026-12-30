@@ -39,13 +39,13 @@
                 </a>
 
                 <!-- Desktop Nav -->
-                <nav class="hidden lg:flex items-center gap-7 text-xs font-bold tracking-[0.18em] uppercase text-zinc-300">
+                <nav class="hidden lg:flex items-center gap-6 text-xs font-bold tracking-[0.16em] uppercase text-zinc-300">
                     <a href="#tentang" class="hover:text-red-500 transition-colors">Tentang</a>
                     <a href="#tokoh" class="hover:text-red-500 transition-colors">Pejabat</a>
                     <a href="#timeline" class="hover:text-red-500 transition-colors">Timeline</a>
+                    <a href="#pertandingan" class="hover:text-red-500 transition-colors">Pertandingan</a>
                     <a href="#peserta" class="hover:text-red-500 transition-colors">Peserta</a>
                     <a href="#dokumen" class="hover:text-red-500 transition-colors">Regulasi</a>
-                    <a href="#faq" class="hover:text-red-500 transition-colors">FAQ</a>
                     <a href="#kontak" class="hover:text-red-500 transition-colors">Kontak</a>
                 </nav>
 
@@ -86,6 +86,7 @@
                     <a href="#tentang" class="py-2 border-b border-zinc-800 hover:text-red-500">Tentang</a>
                     <a href="#tokoh" class="py-2 border-b border-zinc-800 hover:text-red-500">Pejabat</a>
                     <a href="#timeline" class="py-2 border-b border-zinc-800 hover:text-red-500">Timeline</a>
+                    <a href="#pertandingan" class="py-2 border-b border-zinc-800 hover:text-red-500">Pertandingan</a>
                     <a href="#peserta" class="py-2 border-b border-zinc-800 hover:text-red-500">Peserta</a>
                     <a href="#dokumen" class="py-2 border-b border-zinc-800 hover:text-red-500">Regulasi</a>
                     <a href="#faq" class="py-2 border-b border-zinc-800 hover:text-red-500">FAQ</a>
@@ -770,6 +771,83 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- MATCH SCHEDULE & SCORES PREVIEW -->
+    <section id="pertandingan" class="relative py-24 bg-zinc-950 border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div class="reveal-left">
+                    <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                        <span class="w-8 h-[2px] bg-red-600"></span>
+                        <span>Match Center</span>
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white leading-none">
+                        Jadwal &amp; <span class="text-red-500">Hasil Pertandingan</span>
+                    </h2>
+                </div>
+                <div class="reveal-right">
+                    <a href="{{ route('matches.index') }}"
+                        class="btn-sharp clip-slant-br inline-flex items-center gap-2.5 px-6 py-3 bg-red-600 text-white hover:text-red-700 text-xs font-extrabold uppercase tracking-[0.18em] transition-colors">
+                        <span>Jadwal &amp; Klasemen Lengkap</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            @if (isset($latestMatches) && $latestMatches->isNotEmpty())
+                <div class="grid md:grid-cols-2 gap-5">
+                    @foreach ($latestMatches as $idx => $match)
+                        <div data-delay="{{ ($idx % 2) * 90 }}"
+                            class="reveal bg-zinc-900/60 border {{ $match->status === 'live' ? 'border-red-500' : 'border-zinc-800 hover:border-red-600/60' }} p-6 transition-colors">
+                            <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800 text-[11px]">
+                                <span class="font-bold uppercase tracking-[0.14em] text-zinc-400">
+                                    {{ $match->group_name ?: ($match->competition?->name ?? 'Turnamen') }}
+                                    @if ($match->round_name) • {{ $match->round_name }} @endif
+                                </span>
+                                @if ($match->status === 'live')
+                                    <span class="px-2 py-0.5 bg-red-600 text-white font-extrabold uppercase tracking-widest">LIVE</span>
+                                @elseif ($match->status === 'finished')
+                                    <span class="px-2 py-0.5 bg-emerald-600/20 text-emerald-400 font-bold uppercase">Selesai</span>
+                                @else
+                                    <span class="px-2 py-0.5 bg-zinc-800 text-zinc-300 font-bold uppercase">Terjadwal</span>
+                                @endif
+                            </div>
+                            <div class="py-5 grid grid-cols-11 items-center gap-2">
+                                <div class="col-span-4 text-right font-display text-lg sm:text-xl font-bold uppercase text-white leading-tight">
+                                    {{ $match->homeTeam?->name ?? '-' }}
+                                </div>
+                                <div class="col-span-3 flex justify-center">
+                                    <div class="px-3 py-1.5 bg-zinc-950 border border-red-600/50 font-display text-xl font-bold text-white">
+                                        @if ($match->home_score !== null && $match->away_score !== null)
+                                            {{ $match->home_score }} <span class="text-red-500">:</span> {{ $match->away_score }}
+                                        @else
+                                            VS
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-span-4 text-left font-display text-lg sm:text-xl font-bold uppercase text-white leading-tight">
+                                    {{ $match->awayTeam?->name ?? '-' }}
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
+                                <span>{{ $match->match_date?->translatedFormat('d M Y • H:i') }} WIB</span>
+                                <span class="text-zinc-300 font-semibold">{{ $match->venue ?: 'Stadion TBA' }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="reveal border border-dashed border-zinc-700 bg-zinc-900/40 p-10 text-center">
+                    <div class="font-display text-xl font-bold uppercase text-white mb-2">Jadwal Pertandingan Segera Hadir</div>
+                    <p class="text-sm text-zinc-400">
+                        Jadwal kick-off, skor pertandingan, dan klasemen grup otomatis akan tampil di sini dan di halaman <a href="{{ route('matches.index') }}" class="text-red-400 underline">/pertandingan</a>.
+                    </p>
+                </div>
+            @endif
         </div>
     </section>
 

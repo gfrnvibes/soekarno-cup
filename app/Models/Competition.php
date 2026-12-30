@@ -62,6 +62,11 @@ class Competition extends Model
         return $this->hasMany(CompetitionPhase::class);
     }
 
+    public function matches()
+    {
+        return $this->hasMany(CompetitionMatch::class);
+    }
+
     public function hasOpenPhase(): bool
     {
         return $this->phases()

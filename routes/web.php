@@ -1,10 +1,16 @@
 <?php
 
+use App\Models\Competition;
+use App\Models\CompetitionMatch;
 use App\Models\Faq;
 use App\Models\Official;
+use App\Models\Player;
 use App\Models\SiteSetting;
+use App\Models\Staff;
 use App\Models\Team;
 use App\Models\TournamentDocument;
+use App\Services\QrCodeService;
+use App\Services\StandingsService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +28,7 @@ Route::get('/', function () {
     $faqs = collect();
     $verifiedTeams = collect();
     $totalVerifiedTeams = 0;
+    $latestMatches = collect();
 
     try {
         if (\Illuminate\Support\Facades\Schema::hasTable('officials')) {
@@ -80,6 +87,14 @@ Route::get('/', function () {
                 ->take(6)
                 ->get();
         }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('competition_matches')) {
+            $latestMatches = CompetitionMatch::with(['competition:id,name', 'homeTeam:id,name,asal_daerah', 'awayTeam:id,name,asal_daerah'])
+                ->orderByRaw("CASE status WHEN 'live' THEN 1 WHEN 'scheduled' THEN 2 WHEN 'finished' THEN 3 ELSE 4 END")
+                ->orderBy('match_date')
+                ->take(4)
+                ->get();
+        }
     } catch (\Throwable) {
         // Fallback cleanly if database is unavailable
     }
@@ -94,8 +109,58 @@ Route::get('/', function () {
         'faqs',
         'verifiedTeams',
         'totalVerifiedTeams',
+        'latestMatches',
     ));
 });
+
+Route::get('/pertandingan', function () {
+    $site = SiteSetting::current();
+    $competitionId = request('competition');
+    $statusFilter = request('status');
+
+    $competitions = collect();
+    $matches = collect();
+    $standings = [];
+
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('competitions')) {
+            $competitions = Competition::orderByDesc('is_active')->orderByDesc('season_year')->get(['id', 'name', 'season_year', 'is_active']);
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('competition_matches')) {
+            $allForStandings = CompetitionMatch::with(['competition:id,name', 'homeTeam:id,name,asal_daerah', 'awayTeam:id,name,asal_daerah'])
+                ->when($competitionId, fn ($q) => $q->where('competition_id', $competitionId))
+                ->orderBy('match_date')
+                ->get();
+
+            $standings = StandingsService::compute($allForStandings);
+
+            $matches = $statusFilter
+                ? $allForStandings->where('status', $statusFilter)->values()
+                : $allForStandings;
+        }
+    } catch (\Throwable) {
+        // Safe fallback
+    }
+
+    return view('matches', compact('site', 'competitions', 'matches', 'standings', 'competitionId', 'statusFilter'));
+})->name('matches.index');
+
+Route::get('/verifikasi/{type}/{id}/{token}', function (string $type, int $id, string $token) {
+    $site = SiteSetting::current();
+    $validSignature = in_array($type, ['player', 'staff'], true) && QrCodeService::verifyToken($type, $id, $token);
+
+    $record = null;
+    if ($validSignature) {
+        $record = $type === 'player'
+            ? Player::with(['team:id,name,asal_daerah,is_verified', 'position:id,name,code'])->find($id)
+            : Staff::with(['team:id,name,asal_daerah,is_verified'])->find($id);
+    }
+
+    $isValid = $validSignature && $record !== null && (bool) $record->is_verified;
+
+    return view('verify-member', compact('site', 'type', 'record', 'validSignature', 'isValid'));
+})->name('verify.member');
 
 Route::get('/peserta', function () {
     $site = SiteSetting::current();
