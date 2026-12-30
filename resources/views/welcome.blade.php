@@ -39,13 +39,14 @@
                 </a>
 
                 <!-- Desktop Nav -->
-                <nav class="hidden lg:flex items-center gap-8 text-xs font-bold tracking-[0.18em] uppercase text-zinc-300">
+                <nav class="hidden lg:flex items-center gap-7 text-xs font-bold tracking-[0.18em] uppercase text-zinc-300">
                     <a href="#tentang" class="hover:text-red-500 transition-colors">Tentang</a>
                     <a href="#tokoh" class="hover:text-red-500 transition-colors">Pejabat</a>
-                    <a href="#keunggulan" class="hover:text-red-500 transition-colors">Keunggulan</a>
                     <a href="#timeline" class="hover:text-red-500 transition-colors">Timeline</a>
-                    <a href="#alur" class="hover:text-red-500 transition-colors">Alur Daftar</a>
+                    <a href="#peserta" class="hover:text-red-500 transition-colors">Peserta</a>
+                    <a href="#dokumen" class="hover:text-red-500 transition-colors">Regulasi</a>
                     <a href="#faq" class="hover:text-red-500 transition-colors">FAQ</a>
+                    <a href="#kontak" class="hover:text-red-500 transition-colors">Kontak</a>
                 </nav>
 
                 <!-- Auth Actions -->
@@ -84,10 +85,11 @@
                 <div class="flex flex-col space-y-3 text-sm font-bold uppercase tracking-[0.16em] text-zinc-200">
                     <a href="#tentang" class="py-2 border-b border-zinc-800 hover:text-red-500">Tentang</a>
                     <a href="#tokoh" class="py-2 border-b border-zinc-800 hover:text-red-500">Pejabat</a>
-                    <a href="#keunggulan" class="py-2 border-b border-zinc-800 hover:text-red-500">Keunggulan</a>
                     <a href="#timeline" class="py-2 border-b border-zinc-800 hover:text-red-500">Timeline</a>
-                    <a href="#alur" class="py-2 border-b border-zinc-800 hover:text-red-500">Alur Daftar</a>
+                    <a href="#peserta" class="py-2 border-b border-zinc-800 hover:text-red-500">Peserta</a>
+                    <a href="#dokumen" class="py-2 border-b border-zinc-800 hover:text-red-500">Regulasi</a>
                     <a href="#faq" class="py-2 border-b border-zinc-800 hover:text-red-500">FAQ</a>
+                    <a href="#kontak" class="py-2 border-b border-zinc-800 hover:text-red-500">Kontak</a>
                 </div>
                 <div class="pt-3 flex flex-col gap-3">
                     @guest
@@ -771,6 +773,133 @@
         </div>
     </section>
 
+    <!-- PUBLIC VERIFIED TEAMS SHOWCASE -->
+    <section id="peserta" class="relative py-24 bg-zinc-950 border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div class="reveal-left">
+                    <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                        <span class="w-8 h-[2px] bg-red-600"></span>
+                        <span>Peserta Resmi</span>
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white leading-none">
+                        Tim Peserta <span class="text-red-500">Terverifikasi</span>
+                    </h2>
+                </div>
+                <div class="reveal-right flex items-center gap-4">
+                    <a href="{{ route('teams.directory') }}"
+                        class="btn-sharp clip-slant-br inline-flex items-center gap-2.5 px-6 py-3 bg-red-600 text-white hover:text-red-700 text-xs font-extrabold uppercase tracking-[0.18em] transition-colors">
+                        <span>Lihat Semua ({{ $totalVerifiedTeams ?? 0 }} Tim)</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            @if (isset($verifiedTeams) && $verifiedTeams->isNotEmpty())
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    @foreach ($verifiedTeams as $idx => $team)
+                        <a href="{{ route('teams.directory', ['q' => $team->name]) }}" data-delay="{{ ($idx % 3) * 80 }}"
+                            class="reveal group block p-6 bg-zinc-900/50 border border-zinc-800 hover:border-red-600 transition-all">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-400">
+                                        <span class="w-1.5 h-1.5 bg-emerald-400"></span>
+                                        Terverifikasi
+                                    </span>
+                                    <h3 class="font-display text-2xl font-bold uppercase text-white group-hover:text-red-400 transition-colors mt-1">
+                                        {{ $team->name }}
+                                    </h3>
+                                    <p class="text-xs uppercase tracking-[0.14em] text-zinc-400 mt-1">
+                                        {{ $team->asal_daerah }}
+                                    </p>
+                                </div>
+                                <span class="text-zinc-600 group-hover:text-red-500 transition-colors">→</span>
+                            </div>
+                            <div class="mt-5 pt-4 border-t border-zinc-800 flex items-center gap-4 text-xs text-zinc-300 font-semibold">
+                                <span>{{ $team->verified_players_count }} Pemain</span>
+                                <span class="text-zinc-700">•</span>
+                                <span>{{ $team->verified_staffs_count }} Official</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <div class="reveal border border-dashed border-zinc-700 bg-zinc-900/40 p-10 text-center">
+                    <div class="font-display text-xl font-bold uppercase text-white mb-2">Daftar Tim Resmi Segera Tampil</div>
+                    <p class="text-sm text-zinc-400">
+                        Tim yang telah dinyatakan terverifikasi oleh panitia akan tampil otomatis di direktori peserta resmi ini.
+                    </p>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <!-- DOWNLOAD CENTER / REGULASI & DOKUMEN -->
+    <section id="dokumen" class="relative py-24 bg-zinc-900/50 border-b border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div class="reveal-left">
+                    <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                        <span class="w-8 h-[2px] bg-red-600"></span>
+                        <span>Pusat Unduhan Resmi</span>
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white leading-none">
+                        Regulasi &amp; <span class="text-red-500">Dokumen Turnamen</span>
+                    </h2>
+                </div>
+                <p class="reveal-right text-sm text-zinc-400 max-w-md">
+                    Unduh buku panduan, regulasi resmi, serta format berkas administrasi yang dibutuhkan untuk pendaftaran tim.
+                </p>
+            </div>
+
+            @if (isset($documents) && $documents->isNotEmpty())
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    @foreach ($documents as $idx => $doc)
+                        <div data-delay="{{ ($idx % 3) * 80 }}"
+                            class="reveal bg-zinc-950 border border-zinc-800 hover:border-red-600 transition-colors p-6 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-4">
+                                    <span class="px-2.5 py-1 bg-red-600/20 border border-red-600/40 text-red-400 text-[10px] font-extrabold uppercase tracking-[0.18em]">
+                                        {{ $doc->category_label }}
+                                    </span>
+                                    <span class="text-[11px] font-mono font-bold text-zinc-500">
+                                        {{ $doc->file_extension }}@if ($doc->file_size_formatted) • {{ $doc->file_size_formatted }}@endif
+                                    </span>
+                                </div>
+                                <h3 class="font-display text-xl font-bold uppercase text-white leading-snug">
+                                    {{ $doc->title }}
+                                </h3>
+                                @if ($doc->description)
+                                    <p class="text-xs text-zinc-400 mt-2 leading-relaxed">{{ $doc->description }}</p>
+                                @endif
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-zinc-800 flex items-center justify-between gap-3">
+                                <span class="text-[11px] text-zinc-500">{{ number_format($doc->download_count) }}× diunduh</span>
+                                <a href="{{ route('documents.download', $doc) }}"
+                                    class="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold uppercase tracking-[0.16em] transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="square" d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16" />
+                                    </svg>
+                                    <span>Unduh</span>
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="reveal border border-dashed border-zinc-700 bg-zinc-950/70 p-10 text-center">
+                    <div class="font-display text-xl font-bold uppercase text-white mb-2">Dokumen Regulasi Segera Tersedia</div>
+                    <p class="text-sm text-zinc-400">
+                        Admin dapat mengunggah buku panduan &amp; regulasi PDF melalui Panel Admin → Pengaturan Website → Dokumen &amp; Regulasi.
+                    </p>
+                </div>
+            @endif
+        </div>
+    </section>
+
     <!-- FAQ ACCORDION SECTION -->
     <section id="faq" class="py-24 bg-zinc-900/40 border-t border-zinc-800">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -787,27 +916,29 @@
 
             <div class="space-y-3 reveal">
                 @php
-                    $faqs = [
-                        [
-                            'q' => 'Bagaimana cara mendaftarkan tim ke Soekarno Cup?',
-                            'a' => 'Klik tombol "Daftar Tim", buat akun penanggung jawab, lalu masuk ke dasbor untuk mengisi profil tim, data staf, dan daftar pemain beserta dokumen yang diperlukan.',
-                        ],
-                        [
-                            'q' => 'Kapan Surat Keputusan (SK) tim bisa diunduh?',
-                            'a' => 'Surat Keputusan dapat langsung diunduh dalam format PDF dari halaman Tim Saya setelah status Tim, seluruh Staf, dan seluruh Pemain dinyatakan terverifikasi oleh panitia.',
-                        ],
-                        [
-                            'q' => 'Apakah data tim masih bisa diubah sebelum diverifikasi?',
-                            'a' => 'Ya. Selama status belum diverifikasi, penanggung jawab tim dapat memperbarui nama tim, asal daerah, data staf, maupun data pemain sesuai catatan panitia.',
-                        ],
-                        [
-                            'q' => 'Siapa saja yang dapat berpartisipasi dalam turnamen ini?',
-                            'a' => 'Tim sepak bola perwakilan daerah dari seluruh Indonesia yang memenuhi syarat administrasi dan verifikasi resmi panitia Soekarno Cup.',
-                        ],
-                    ];
+                    $faqItems = (isset($faqs) && $faqs->isNotEmpty())
+                        ? $faqs->map(fn ($f) => ['q' => $f->question, 'a' => $f->answer])->all()
+                        : [
+                            [
+                                'q' => 'Bagaimana cara mendaftarkan tim ke Soekarno Cup?',
+                                'a' => 'Klik tombol "Daftar Tim", buat akun penanggung jawab, lalu masuk ke dasbor untuk mengisi profil tim, data staf, dan daftar pemain beserta dokumen yang diperlukan.',
+                            ],
+                            [
+                                'q' => 'Kapan Surat Keputusan (SK) tim bisa diunduh?',
+                                'a' => 'Surat Keputusan dapat langsung diunduh dalam format PDF dari halaman Tim Saya setelah status Tim, seluruh Staf, dan seluruh Pemain dinyatakan terverifikasi oleh panitia.',
+                            ],
+                            [
+                                'q' => 'Apakah data tim masih bisa diubah sebelum diverifikasi?',
+                                'a' => 'Ya. Selama status belum diverifikasi, penanggung jawab tim dapat memperbarui nama tim, asal daerah, data staf, maupun data pemain sesuai catatan panitia.',
+                            ],
+                            [
+                                'q' => 'Siapa saja yang dapat berpartisipasi dalam turnamen ini?',
+                                'a' => 'Tim sepak bola perwakilan daerah dari seluruh Indonesia yang memenuhi syarat administrasi dan verifikasi resmi panitia Soekarno Cup.',
+                            ],
+                        ];
                 @endphp
 
-                @foreach ($faqs as $idx => $faq)
+                @foreach ($faqItems as $idx => $faq)
                     <div class="faq-item border border-zinc-800 bg-zinc-950 transition-colors hover:border-red-600/50"
                         data-open="{{ $idx === 0 ? 'true' : 'false' }}">
                         <button type="button" data-faq-trigger
@@ -824,6 +955,81 @@
                         </div>
                     </div>
                 @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- KONTAK & HELPDESK PANITIA -->
+    <section id="kontak" class="py-20 bg-zinc-950 border-t border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                    <span class="w-8 h-[2px] bg-red-600"></span>
+                    <span>Butuh Bantuan?</span>
+                    <span class="w-8 h-[2px] bg-red-600"></span>
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white">
+                    Kontak &amp; <span class="text-red-500">Helpdesk Panitia</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-5 reveal">
+                <div class="p-6 bg-zinc-900/50 border border-zinc-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-emerald-400 mb-2">WhatsApp Helpdesk</div>
+                        <div class="font-display text-2xl font-bold text-white">
+                            {{ $site->contact_whatsapp ?: 'Belum diatur' }}
+                        </div>
+                        <p class="text-xs text-zinc-400 mt-1">Layanan informasi pendaftaran &amp; verifikasi berkas tim.</p>
+                    </div>
+                    @if ($site->whatsapp_url)
+                        <a href="{{ $site->whatsapp_url }}" target="_blank" rel="noopener noreferrer"
+                            class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-[0.16em] transition-colors">
+                            <span>Chat WhatsApp</span>
+                        </a>
+                    @endif
+                </div>
+
+                <div class="p-6 bg-zinc-900/50 border border-zinc-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 mb-2">Email Resmi</div>
+                        <div class="font-display text-xl font-bold text-white break-all">
+                            {{ $site->contact_email ?: 'panitia@soekarnocup.id' }}
+                        </div>
+                        <p class="text-xs text-zinc-400 mt-1">Korespondensi resmi, surat tugas, dan pertanyaan panitia.</p>
+                    </div>
+                    @if ($site->contact_email)
+                        <a href="mailto:{{ $site->contact_email }}"
+                            class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-zinc-700 hover:border-red-500 text-white text-xs font-extrabold uppercase tracking-[0.16em] transition-colors">
+                            <span>Kirim Email</span>
+                        </a>
+                    @endif
+                </div>
+
+                <div class="p-6 bg-zinc-900/50 border border-zinc-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-amber-400 mb-2">Sekretariat &amp; Media Sosial</div>
+                        <p class="text-sm text-zinc-200 leading-relaxed">
+                            {{ $site->contact_address ?: 'Sekretariat Panitia Nasional ' . $site->site_name }}
+                        </p>
+                    </div>
+                    @if ($site->social_instagram || $site->social_youtube || $site->social_tiktok)
+                        <div class="mt-5 flex flex-wrap gap-2">
+                            @if ($site->social_instagram)
+                                <a href="{{ $site->social_instagram }}" target="_blank" rel="noopener noreferrer"
+                                    class="px-3 py-1.5 border border-zinc-700 hover:border-red-500 text-xs font-bold uppercase tracking-wider text-zinc-200">Instagram</a>
+                            @endif
+                            @if ($site->social_youtube)
+                                <a href="{{ $site->social_youtube }}" target="_blank" rel="noopener noreferrer"
+                                    class="px-3 py-1.5 border border-zinc-700 hover:border-red-500 text-xs font-bold uppercase tracking-wider text-zinc-200">YouTube</a>
+                            @endif
+                            @if ($site->social_tiktok)
+                                <a href="{{ $site->social_tiktok }}" target="_blank" rel="noopener noreferrer"
+                                    class="px-3 py-1.5 border border-zinc-700 hover:border-red-500 text-xs font-bold uppercase tracking-wider text-zinc-200">TikTok</a>
+                            @endif
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
     </section>

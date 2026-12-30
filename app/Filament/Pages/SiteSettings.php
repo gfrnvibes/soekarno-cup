@@ -149,6 +149,41 @@ class SiteSettings extends Page implements HasForms
                             ->columnSpanFull(),
                     ]),
 
+                Section::make('Kontak Panitia & Media Sosial')
+                    ->description('Informasi helpdesk panitia dan tautan media sosial resmi yang tampil di halaman depan.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('contact_whatsapp')
+                            ->label('WhatsApp Helpdesk Panitia')
+                            ->placeholder('Contoh: 081234567890')
+                            ->hintIcon('heroicon-m-information-circle', tooltip: 'Format angka (mis. 0812... atau 62812...). Otomatis diubah menjadi tombol chat WhatsApp di website.'),
+
+                        TextInput::make('contact_email')
+                            ->label('Email Resmi Panitia')
+                            ->email()
+                            ->placeholder('Contoh: panitia@soekarnocup.id'),
+
+                        Textarea::make('contact_address')
+                            ->label('Alamat Sekretariat Panitia')
+                            ->rows(2)
+                            ->columnSpanFull(),
+
+                        TextInput::make('social_instagram')
+                            ->label('URL Instagram')
+                            ->url()
+                            ->placeholder('https://instagram.com/...'),
+
+                        TextInput::make('social_youtube')
+                            ->label('URL YouTube')
+                            ->url()
+                            ->placeholder('https://youtube.com/...'),
+
+                        TextInput::make('social_tiktok')
+                            ->label('URL TikTok')
+                            ->url()
+                            ->placeholder('https://tiktok.com/@...'),
+                    ]),
+
                 Section::make('Footer')
                     ->columns(2)
                     ->schema([

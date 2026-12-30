@@ -86,7 +86,7 @@ class AdminPanelProvider extends PanelProvider
                     ->authorize(fn (): bool => auth()->user()?->hasRole('admin') ?? false)
                     ->navigationGroup('Pengaturan Website')
                     ->navigationLabel('Backup Data')
-                    ->navigationSort(3)
+                    ->navigationSort(5)
                     ->usingQueueConnection(config('app.env') === 'local' ? 'sync' : (string) config('queue.default', 'sync')),
             ])
             ->livewireComponents([

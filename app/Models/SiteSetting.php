@@ -29,6 +29,12 @@ class SiteSetting extends Model
         'backup_external_enabled',
         'backup_external_driver',
         'backup_external_config',
+        'contact_whatsapp',
+        'contact_email',
+        'contact_address',
+        'social_instagram',
+        'social_youtube',
+        'social_tiktok',
     ];
 
     protected $casts = [
@@ -58,6 +64,12 @@ class SiteSetting extends Model
             'backup_external_enabled' => false,
             'backup_external_driver' => 's3',
             'backup_external_config' => [],
+            'contact_whatsapp' => null,
+            'contact_email' => 'panitia@soekarnocup.id',
+            'contact_address' => 'Sekretariat Panitia Nasional Soekarno Cup, Jakarta',
+            'social_instagram' => null,
+            'social_youtube' => null,
+            'social_tiktok' => null,
         ];
     }
 
@@ -107,5 +119,23 @@ class SiteSetting extends Model
         $raw = $this->marquee_text ?: static::defaults()['marquee_text'];
 
         return array_values(array_filter(array_map('trim', explode('|', $raw))));
+    }
+
+    public function getWhatsappUrlAttribute(): ?string
+    {
+        if (! $this->contact_whatsapp) {
+            return null;
+        }
+
+        $digits = preg_replace('/[^0-9]/', '', $this->contact_whatsapp);
+        if (! $digits) {
+            return null;
+        }
+
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        }
+
+        return 'https://wa.me/' . $digits;
     }
 }

@@ -21,7 +21,7 @@ class ActivityLogs extends Page implements HasTable
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Clock;
     protected static string|UnitEnum|null $navigationGroup = 'Pengaturan Website';
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
     protected static ?string $title = 'Log Aktivitas';
     protected static ?string $navigationLabel = 'Log Aktivitas';
 
