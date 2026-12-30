@@ -35,7 +35,16 @@ Route::get('/', function () {
         }
 
         if (\Illuminate\Support\Facades\Schema::hasTable('competition_phases')) {
-            $phases = \App\Models\CompetitionPhase::orderBy('start_date')->get();
+            $phases = \App\Models\CompetitionPhase::with('competition')
+                ->whereHas('competition', fn ($q) => $q->where('is_active', true))
+                ->orderBy('start_date')
+                ->get();
+
+            if ($phases->isEmpty()) {
+                $phases = \App\Models\CompetitionPhase::with('competition')
+                    ->orderBy('start_date')
+                    ->get();
+            }
         }
     } catch (\Throwable) {
         // Fallback to empty slots if database is unavailable

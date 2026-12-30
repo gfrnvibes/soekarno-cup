@@ -43,6 +43,7 @@
                     <a href="#tentang" class="hover:text-red-500 transition-colors">Tentang</a>
                     <a href="#tokoh" class="hover:text-red-500 transition-colors">Pejabat</a>
                     <a href="#keunggulan" class="hover:text-red-500 transition-colors">Keunggulan</a>
+                    <a href="#timeline" class="hover:text-red-500 transition-colors">Timeline</a>
                     <a href="#alur" class="hover:text-red-500 transition-colors">Alur Daftar</a>
                     <a href="#faq" class="hover:text-red-500 transition-colors">FAQ</a>
                 </nav>
@@ -88,6 +89,7 @@
                     <a href="#tentang" class="py-2 border-b border-zinc-800 hover:text-red-500">Tentang</a>
                     <a href="#tokoh" class="py-2 border-b border-zinc-800 hover:text-red-500">Pejabat</a>
                     <a href="#keunggulan" class="py-2 border-b border-zinc-800 hover:text-red-500">Keunggulan</a>
+                    <a href="#timeline" class="py-2 border-b border-zinc-800 hover:text-red-500">Timeline</a>
                     <a href="#alur" class="py-2 border-b border-zinc-800 hover:text-red-500">Alur Daftar</a>
                     <a href="#faq" class="py-2 border-b border-zinc-800 hover:text-red-500">FAQ</a>
                 </div>
@@ -546,6 +548,111 @@
         </div>
     </section>
 
+    <!-- COMPETITION TIMELINE SECTION -->
+    <section id="timeline" class="relative py-24 lg:py-32 bg-zinc-900/70 border-b border-zinc-800 overflow-hidden">
+        <div class="absolute inset-0 bg-tactical-grid opacity-50 pointer-events-none"></div>
+        <div class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[420px] h-[420px] bg-red-600/15 blur-[130px]"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+                <div class="reveal-left">
+                    <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
+                        <span class="w-8 h-[2px] bg-red-600"></span>
+                        <span>Jadwal &amp; Tahapan Resmi</span>
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white leading-none">
+                        Timeline <span class="text-red-500">Kompetisi</span>
+                    </h2>
+                </div>
+                <p class="reveal-right text-sm text-zinc-400 max-w-md">
+                    Catat setiap tanggal penting mulai dari pendaftaran data tim, verifikasi berkas, hingga persetujuan resmi peserta turnamen.
+                </p>
+            </div>
+
+            @if (isset($phases) && $phases->isNotEmpty())
+                <div class="relative">
+                    {{-- Horizontal red rail on desktop --}}
+                    <div class="hidden lg:block absolute top-8 left-0 right-0 h-[2px] bg-zinc-800"></div>
+
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        @foreach ($phases as $index => $phase)
+                            @php
+                                $now = now();
+                                $start = $phase->start_date?->copy()->startOfDay();
+                                $end = $phase->end_date?->copy()->endOfDay();
+                                $isOngoing = $start && $end && $now->between($start, $end);
+                                $isExpired = $end && $now->gt($end);
+                            @endphp
+
+                            <div data-delay="{{ ($index % 4) * 90 }}"
+                                class="reveal relative bg-zinc-950 border {{ $isOngoing ? 'border-red-500 shadow-lg shadow-red-950/50' : 'border-zinc-800 hover:border-red-600/60' }} p-6 flex flex-col justify-between transition-all duration-300 group">
+                                {{-- Top accent bar --}}
+                                <div class="absolute top-0 inset-x-0 h-1 {{ $isOngoing ? 'bg-gradient-to-r from-red-600 via-red-500 to-amber-400' : ($isExpired ? 'bg-zinc-700' : 'bg-red-900/60 group-hover:bg-red-600') }} transition-colors"></div>
+
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-5">
+                                        <span class="font-display text-3xl font-bold {{ $isOngoing ? 'text-red-500' : 'text-zinc-600 group-hover:text-red-500' }} transition-colors">
+                                            {{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}
+                                        </span>
+
+                                        @if ($isOngoing)
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-[0.18em]">
+                                                <span class="w-1.5 h-1.5 bg-amber-300 animate-ping"></span>
+                                                Berlangsung
+                                            </span>
+                                        @elseif ($isExpired)
+                                            <span class="px-2.5 py-1 bg-zinc-800 text-zinc-400 text-[10px] font-bold uppercase tracking-[0.18em]">
+                                                Selesai
+                                            </span>
+                                        @else
+                                            <span class="px-2.5 py-1 bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-bold uppercase tracking-[0.18em]">
+                                                Akan Datang
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if ($phase->competition?->name)
+                                        <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-red-400 mb-1.5">
+                                            {{ $phase->competition->name }}
+                                        </div>
+                                    @endif
+
+                                    <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white leading-snug">
+                                        {{ $phase->phase_name }}
+                                    </h3>
+
+                                    @if ($phase->description)
+                                        <p class="text-xs text-zinc-400 mt-2.5 leading-relaxed">
+                                            {{ $phase->description }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div class="mt-6 pt-4 border-t border-zinc-800/80 flex items-center gap-2 text-xs font-semibold text-zinc-300">
+                                    <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="square" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
+                                    </svg>
+                                    <span>
+                                        {{ $phase->start_date?->translatedFormat('d M Y') ?? '-' }}
+                                        &mdash;
+                                        {{ $phase->end_date?->translatedFormat('d M Y') ?? '-' }}
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @else
+                <div class="reveal border border-dashed border-zinc-700 bg-zinc-950/70 p-10 text-center">
+                    <div class="font-display text-xl font-bold uppercase text-white mb-2">Jadwal Timeline Segera Diumumkan</div>
+                    <p class="text-sm text-zinc-400">
+                        Tahapan resmi kompetisi akan tampil otomatis di sini setelah diatur melalui Panel Admin → Kelola Kompetisi.
+                    </p>
+                </div>
+            @endif
+        </div>
+    </section>
+
     <!-- INTERACTIVE REGISTRATION FLOW SECTION -->
     <section id="alur" class="relative py-24 lg:py-32 bg-zinc-950">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -775,6 +882,7 @@
                 <div class="flex items-center gap-6 text-xs uppercase tracking-[0.14em] text-zinc-400 font-semibold">
                     <a href="#tentang" class="hover:text-red-500 transition-colors">Tentang</a>
                     <a href="#tokoh" class="hover:text-red-500 transition-colors">Pejabat</a>
+                    <a href="#timeline" class="hover:text-red-500 transition-colors">Timeline</a>
                     <a href="#alur" class="hover:text-red-500 transition-colors">Alur</a>
                     <a href="/admin/login" class="hover:text-red-500 transition-colors">Portal Admin</a>
                 </div>

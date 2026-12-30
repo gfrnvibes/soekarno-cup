@@ -87,6 +87,12 @@ class AdminPanelProvider extends PanelProvider
                 Js::make('html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
             ])
             ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups([
+                'Kelola Kompetisi',
+                'Verifikasi Awal',
+                'Akun',
+                'Pengaturan Website',
+            ])
             ->brandName(function (): string {
                 try {
                     return Schema::hasTable('site_settings') ? SiteSetting::current()->site_name : 'Soekarno Cup';
