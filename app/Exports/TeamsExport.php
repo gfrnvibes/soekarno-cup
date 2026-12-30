@@ -23,7 +23,7 @@ class TeamsExport extends DefaultValueBinder implements FromArray, WithStyles, W
         $this->teams = $teams;
     }
 
-    public function bindValue(Cell $cell, $value)
+    public function bindValue(Cell $cell, mixed $value): bool
     {
         // Tetap menjaga NIK agar tidak menjadi format scientific
         if (is_numeric($value) && strlen((string)$value) > 10) {
@@ -83,7 +83,7 @@ class TeamsExport extends DefaultValueBinder implements FromArray, WithStyles, W
         return $rows;
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): ?array
     {
         $highestRow = $sheet->getHighestRow();
         $sheet->setShowGridlines(false);
