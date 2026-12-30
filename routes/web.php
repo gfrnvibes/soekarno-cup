@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Official;
+use App\Models\SiteSetting;
 use App\Models\Team;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -7,7 +9,34 @@ use Illuminate\Support\Facades\Route;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 Route::get('/', function () {
-    return view('welcome');
+    $site = SiteSetting::current();
+
+    $heroOfficial = null;
+    $greetingOfficial = null;
+    $gridOfficials = collect();
+
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('officials')) {
+            $heroOfficial = Official::where('is_active', true)
+                ->where('placement', Official::PLACEMENT_HERO)
+                ->orderBy('sort_order')
+                ->first();
+
+            $greetingOfficial = Official::where('is_active', true)
+                ->where('placement', Official::PLACEMENT_GREETING)
+                ->orderBy('sort_order')
+                ->first();
+
+            $gridOfficials = Official::where('is_active', true)
+                ->where('placement', Official::PLACEMENT_GRID)
+                ->orderBy('sort_order')
+                ->get();
+        }
+    } catch (\Throwable) {
+        // Fallback to empty slots if database is unavailable
+    }
+
+    return view('welcome', compact('site', 'heroOfficial', 'greetingOfficial', 'gridOfficials'));
 });
 
 Route::get('/media/{media}', function (Media $media) {

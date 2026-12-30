@@ -10,6 +10,8 @@ use Filament\Support\Assets\Js;
 use Filament\Support\Enums\Width;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
+use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Schema;
 use App\Filament\Pages\CustomRegister;
 use Filament\Widgets\FilamentInfoWidget;
 use Filament\Http\Middleware\Authenticate;
@@ -84,10 +86,28 @@ class AdminPanelProvider extends PanelProvider
                 Js::make('html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
             ])
             ->sidebarCollapsibleOnDesktop()
-            ->brandName('Soekarno Cup')
-            ->brandLogo(asset('logo.png'))
+            ->brandName(function (): string {
+                try {
+                    return Schema::hasTable('site_settings') ? SiteSetting::current()->site_name : 'Soekarno Cup';
+                } catch (\Throwable) {
+                    return 'Soekarno Cup';
+                }
+            })
+            ->brandLogo(function (): string {
+                try {
+                    return Schema::hasTable('site_settings') ? SiteSetting::current()->logo_dark_url : asset('logo.png');
+                } catch (\Throwable) {
+                    return asset('logo.png');
+                }
+            })
             ->brandLogoHeight('2rem')
-            ->favicon(asset('favicon.ico'))
+            ->favicon(function (): string {
+                try {
+                    return Schema::hasTable('site_settings') ? SiteSetting::current()->favicon_url : asset('favicon.ico');
+                } catch (\Throwable) {
+                    return asset('favicon.ico');
+                }
+            })
             ->sidebarWidth('16rem');
 
     }
