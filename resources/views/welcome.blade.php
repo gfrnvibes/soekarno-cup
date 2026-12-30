@@ -61,10 +61,6 @@
                         </a>
                     @endguest
                     @auth
-                        <a href="/admin/my-team"
-                            class="px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white border border-white/25 hover:border-red-500 hover:bg-red-600/15 transition-all">
-                            Tim Saya
-                        </a>
                         <a href="/admin"
                             class="btn-sharp clip-slant-br px-6 py-2.5 text-xs font-extrabold uppercase tracking-[0.16em] bg-red-600 text-white hover:text-red-700 transition-colors">
                             Dasbor
@@ -105,13 +101,9 @@
                         </a>
                     @endguest
                     @auth
-                        <a href="/admin/my-team"
-                            class="w-full text-center py-3 text-xs font-bold uppercase tracking-[0.16em] border border-white/25 text-white">
-                            Tim Saya
-                        </a>
                         <a href="/admin"
                             class="w-full text-center py-3 text-xs font-extrabold uppercase tracking-[0.16em] bg-red-600 text-white">
-                            Dasbor Admin
+                            Dasbor
                         </a>
                     @endauth
                 </div>
@@ -171,9 +163,9 @@
                     </p>
 
                     <div class="reveal flex flex-wrap items-center gap-4 pt-2" data-delay="240">
-                        <a href="@auth /admin/my-team @else /admin/register @endauth"
+                        <a href="{{ auth()->check() ? (auth()->user()->hasRole('admin') ? '/admin' : '/admin/my-team') : '/admin/register' }}"
                             class="btn-sharp clip-slant-br inline-flex items-center gap-3 px-8 py-4 bg-red-600 text-white hover:text-red-700 font-extrabold text-sm uppercase tracking-[0.16em] shadow-lg shadow-red-900/50 transition-colors">
-                            <span>Daftarkan Tim Sekarang</span>
+                            <span>{{ auth()->check() && ! auth()->user()->hasRole('admin') ? 'Dasbor Tim Saya' : (auth()->check() ? 'Buka Dasbor Admin' : 'Daftarkan Tim Sekarang') }}</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
                             </svg>
@@ -765,7 +757,7 @@
 
                         <div class="pt-8 mt-8 border-t border-zinc-800 flex items-center justify-between">
                             <span class="text-xs text-zinc-400">Siap memulai pendaftaran tim Anda?</span>
-                            <a href="@auth /admin/my-team @else /admin/register @endauth"
+                            <a href="{{ auth()->check() ? (auth()->user()->hasRole('admin') ? '/admin' : '/admin/my-team') : '/admin/register' }}"
                                 class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-red-500 hover:text-amber-400 transition-colors">
                                 <span>Mulai Sekarang</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -851,9 +843,9 @@
                 Segera daftarkan tim terbaik dari daerahmu, lengkapi verifikasi, dan rebut piala kebanggaan Soekarno Cup.
             </p>
             <div class="flex flex-wrap items-center justify-center gap-4">
-                <a href="/admin/my-team"
+                <a href="{{ auth()->check() ? (auth()->user()->hasRole('admin') ? '/admin' : '/admin/my-team') : '/admin/register' }}"
                     class="btn-sharp btn-sharp-dark clip-slant-br inline-flex items-center gap-3 px-10 py-4 bg-zinc-950 text-white font-extrabold text-sm uppercase tracking-[0.18em] shadow-2xl transition-colors">
-                    <span>Daftar Sekarang</span>
+                    <span>{{ auth()->check() && ! auth()->user()->hasRole('admin') ? 'Dasbor Tim Saya' : (auth()->check() ? 'Buka Dasbor Admin' : 'Daftar Sekarang') }}</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
                     </svg>
