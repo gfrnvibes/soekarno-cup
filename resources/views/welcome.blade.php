@@ -38,15 +38,148 @@
                         class="h-10 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
                 </a>
 
-                <!-- Desktop Nav -->
-                <nav class="hidden lg:flex items-center gap-6 text-xs font-bold tracking-[0.16em] uppercase text-zinc-300">
-                    <a href="#tentang" class="hover:text-red-500 transition-colors">Tentang</a>
-                    <a href="#tokoh" class="hover:text-red-500 transition-colors">Pejabat</a>
-                    <a href="#timeline" class="hover:text-red-500 transition-colors">Timeline</a>
-                    <a href="#pertandingan" class="hover:text-red-500 transition-colors">Pertandingan</a>
-                    <a href="#peserta" class="hover:text-red-500 transition-colors">Peserta</a>
-                    <a href="#dokumen" class="hover:text-red-500 transition-colors">Regulasi</a>
-                    <a href="#kontak" class="hover:text-red-500 transition-colors">Kontak</a>
+                <!-- Desktop Mega Menu Nav -->
+                <nav class="hidden lg:flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase text-zinc-200">
+                    <!-- Mega Menu 1: Turnamen -->
+                    <div class="relative" data-mega-group>
+                        <button type="button" data-mega-trigger="turnamen" aria-expanded="false"
+                            class="px-4 py-2.5 inline-flex items-center gap-1.5 hover:text-red-500 transition-colors cursor-pointer">
+                            <span>Turnamen</span>
+                            <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="square" d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div data-mega-panel="turnamen"
+                            class="hidden absolute left-0 top-full pt-3 w-[640px] z-50">
+                            <div class="bg-zinc-950/98 backdrop-blur-xl border border-red-600/40 shadow-2xl shadow-black/90 p-6 grid grid-cols-12 gap-6">
+                                <div class="col-span-4 space-y-1">
+                                    <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Profil</div>
+                                    <a href="#tentang" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Tentang Turnamen</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Visi, misi &amp; sportivitas</div>
+                                    </a>
+                                    <a href="#tokoh" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Tokoh &amp; Pejabat</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Sambutan &amp; penyelenggara</div>
+                                    </a>
+                                    <a href="#keunggulan" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Keunggulan</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Hadiah &amp; standar nasional</div>
+                                    </a>
+                                </div>
+                                <div class="col-span-4 space-y-1">
+                                    <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Pendaftaran</div>
+                                    <a href="#timeline" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Timeline Kompetisi</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Jadwal tahapan resmi</div>
+                                    </a>
+                                    <a href="#alur" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Alur Pendaftaran</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">4 langkah daftar tim</div>
+                                    </a>
+                                    <a href="#faq" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">FAQ Pendaftaran</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Pertanyaan umum peserta</div>
+                                    </a>
+                                </div>
+                                <div class="col-span-4 bg-gradient-to-b from-red-950/80 to-zinc-900 border border-red-600/30 p-4 flex flex-col justify-between">
+                                    <div>
+                                        <span class="px-2 py-0.5 bg-red-600 text-white text-[9px] font-extrabold uppercase tracking-[0.2em]">Edisi 2026</span>
+                                        <div class="font-display text-lg font-bold uppercase text-white mt-2 leading-tight">{{ $site->site_name }}</div>
+                                        <p class="text-[11px] text-zinc-300 normal-case tracking-normal font-normal mt-1.5 leading-relaxed">
+                                            Daftarkan tim daerahmu dan pantau verifikasi berkas secara digital.
+                                        </p>
+                                    </div>
+                                    <a href="{{ auth()->check() ? (auth()->user()->hasRole('admin') ? '/admin' : '/admin/my-team') : '/admin/register' }}"
+                                        class="mt-4 block text-center py-2 bg-red-600 hover:bg-red-500 text-white text-[10px] font-extrabold uppercase tracking-[0.18em] transition-colors">
+                                        {{ auth()->check() && ! auth()->user()->hasRole('admin') ? 'Dasbor Tim Saya' : (auth()->check() ? 'Buka Dasbor' : 'Daftar Sekarang') }}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mega Menu 2: Pertandingan -->
+                    <div class="relative" data-mega-group>
+                        <button type="button" data-mega-trigger="pertandingan" aria-expanded="false"
+                            class="px-4 py-2.5 inline-flex items-center gap-1.5 hover:text-red-500 transition-colors cursor-pointer">
+                            <span>Pertandingan</span>
+                            <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="square" d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div data-mega-panel="pertandingan"
+                            class="hidden absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[640px] z-50">
+                            <div class="bg-zinc-950/98 backdrop-blur-xl border border-red-600/40 shadow-2xl shadow-black/90 p-6 grid grid-cols-12 gap-6">
+                                <div class="col-span-4 space-y-1">
+                                    <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Match Center</div>
+                                    <a href="#pertandingan" data-open-match-tab="bracket" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Bagan Turnamen</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Fase gugur &amp; auto-advance</div>
+                                    </a>
+                                    <a href="#pertandingan" data-open-match-tab="standings" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Klasemen Grup</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Poin &amp; selisih gol otomatis</div>
+                                    </a>
+                                    <a href="#pertandingan" data-open-match-tab="history" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Riwayat &amp; Jadwal</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Skor LIVE, jadwal &amp; hasil</div>
+                                    </a>
+                                </div>
+                                <div class="col-span-4 space-y-1">
+                                    <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Halaman Penuh</div>
+                                    <a href="{{ route('matches.index') }}" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Semua Pertandingan</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Filter kompetisi &amp; status</div>
+                                    </a>
+                                    <a href="{{ route('teams.directory') }}" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                        <div class="text-xs font-bold text-white normal-case tracking-normal">Direktori Tim Peserta</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Daftar skuad terverifikasi</div>
+                                    </a>
+                                </div>
+                                <div class="col-span-4 bg-zinc-900 border border-zinc-800 p-4 flex flex-col justify-between">
+                                    <div>
+                                        <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-400">Statistik Langsung</div>
+                                        <div class="font-display text-3xl font-bold text-white mt-2">{{ $totalVerifiedTeams ?? 0 }}</div>
+                                        <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal">Tim resmi terverifikasi</div>
+                                    </div>
+                                    <a href="{{ route('matches.index') }}"
+                                        class="mt-4 block text-center py-2 border border-red-600 text-red-400 hover:bg-red-600 hover:text-white text-[10px] font-extrabold uppercase tracking-[0.18em] transition-colors">
+                                        Buka Match Center
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mega Menu 3: Informasi -->
+                    <div class="relative" data-mega-group>
+                        <button type="button" data-mega-trigger="informasi" aria-expanded="false"
+                            class="px-4 py-2.5 inline-flex items-center gap-1.5 hover:text-red-500 transition-colors cursor-pointer">
+                            <span>Informasi</span>
+                            <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="square" d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div data-mega-panel="informasi"
+                            class="hidden absolute right-0 top-full pt-3 w-[440px] z-50">
+                            <div class="bg-zinc-950/98 backdrop-blur-xl border border-red-600/40 shadow-2xl shadow-black/90 p-5 space-y-1">
+                                <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-500 pb-2 border-b border-zinc-800 mb-2">Pusat Informasi &amp; Bantuan</div>
+                                <a href="#peserta" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                    <div class="text-xs font-bold text-white normal-case tracking-normal">Tim Peserta Terverifikasi</div>
+                                    <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Ringkasan tim resmi dari berbagai daerah</div>
+                                </a>
+                                <a href="#dokumen" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                    <div class="text-xs font-bold text-white normal-case tracking-normal">Pusat Unduhan &amp; Regulasi</div>
+                                    <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">Unduh buku panduan, regulasi &amp; formulir PDF</div>
+                                </a>
+                                <a href="#kontak" class="block p-2.5 hover:bg-red-600/15 border-l-2 border-transparent hover:border-red-500 transition-all">
+                                    <div class="text-xs font-bold text-white normal-case tracking-normal">Kontak &amp; Helpdesk Panitia</div>
+                                    <div class="text-[11px] text-zinc-400 normal-case tracking-normal font-normal mt-0.5">WhatsApp resmi, email &amp; alamat sekretariat</div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </nav>
 
                 <!-- Auth Actions -->
@@ -774,23 +907,23 @@
         </div>
     </section>
 
-    <!-- MATCH SCHEDULE & SCORES PREVIEW -->
+    <!-- MATCH CENTER: TABBED BRACKET, STANDINGS & MATCH HISTORY -->
     <section id="pertandingan" class="relative py-24 bg-zinc-950 border-b border-zinc-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                 <div class="reveal-left">
                     <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-red-500 mb-4">
                         <span class="w-8 h-[2px] bg-red-600"></span>
                         <span>Match Center</span>
                     </div>
                     <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase text-white leading-none">
-                        Jadwal &amp; <span class="text-red-500">Hasil Pertandingan</span>
+                        Bagan, Klasemen &amp; <span class="text-red-500">Pertandingan</span>
                     </h2>
                 </div>
                 <div class="reveal-right">
                     <a href="{{ route('matches.index') }}"
                         class="btn-sharp clip-slant-br inline-flex items-center gap-2.5 px-6 py-3 bg-red-600 text-white hover:text-red-700 text-xs font-extrabold uppercase tracking-[0.18em] transition-colors">
-                        <span>Jadwal &amp; Klasemen Lengkap</span>
+                        <span>Buka Match Center Penuh</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <path stroke-linecap="square" d="M5 12h14m-6-6 6 6-6 6" />
                         </svg>
@@ -798,77 +931,130 @@
                 </div>
             </div>
 
-            @if (isset($latestMatches) && $latestMatches->isNotEmpty())
-                <div class="grid md:grid-cols-2 gap-5">
-                    @foreach ($latestMatches as $idx => $match)
-                        <div data-delay="{{ ($idx % 2) * 90 }}"
-                            class="reveal bg-zinc-900/60 border {{ $match->status === 'live' ? 'border-red-500' : 'border-zinc-800 hover:border-red-600/60' }} p-6 transition-colors">
-                            <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800 text-[11px]">
-                                <span class="font-bold uppercase tracking-[0.14em] text-zinc-400">
-                                    {{ $match->group_name ?: ($match->competition?->name ?? 'Turnamen') }}
-                                    @if ($match->round_name) • {{ $match->round_name }} @endif
-                                </span>
-                                @if ($match->status === 'live')
-                                    <span class="px-2 py-0.5 bg-red-600 text-white font-extrabold uppercase tracking-widest">LIVE</span>
-                                @elseif ($match->status === 'finished')
-                                    <span class="px-2 py-0.5 bg-emerald-600/20 text-emerald-400 font-bold uppercase">Selesai</span>
-                                @else
-                                    <span class="px-2 py-0.5 bg-zinc-800 text-zinc-300 font-bold uppercase">Terjadwal</span>
-                                @endif
-                            </div>
-                            <div class="py-5 grid grid-cols-11 items-center gap-2">
-                                <div class="col-span-4 text-right font-display text-lg sm:text-xl font-bold uppercase text-white leading-tight">
-                                    {{ $match->homeTeam?->name ?? '-' }}
+            {{-- 3-Tab Switcher --}}
+            <div class="reveal flex flex-wrap items-center gap-2 mb-8 pb-4 border-b border-zinc-800" role="tablist">
+                <button type="button" role="tab" aria-selected="true" data-match-tab="bracket"
+                    class="px-5 py-3 border bg-red-600 text-white border-red-500 text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer">
+                    Bagan Turnamen
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-match-tab="standings"
+                    class="px-5 py-3 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer">
+                    Klasemen Grup
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-match-tab="history"
+                    class="px-5 py-3 border bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:border-red-600/50 hover:text-white text-xs font-extrabold uppercase tracking-[0.18em] transition-all cursor-pointer">
+                    Riwayat &amp; Jadwal ({{ isset($latestMatches) ? $latestMatches->count() : 0 }})
+                </button>
+            </div>
+
+            {{-- TAB 1: BRACKET --}}
+            <div data-match-panel="bracket" class="reveal">
+                @include('partials.tournament-bracket', ['bracketRounds' => $bracketRounds ?? []])
+            </div>
+
+            {{-- TAB 2: KLASEMEN GRUP --}}
+            <div data-match-panel="standings" class="hidden space-y-6">
+                @if (! empty($standings))
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        @foreach ($standings as $groupName => $rows)
+                            <div class="bg-zinc-900/60 border border-zinc-800 overflow-hidden">
+                                <div class="px-5 py-3.5 bg-gradient-to-r from-red-700 to-red-900 flex items-center justify-between">
+                                    <h3 class="font-display text-lg font-bold uppercase tracking-wider text-white">{{ $groupName }}</h3>
+                                    <span class="text-[10px] uppercase tracking-widest text-amber-300 font-bold">{{ count($rows) }} Tim</span>
                                 </div>
-                                <div class="col-span-3 flex justify-center">
-                                    <div class="px-3 py-1.5 bg-zinc-950 border border-red-600/50 font-display text-xl font-bold text-white">
-                                        @if ($match->home_score !== null && $match->away_score !== null)
-                                            {{ $match->home_score }} <span class="text-red-500">:</span> {{ $match->away_score }}
-                                        @else
-                                            VS
-                                        @endif
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-zinc-950 text-[10px] uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
+                                            <tr>
+                                                <th class="px-3 py-2.5 text-center w-9">#</th>
+                                                <th class="px-3 py-2.5">Tim</th>
+                                                <th class="px-2 py-2.5 text-center" title="Main">M</th>
+                                                <th class="px-2 py-2.5 text-center" title="Menang">W</th>
+                                                <th class="px-2 py-2.5 text-center" title="Seri">S</th>
+                                                <th class="px-2 py-2.5 text-center" title="Kalah">K</th>
+                                                <th class="px-2 py-2.5 text-center" title="Selisih Gol">SG</th>
+                                                <th class="px-3 py-2.5 text-center text-amber-400">Pts</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-zinc-800">
+                                            @foreach ($rows as $pos => $row)
+                                                <tr class="{{ $pos < 2 ? 'bg-red-950/20' : '' }} hover:bg-zinc-900">
+                                                    <td class="px-3 py-2.5 text-center font-display font-bold {{ $pos < 2 ? 'text-amber-400' : 'text-zinc-400' }}">{{ $pos + 1 }}</td>
+                                                    <td class="px-3 py-2.5 font-bold text-white">{{ $row['team_name'] }}</td>
+                                                    <td class="px-2 py-2.5 text-center text-zinc-300">{{ $row['played'] }}</td>
+                                                    <td class="px-2 py-2.5 text-center text-emerald-400 font-semibold">{{ $row['won'] }}</td>
+                                                    <td class="px-2 py-2.5 text-center text-zinc-400">{{ $row['drawn'] }}</td>
+                                                    <td class="px-2 py-2.5 text-center text-red-400">{{ $row['lost'] }}</td>
+                                                    <td class="px-2 py-2.5 text-center font-semibold {{ $row['gd'] > 0 ? 'text-emerald-400' : ($row['gd'] < 0 ? 'text-red-400' : 'text-zinc-400') }}">
+                                                        {{ $row['gd'] > 0 ? '+' . $row['gd'] : $row['gd'] }}
+                                                    </td>
+                                                    <td class="px-3 py-2.5 text-center font-display text-base font-bold text-amber-400">{{ $row['points'] }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="border border-dashed border-zinc-700 bg-zinc-900/40 p-10 text-center">
+                        <div class="font-display text-xl font-bold uppercase text-white mb-2">Klasemen Belum Tersedia</div>
+                        <p class="text-sm text-zinc-400">Klasemen grup akan tampil otomatis setelah ada pertandingan fase grup berstatus Selesai.</p>
+                    </div>
+                @endif
+            </div>
+
+            {{-- TAB 3: RIWAYAT & JADWAL PERTANDINGAN --}}
+            <div data-match-panel="history" class="hidden">
+                @if (isset($latestMatches) && $latestMatches->isNotEmpty())
+                    <div class="grid md:grid-cols-2 gap-5">
+                        @foreach ($latestMatches as $match)
+                            <div class="bg-zinc-900/60 border {{ $match->status === 'live' ? 'border-red-500' : 'border-zinc-800 hover:border-red-600/60' }} p-6 transition-colors">
+                                <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800 text-[11px]">
+                                    <span class="font-bold uppercase tracking-[0.14em] text-zinc-400">
+                                        {{ $match->group_name ?: ($match->competition?->name ?? 'Turnamen') }}
+                                        @if ($match->round_name) • {{ $match->round_name }} @endif
+                                    </span>
+                                    @if ($match->status === 'live')
+                                        <span class="px-2 py-0.5 bg-red-600 text-white font-extrabold uppercase tracking-widest">LIVE</span>
+                                    @elseif ($match->status === 'finished')
+                                        <span class="px-2 py-0.5 bg-emerald-600/20 text-emerald-400 font-bold uppercase">Selesai</span>
+                                    @else
+                                        <span class="px-2 py-0.5 bg-zinc-800 text-zinc-300 font-bold uppercase">Terjadwal</span>
+                                    @endif
+                                </div>
+                                <div class="py-5 grid grid-cols-11 items-center gap-2">
+                                    <div class="col-span-4 text-right font-display text-lg sm:text-xl font-bold uppercase text-white leading-tight">
+                                        {{ $match->homeTeam?->name ?? 'TBD' }}
+                                    </div>
+                                    <div class="col-span-3 flex justify-center">
+                                        <div class="px-3 py-1.5 bg-zinc-950 border border-red-600/50 font-display text-xl font-bold text-white">
+                                            @if ($match->home_score !== null && $match->away_score !== null)
+                                                {{ $match->home_score }} <span class="text-red-500">:</span> {{ $match->away_score }}
+                                            @else
+                                                VS
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="col-span-4 text-left font-display text-lg sm:text-xl font-bold uppercase text-white leading-tight">
+                                        {{ $match->awayTeam?->name ?? 'TBD' }}
                                     </div>
                                 </div>
-                                <div class="col-span-4 text-left font-display text-lg sm:text-xl font-bold uppercase text-white leading-tight">
-                                    {{ $match->awayTeam?->name ?? '-' }}
+                                <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
+                                    <span>{{ $match->match_date?->translatedFormat('d M Y • H:i') }} WIB</span>
+                                    <span class="text-zinc-300 font-semibold">{{ $match->venue ?: 'Stadion TBA' }}</span>
                                 </div>
                             </div>
-                            <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
-                                <span>{{ $match->match_date?->translatedFormat('d M Y • H:i') }} WIB</span>
-                                <span class="text-zinc-300 font-semibold">{{ $match->venue ?: 'Stadion TBA' }}</span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="reveal border border-dashed border-zinc-700 bg-zinc-900/40 p-10 text-center">
-                    <div class="font-display text-xl font-bold uppercase text-white mb-2">Jadwal Pertandingan Segera Hadir</div>
-                    <p class="text-sm text-zinc-400">
-                        Jadwal kick-off, skor pertandingan, dan klasemen grup otomatis akan tampil di sini dan di halaman <a href="{{ route('matches.index') }}" class="text-red-400 underline">/pertandingan</a>.
-                    </p>
-                </div>
-            @endif
-
-            {{-- TOURNAMENT BRACKET TREE PREVIEW --}}
-            @if (! empty($bracketRounds))
-                <div class="mt-16 pt-12 border-t border-zinc-800 reveal">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-                        <div>
-                            <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-amber-400 mb-2">
-                                <span class="w-8 h-[2px] bg-amber-400"></span>
-                                <span>Fase Gugur</span>
-                            </div>
-                            <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-white leading-none">
-                                Bagan <span class="text-red-500">Turnamen</span>
-                            </h3>
-                        </div>
-                        <a href="{{ route('matches.index') }}" class="text-xs font-extrabold uppercase tracking-[0.18em] text-red-400 hover:text-amber-400 transition-colors">
-                            Lihat Klasemen &amp; Bagan Penuh →
-                        </a>
+                        @endforeach
                     </div>
-                    @include('partials.tournament-bracket', ['bracketRounds' => $bracketRounds])
-                </div>
-            @endif
+                @else
+                    <div class="border border-dashed border-zinc-700 bg-zinc-900/40 p-10 text-center">
+                        <div class="font-display text-xl font-bold uppercase text-white mb-2">Belum Ada Riwayat Pertandingan</div>
+                        <p class="text-sm text-zinc-400">Jadwal dan hasil pertandingan akan tampil di sini setelah diatur panitia.</p>
+                    </div>
+                @endif
+            </div>
         </div>
     </section>
 

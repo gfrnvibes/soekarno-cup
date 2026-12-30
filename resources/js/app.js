@@ -165,7 +165,103 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 7. Interactive FAQ Accordion
+    // 7. Interactive Match Center tabs (Bracket, Klasemen, Riwayat) + Mega Menu deep-link switch
+    const matchTabButtons = document.querySelectorAll('[data-match-tab]');
+    const matchTabPanels = document.querySelectorAll('[data-match-panel]');
+
+    const activateMatchTab = (tabId) => {
+        if (!tabId) return;
+        matchTabButtons.forEach((b) => {
+            const isActive = b.getAttribute('data-match-tab') === tabId;
+            b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            if (isActive) {
+                b.classList.add('bg-red-600', 'text-white', 'border-red-500');
+                b.classList.remove('bg-zinc-900/80', 'text-zinc-400', 'border-zinc-800', 'hover:border-red-600/50', 'hover:text-white');
+            } else {
+                b.classList.remove('bg-red-600', 'text-white', 'border-red-500');
+                b.classList.add('bg-zinc-900/80', 'text-zinc-400', 'border-zinc-800', 'hover:border-red-600/50', 'hover:text-white');
+            }
+        });
+
+        matchTabPanels.forEach((panel) => {
+            panel.classList.toggle('hidden', panel.getAttribute('data-match-panel') !== tabId);
+        });
+    };
+
+    matchTabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => activateMatchTab(btn.getAttribute('data-match-tab')));
+    });
+
+    // Mega menu items that also switch a Match Center tab
+    document.querySelectorAll('[data-open-match-tab]').forEach((link) => {
+        link.addEventListener('click', () => {
+            activateMatchTab(link.getAttribute('data-open-match-tab'));
+            closeAllMegaMenus();
+        });
+    });
+
+    // 7b. Interactive Desktop Mega Menu (hover + click + Escape to close)
+    const megaTriggers = document.querySelectorAll('[data-mega-trigger]');
+    const megaPanels = document.querySelectorAll('[data-mega-panel]');
+
+    const closeAllMegaMenus = () => {
+        megaPanels.forEach((p) => p.classList.add('hidden'));
+        megaTriggers.forEach((t) => {
+            t.setAttribute('aria-expanded', 'false');
+            t.classList.remove('text-red-500');
+        });
+    };
+
+    megaTriggers.forEach((trigger) => {
+        const key = trigger.getAttribute('data-mega-trigger');
+        const wrapper = trigger.closest('[data-mega-group]');
+        const panel = document.querySelector(`[data-mega-panel="${key}"]`);
+        if (!panel || !wrapper) return;
+
+        let closeTimer = null;
+
+        const openMenu = () => {
+            clearTimeout(closeTimer);
+            closeAllMegaMenus();
+            panel.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+            trigger.classList.add('text-red-500');
+        };
+
+        const scheduleClose = () => {
+            closeTimer = setTimeout(() => {
+                panel.classList.add('hidden');
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.classList.remove('text-red-500');
+            }, 140);
+        };
+
+        trigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isOpen = !panel.classList.contains('hidden');
+            if (isOpen) {
+                closeAllMegaMenus();
+            } else {
+                openMenu();
+            }
+        });
+
+        wrapper.addEventListener('mouseenter', openMenu);
+        wrapper.addEventListener('mouseleave', scheduleClose);
+        panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeAllMegaMenus));
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-mega-group]')) {
+            closeAllMegaMenus();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllMegaMenus();
+    });
+
+    // 8. Interactive FAQ Accordion
     const faqTriggers = document.querySelectorAll('[data-faq-trigger]');
     faqTriggers.forEach((trigger) => {
         trigger.addEventListener('click', () => {

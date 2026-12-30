@@ -30,6 +30,7 @@ Route::get('/', function () {
     $totalVerifiedTeams = 0;
     $latestMatches = collect();
     $bracketRounds = [];
+    $standings = [];
 
     try {
         if (\Illuminate\Support\Facades\Schema::hasTable('officials')) {
@@ -90,17 +91,21 @@ Route::get('/', function () {
         }
 
         if (\Illuminate\Support\Facades\Schema::hasTable('competition_matches')) {
-            $latestMatches = CompetitionMatch::with(['competition:id,name', 'homeTeam:id,name,asal_daerah', 'awayTeam:id,name,asal_daerah'])
+            $allMatches = CompetitionMatch::with(['competition:id,name', 'homeTeam:id,name,asal_daerah', 'awayTeam:id,name,asal_daerah'])
                 ->orderByRaw("CASE status WHEN 'live' THEN 1 WHEN 'scheduled' THEN 2 WHEN 'finished' THEN 3 ELSE 4 END")
-                ->orderBy('match_date')
-                ->take(4)
+                ->orderByDesc('match_date')
                 ->get();
 
-            $knockoutMatches = CompetitionMatch::with(['homeTeam:id,name,asal_daerah', 'awayTeam:id,name,asal_daerah'])
+            $latestMatches = $allMatches->take(8)->values();
+
+            $standings = StandingsService::compute($allMatches->where('stage', CompetitionMatch::STAGE_GROUP));
+            if (empty($standings)) {
+                $standings = StandingsService::compute($allMatches);
+            }
+
+            $knockoutMatches = $allMatches
                 ->where('stage', CompetitionMatch::STAGE_KNOCKOUT)
-                ->orderBy('bracket_round')
-                ->orderBy('bracket_position')
-                ->get();
+                ->sortBy(['bracket_round', 'bracket_position']);
 
             if ($knockoutMatches->isNotEmpty()) {
                 $bracketRounds = $knockoutMatches->groupBy('bracket_round')->all();
@@ -122,6 +127,7 @@ Route::get('/', function () {
         'totalVerifiedTeams',
         'latestMatches',
         'bracketRounds',
+        'standings',
     ));
 });
 
