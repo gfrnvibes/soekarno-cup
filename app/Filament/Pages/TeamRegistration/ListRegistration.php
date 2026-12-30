@@ -73,19 +73,9 @@ class ListRegistration extends Page implements HasTable, HasActions, HasForms
                 TextColumn::make('is_approved')
                     ->label('Status Persetujuan')
                     ->badge()
-                    ->formatStateUsing(fn($state) => $state ? 'Disetujui' : 'Menunggu Persetujuan')
-                    ->color(
-                        fn(string $state): string => match ($state) {
-                            '0' => 'gray',
-                            '1' => 'success',
-                        },
-                    )
-                    ->icon(
-                        fn(string $state): string => match ($state) {
-                            '0' => 'heroicon-s-exclamation-triangle',
-                            '1' => 'heroicon-s-check-circle',
-                        },
-                    ),
+                    ->formatStateUsing(fn ($state): string => (bool) $state ? 'Disetujui' : 'Menunggu Persetujuan')
+                    ->color(fn ($state): string => (bool) $state ? 'success' : 'gray')
+                    ->icon(fn ($state): string => (bool) $state ? 'heroicon-s-check-circle' : 'heroicon-s-exclamation-triangle'),
             ]);
     }
 

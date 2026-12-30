@@ -68,70 +68,113 @@ class CreateRegistration extends Page implements HasForms
         }
     }
 
+    protected function getOngoingOtherCompetitionIds(): array
+    {
+        return Competition::query()
+            ->when($this->competition?->id, fn ($q, $id) => $q->where('id', '!=', $id))
+            ->where('is_active', true)
+            ->whereDate('end_date', '>=', now()->toDateString())
+            ->pluck('id')
+            ->all();
+    }
+
+    protected function getLockedStaffIds(): array
+    {
+        $team = Auth::user()->team;
+        $ongoingIds = $this->getOngoingOtherCompetitionIds();
+
+        if (! $team || empty($ongoingIds)) {
+            return [];
+        }
+
+        $teamStaffIds = $team->staffs()->pluck('id');
+
+        return DB::table('competition_staff')
+            ->whereIn('competition_id', $ongoingIds)
+            ->whereIn('staff_id', $teamStaffIds)
+            ->pluck('staff_id')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    protected function getLockedPlayerIds(): array
+    {
+        $team = Auth::user()->team;
+        $ongoingIds = $this->getOngoingOtherCompetitionIds();
+
+        if (! $team || empty($ongoingIds)) {
+            return [];
+        }
+
+        $teamPlayerIds = $team->players()->pluck('id');
+
+        return DB::table('competition_player')
+            ->whereIn('competition_id', $ongoingIds)
+            ->whereIn('player_id', $teamPlayerIds)
+            ->pluck('player_id')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     protected function getFormSchema(): array
     {
         $team = Auth::user()->team;
-
-        $registeredStaffIds = Staff::whereIn('id', 
-            DB::table('competition_staff')
-                ->whereIn('staff_id', $team?->staffs()->pluck('id') ?? [])
-                ->pluck('staff_id')
-        )->pluck('id')->toArray();
-        
-        $registeredPlayerIds = Player::whereIn('id',
-            DB::table('competition_player')
-                ->whereIn('player_id', $team?->players()->pluck('id') ?? [])
-                ->pluck('player_id')
-        )->pluck('id')->toArray();
+        $lockedStaffIds = $this->getLockedStaffIds();
+        $lockedPlayerIds = $this->getLockedPlayerIds();
 
         $playersData = $team?->players()->with('position')->get() ?? collect();
-        
-        return [
 
+        return [
             Section::make('Data Tim yang Akan Didaftarkan')
                 ->description('Pilih Official dan Pemain yang akan didaftarkan dalam kompetisi ini')
                 ->schema([
                     CheckboxList::make('staffs')
                         ->label('Pilih Official')
+                        ->hintIcon('heroicon-m-information-circle', tooltip: 'Jika terdapat Checkbox yang tidak dapat diklik, itu berarti Official sudah terdaftar pada kompetisi lain yang masih berlangsung.')
                         ->options(
                             $team?->staffs()
                                 ->pluck('name', 'id')
                                 ->toArray() ?? []
                         )
                         ->descriptions(
-                                $team?->staffs()->pluck('position', 'id')->toArray() ?? []
-                            )
-                        ->disableOptionWhen(fn($value) => in_array($value, $registeredStaffIds))
+                            $team?->staffs()->pluck('position', 'id')->toArray() ?? []
+                        )
+                        ->disableOptionWhen(fn ($value): bool => in_array((int) $value, $lockedStaffIds, true))
+                        ->bulkToggleable()
                         ->dehydrated(true)
                         ->columns(3)
                         ->gridDirection(GridDirection::Row),
-                    
+
                     CheckboxList::make('players')
                         ->label('Pilih Pemain')
+                        ->hintIcon('heroicon-m-information-circle', tooltip: 'Jika terdapat Checkbox yang tidak dapat diklik, itu berarti Pemain sudah terdaftar pada kompetisi lain yang masih berlangsung.')
                         ->options(
-                                    $playersData->mapWithKeys(fn ($player) => [
-                                        $player->id => "{$player->name}"
-                                    ])->toArray()
-                                )
+                            $playersData->mapWithKeys(fn ($player) => [
+                                $player->id => "{$player->name}",
+                            ])->toArray()
+                        )
                         ->descriptions(
                             $playersData->mapWithKeys(function ($player) {
                                 $code = $player->position?->code ?? 'N/A';
-                                $posName = $player->position?->name ?? 'Unknown';
-                                $backNumber = $player->back_number ?? '0';
 
                                 return [
-                                    $player->id => "{$player->back_number} | {$code}"
+                                    $player->id => "{$player->back_number} | {$code}",
                                 ];
                             })->toArray()
-                        )                    
-                        ->disableOptionWhen(fn($value) => in_array($value, $registeredPlayerIds))
+                        )
+                        ->disableOptionWhen(fn ($value): bool => in_array((int) $value, $lockedPlayerIds, true))
+                        ->bulkToggleable()
                         ->dehydrated(true)
                         ->columns(3)
                         ->gridDirection(GridDirection::Row),
-                    
+
                     Callout::make('Informasi!')
-                        ->description('Jika terdapat Checkbox yang tidak dapat diklik, itu berarti Official dan atau Pemain sudah terdaftar pada kompetisi lain.')
-                        ->info()
+                        ->description('Jika terdapat Checkbox yang tidak dapat diklik, itu berarti Official dan atau Pemain sudah terdaftar pada kompetisi lain yang masih berlangsung.')
+                        ->info(),
                 ]),
         ];
     }
@@ -143,15 +186,20 @@ public function registerAction(): Action
         ->color('success')
         ->hidden(fn () => Auth::user()->team?->competitions()->where('competition_id', $this->competition->id)->exists())
         ->before(function (Action $action) {
-            // Cegah modal muncul jika data belum lengkap
-            if (empty($this->staffs) || empty($this->players)) {
+            $lockedStaffIds = $this->getLockedStaffIds();
+            $lockedPlayerIds = $this->getLockedPlayerIds();
+
+            $selectedStaffs = array_values(array_diff(array_map('intval', $this->staffs ?? []), $lockedStaffIds));
+            $selectedPlayers = array_values(array_diff(array_map('intval', $this->players ?? []), $lockedPlayerIds));
+
+            if (empty($selectedStaffs) || empty($selectedPlayers)) {
                 Notification::make()
                     ->title('Data Belum Lengkap')
-                    ->body('Pilih minimal satu staff dan satu player sebelum mendaftar.')
+                    ->body('Pilih minimal satu official dan satu pemain yang tidak sedang terdaftar pada kompetisi lain yang masih berlangsung.')
                     ->warning()
                     ->send();
 
-                $action->halt(); // Menghentikan modal agar tidak muncul
+                $action->halt();
             }
         })
         ->requiresConfirmation()
@@ -161,15 +209,27 @@ public function registerAction(): Action
                 ->label('Saya menyetujui syarat dan ketentuan.')
                 ->required()
         ])
-        // Eksekusi redirect yang dikembalikan oleh submit()
         ->action(fn () => $this->submit());
 }
 
 public function submit()
 {
     $team = Auth::user()->team;
-    $staffs = $this->staffs;
-    $players = $this->players;
+    $lockedStaffIds = $this->getLockedStaffIds();
+    $lockedPlayerIds = $this->getLockedPlayerIds();
+
+    $staffs = array_values(array_diff(array_map('intval', $this->staffs ?? []), $lockedStaffIds));
+    $players = array_values(array_diff(array_map('intval', $this->players ?? []), $lockedPlayerIds));
+
+    if (empty($staffs) || empty($players)) {
+        Notification::make()
+            ->title('Pendaftaran Ditolak')
+            ->body('Minimal satu official dan satu pemain yang valid (tidak terdaftar di kompetisi lain yang masih berlangsung) wajib dipilih.')
+            ->danger()
+            ->send();
+
+        return;
+    }
 
     try {
         // 1. Daftarkan Tim ke Kompetisi
@@ -177,7 +237,7 @@ public function submit()
             $this->competition->id => ['is_approved' => false]
         ]);
 
-        // 2. Hubungkan Staff dan Player ke Kompetisi ini
+        // 2. Hubungkan Staff dan Player yang valid ke Kompetisi ini
         $this->competition->staffs()->syncWithoutDetaching($staffs);
         $this->competition->players()->syncWithoutDetaching($players);
 
@@ -186,8 +246,6 @@ public function submit()
             ->success()
             ->send();
 
-        // 3. Redirect ke DetailRegistration. 
-        // Kita mengirimkan ID kompetisi sebagai parameter.
         return redirect()->to(DetailRegistration::getUrl(['record' => $this->competition->id]));
 
     } catch (\Exception $e) {
