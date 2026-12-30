@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
 
         $userRole = Role::firstOrCreate(['name' => 'user']);
 
-        $userRole->givePermissionTo([
+        $userPermissions = \Spatie\Permission\Models\Permission::whereIn('name', [
             'ViewAny:Player',
             'View:Player',
             'Create:Player',
@@ -48,7 +48,18 @@ class DatabaseSeeder extends Seeder
             'Create:Staff',
             'Update:Staff',
             'Delete:Staff',
-        ]);
+            'View:MyTeam',
+            'View:Laporan',
+            'View:ListRegistration',
+            'View:CreateRegistration',
+            'View:DetailRegistration',
+            'View:EditProfilePage',
+            'View:StatsOverview',
+            'View:LatestPlayer',
+            'View:LatestStaff',
+        ])->pluck('name')->all();
+
+        $userRole->syncPermissions($userPermissions);
 
         $this->call([
             PositionSeeder::class,
