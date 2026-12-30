@@ -8,6 +8,7 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\View\View;
+use Relaticle\ActivityLog\Filament\Actions\ActivityLogAction;
 
 class ViewPlayer extends ViewRecord
 {
@@ -29,6 +30,8 @@ class ViewPlayer extends ViewRecord
                 ->modalSubmitAction(false)
                 ->modalFooterActions([])
                 ->color('success'),
+            ActivityLogAction::make()
+                ->label('Aktivitas'),
             EditAction::make(),
         ];
     }

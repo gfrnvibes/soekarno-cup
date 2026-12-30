@@ -27,6 +27,10 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Joaopaulolndev\FilamentEditProfile\Pages\EditProfilePage;
 use Joaopaulolndev\FilamentEditProfile\FilamentEditProfilePlugin;
+use App\Filament\Pages\Backups;
+use Brimham\FilamentBackupMonitor\Widgets\LatestBackupsWidget;
+use Relaticle\ActivityLog\Filament\ActivityLogPlugin;
+use ShuvroRoy\FilamentSpatieLaravelBackup\FilamentSpatieLaravelBackupPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -76,7 +80,20 @@ class AdminPanelProvider extends PanelProvider
                     ->shouldShowDeleteAccountForm(false)
                     ->shouldRegisterNavigation(false)
                     ->shouldShowEmailForm(false),
+                ActivityLogPlugin::make(),
+                FilamentSpatieLaravelBackupPlugin::make()
+                    ->usingPage(Backups::class)
+                    ->authorize(fn (): bool => auth()->user()?->hasRole('admin') ?? false)
+                    ->navigationGroup('Pengaturan Website')
+                    ->navigationLabel('Backup Data')
+                    ->navigationSort(3)
+                    ->usingQueueConnection(config('app.env') === 'local' ? 'sync' : (string) config('queue.default', 'sync')),
             ])
+            ->livewireComponents([
+                LatestBackupsWidget::class,
+            ])
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
             ->userMenuItems([
                     'profile' => Action::make('profile')
                         ->label(fn() => auth()->user()->name)

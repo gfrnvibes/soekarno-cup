@@ -6,6 +6,7 @@ use App\Filament\Resources\Teams\Pages\ManageTeams;
 use App\Filament\Resources\Teams\Pages\ViewTeam;
 use App\Filament\Resources\Teams\RelationManagers\PlayersRelationManager;
 use App\Filament\Resources\Teams\RelationManagers\StaffsRelationManager;
+use Relaticle\ActivityLog\Filament\RelationManagers\ActivityLogRelationManager;
 use Filament\Schemas\Components\Section;
 use App\Models\Team;
 use App\Models\User;
@@ -259,6 +260,7 @@ class TeamResource extends Resource
         return [
             StaffsRelationManager::class,
             PlayersRelationManager::class,
+            ActivityLogRelationManager::class,
         ];
     }
 
