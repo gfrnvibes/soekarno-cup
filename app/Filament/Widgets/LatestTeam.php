@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 class LatestTeam extends TableWidget
 {
     protected static ?int $sort = 2;
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {
@@ -22,11 +23,12 @@ class LatestTeam extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->heading('Tim Terbaru')
             ->paginated(false)
             ->query(fn (): Builder => Team::query()
                 ->where('is_verified', false)
                 ->latest()
-                ->limit(5)
+                ->take(5)
             )
             ->columns([
                 TextColumn::make('name')

@@ -14,6 +14,7 @@ Route::get('/', function () {
     $heroOfficial = null;
     $greetingOfficial = null;
     $gridOfficials = collect();
+    $phases = collect();
 
     try {
         if (\Illuminate\Support\Facades\Schema::hasTable('officials')) {
@@ -32,11 +33,35 @@ Route::get('/', function () {
                 ->orderBy('sort_order')
                 ->get();
         }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('competition_phases')) {
+            $phases = \App\Models\CompetitionPhase::orderBy('start_date')->get();
+        }
     } catch (\Throwable) {
         // Fallback to empty slots if database is unavailable
     }
 
-    return view('welcome', compact('site', 'heroOfficial', 'greetingOfficial', 'gridOfficials'));
+    return view('welcome', compact('site', 'heroOfficial', 'greetingOfficial', 'gridOfficials', 'phases'));
+});
+
+// Health check route untuk Koyeb
+Route::get('/health', function () {
+    try {
+        \Illuminate\Support\Facades\DB::connection()->getPdo();
+
+        return response()->json([
+            'status' => 'healthy',
+            'timestamp' => now()->toISOString(),
+            'app' => config('app.name'),
+            'env' => config('app.env'),
+        ], 200);
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'unhealthy',
+            'error' => $e->getMessage(),
+            'timestamp' => now()->toISOString(),
+        ], 503);
+    }
 });
 
 Route::get('/media/{media}', function (Media $media) {
@@ -54,35 +79,27 @@ use Illuminate\Support\Facades\Auth;
 Route::get('/teams/print', function () {
     $user = Auth::user();
 
-    // Pastikan user sudah login, jika tidak return 403 atau redirect
     if (!$user) {
         abort(403, 'Unauthorized action.');
     }
 
     $query = Team::with(['staffs', 'players', 'user']);
 
-    // Menggunakan method Spatie 'hasRole'
-    // Ganti 'admin' dengan nama role yang Anda buat (misal: 'super-admin' atau 'Admin')
     if (!$user->hasRole('admin')) {
-        // Jika BUKAN admin, filter hanya milik user tersebut
         $query->where('user_id', $user->id);
     }
 
     $teams = $query->get();
 
-    // Opsional: Cek jika data kosong agar tidak error saat render PDF
     if ($teams->isEmpty()) {
-         return "Tidak ada data tim yang ditemukan untuk diekspor.";
+        return 'Tidak ada data tim yang ditemukan untuk diekspor.';
     }
 
     $pdf = Pdf::loadView('exports.laporan-pdf', [
         'teams' => $teams,
     ])->setPaper('a4', 'landscape');
 
-    return response($pdf->output(), 200)
-        ->header('Content-Type', 'application/pdf')
-        ->header('Content-Disposition', 'inline; filename="laporan-tim.pdf"');
-})->name('teams.print')->middleware('auth'); // Pastikan middleware auth terpasang
-
-
-
+    return response($pdf->output(), 200)->header('Content-Type', 'application/pdf')->header('Content-Disposition', 'inline; filename="laporan-tim.pdf"');
+})
+    ->name('teams.print')
+    ->middleware('auth');

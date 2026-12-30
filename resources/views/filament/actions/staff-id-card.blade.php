@@ -1,4 +1,4 @@
-<div class="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4">
+<div class="flex flex-col items-center justify-center bg-gray-100 p-4">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <div x-data="{
@@ -69,7 +69,9 @@
     
         }
     }"     style="
-        display:flex;
+        display: inline-block; 
+    width: auto;           
+    margin: 0 auto;  
         flex-direction:column;
         align-items:center;
         justify-content:center;
@@ -103,6 +105,20 @@
                 <span style="color: #ffffff; font-weight: bold; font-size: 14px;">
                     {{ $record->team->name }}
                 </span>
+
+                {{-- LOGO BANTENG --}}
+    <img src="{{ asset('logo-pdi.png') }}" 
+         alt="Logo"
+         style="
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            z-index: 10;
+         "
+         crossorigin="anonymous">
             </div>
 
             {{-- PHOTO --}}

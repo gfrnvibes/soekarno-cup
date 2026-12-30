@@ -18,15 +18,26 @@ class LatestPlayer extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => Player::query()
-                ->where('is_verified', false)
-                ->latest()
-                ->limit(5)
-            )
+            ->heading('Pemain Terbaru')
+            ->query(function () {
+                $user = auth()->user();
+
+                return Player::query()
+                    ->where('is_verified', false)
+                    ->when(!$user->hasRole('admin'), function ($query) use ($user) {
+                        // Jika bukan admin, filter Player yang Team-nya dimiliki oleh User ini
+                        return $query->whereHas('team', function ($q) use ($user) {
+                            $q->where('user_id', $user->id);
+                        });
+                    })
+                    ->latest()
+                    ->take(5);
+            })
             ->columns([
                 TextColumn::make('team.name')
                     ->label('Tim')
-                    ->sortable(),
+                    ->sortable()
+                    ->visible(fn () => auth()->user()?->hasRole('admin')),
                 TextColumn::make('name')
                     ->label('Nama Pemain'),
                 TextColumn::make('nik')
@@ -37,9 +48,10 @@ class LatestPlayer extends TableWidget
                     ->alignCenter()
                     ->numeric()
                     ->sortable(),
-                TextColumn::make('verification_notes')
-                    ->label('Catatan Verifikasi')
-                    ->limit(20)
+                TextColumn::make('position.code')
+                    ->label('Posisi')
+                    ->badge()
+                    ->color('info')
                     ->placeholder('Tidak ada'),
                 IconColumn::make('is_verified')
                     ->label('Verifikasi')
@@ -47,10 +59,6 @@ class LatestPlayer extends TableWidget
                     ->boolean(),
                 TextColumn::make('created_at')
                     ->label('Dibuat pada')
-                    ->dateTime('d/m/y, H:i')
-                    ->sortable(),
-                TextColumn::make('updated_at')
-                    ->label('Diubah pada')
                     ->dateTime('d/m/y, H:i')
                     ->sortable(),
             ])

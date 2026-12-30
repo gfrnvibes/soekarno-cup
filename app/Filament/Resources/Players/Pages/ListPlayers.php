@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Players\Pages;
 
 use App\Filament\Resources\Players\PlayerResource;
+use App\Models\Competition;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 
 class ListPlayers extends ListRecords
 {
@@ -22,17 +25,17 @@ class ListPlayers extends ListRecords
     {
         $user = auth()->user();
 
-        // 1. Jika Admin, tampilkan judul default
         if ($user->hasRole('admin')) {
             return __('Daftar Pemain');
         }
 
-        // 2. Jika bukan Admin (Staff)
         $teamName = $user->team?->name;
 
-        // Jika punya tim, tampilkan "Staff + Nama Tim", jika tidak ada tampilkan "Staff" saja
         return $teamName 
-            ? "Pemain {$teamName}" 
-            : "Pemain";
+            ? "Pendaftaran Pemain {$teamName}" 
+            : "Pendaftaran Pemain";
     }
+
+    // hanya bisa diakses user yang sedang login
+    
 }

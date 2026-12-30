@@ -28,6 +28,12 @@ class Staff extends Model implements HasMedia
         return $this->belongsTo(Team::class);
     }
 
+    public function competitions()
+    {
+        return $this->belongsToMany(Competition::class, 'competition_staff')
+            ->withTimestamps();
+    }
+
     public function registerMediaConversions(?Media $media = null): void
     {
         $this
