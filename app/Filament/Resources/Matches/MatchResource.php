@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources\Matches;
 
-use App\Filament\Resources\Matches\Pages\ManageMatches;
+use App\Filament\Resources\Matches\Pages\CreateMatch;
+use App\Filament\Resources\Matches\Pages\EditMatch;
+use App\Filament\Resources\Matches\Pages\ListMatches;
 use App\Models\CompetitionMatch;
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -14,9 +15,9 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -45,78 +46,81 @@ class MatchResource extends Resource
     {
         return $schema
             ->components([
-                Grid::make(2)
+                Section::make('Detail Jadwal & Skor Pertandingan')
                     ->schema([
-                        Select::make('competition_id')
-                            ->label('Kompetisi')
-                            ->relationship('competition', 'name')
-                            ->preload()
-                            ->searchable()
-                            ->native(false)
-                            ->required()
-                            ->columnSpanFull(),
-
-                        Select::make('home_team_id')
-                            ->label('Tim Tuan Rumah (Home)')
-                            ->relationship('homeTeam', 'name')
-                            ->preload()
-                            ->searchable()
-                            ->native(false)
-                            ->required(),
-
-                        Select::make('away_team_id')
-                            ->label('Tim Tamu (Away)')
-                            ->relationship('awayTeam', 'name')
-                            ->preload()
-                            ->searchable()
-                            ->native(false)
-                            ->different('home_team_id')
-                            ->required(),
-
-                        TextInput::make('group_name')
-                            ->label('Grup / Kategori')
-                            ->placeholder('Contoh: Grup A, Grup B, Semifinal')
-                            ->hintIcon('heroicon-m-information-circle', tooltip: 'Digunakan untuk mengelompokkan tabel klasemen otomatis di halaman publik /pertandingan.'),
-
-                        TextInput::make('round_name')
-                            ->label('Babak / Matchday')
-                            ->placeholder('Contoh: Matchday 1, Penyisihan, Final'),
-
-                        DateTimePicker::make('match_date')
-                            ->label('Tanggal & Waktu Kick-off')
-                            ->seconds(false)
-                            ->required(),
-
-                        TextInput::make('venue')
-                            ->label('Stadion / Lokasi')
-                            ->placeholder('Contoh: Stadion Gelora Bung Karno'),
-
-                        Select::make('status')
-                            ->label('Status Pertandingan')
-                            ->options(CompetitionMatch::statusOptions())
-                            ->default(CompetitionMatch::STATUS_SCHEDULED)
-                            ->native(false)
-                            ->required(),
-
                         Grid::make(2)
                             ->schema([
-                                TextInput::make('home_score')
-                                    ->label('Skor Home')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->placeholder('-'),
+                                Select::make('competition_id')
+                                    ->label('Kompetisi')
+                                    ->relationship('competition', 'name')
+                                    ->preload()
+                                    ->searchable()
+                                    ->native(false)
+                                    ->required()
+                                    ->columnSpanFull(),
 
-                                TextInput::make('away_score')
-                                    ->label('Skor Away')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->placeholder('-'),
+                                Select::make('home_team_id')
+                                    ->label('Tim Tuan Rumah (Home)')
+                                    ->relationship('homeTeam', 'name')
+                                    ->preload()
+                                    ->searchable()
+                                    ->native(false)
+                                    ->required(),
+
+                                Select::make('away_team_id')
+                                    ->label('Tim Tamu (Away)')
+                                    ->relationship('awayTeam', 'name')
+                                    ->preload()
+                                    ->searchable()
+                                    ->native(false)
+                                    ->different('home_team_id')
+                                    ->required(),
+
+                                TextInput::make('group_name')
+                                    ->label('Grup / Kategori')
+                                    ->placeholder('Contoh: Grup A, Grup B, Semifinal')
+                                    ->hintIcon('heroicon-m-information-circle', tooltip: 'Digunakan untuk mengelompokkan tabel klasemen otomatis di halaman publik /pertandingan.'),
+
+                                TextInput::make('round_name')
+                                    ->label('Babak / Matchday')
+                                    ->placeholder('Contoh: Matchday 1, Penyisihan, Final'),
+
+                                DateTimePicker::make('match_date')
+                                    ->label('Tanggal & Waktu Kick-off')
+                                    ->seconds(false)
+                                    ->required(),
+
+                                TextInput::make('venue')
+                                    ->label('Stadion / Lokasi')
+                                    ->placeholder('Contoh: Stadion Gelora Bung Karno'),
+
+                                Select::make('status')
+                                    ->label('Status Pertandingan')
+                                    ->options(CompetitionMatch::statusOptions())
+                                    ->default(CompetitionMatch::STATUS_SCHEDULED)
+                                    ->native(false)
+                                    ->required(),
+
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('home_score')
+                                            ->label('Skor Home')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->placeholder('-'),
+
+                                        TextInput::make('away_score')
+                                            ->label('Skor Away')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->placeholder('-'),
+                                    ]),
+
+                                Textarea::make('notes')
+                                    ->label('Catatan (Opsional)')
+                                    ->rows(2)
+                                    ->columnSpanFull(),
                             ]),
-
-                        Textarea::make('notes')
-                            ->label('Catatan (Opsional)')
-                            ->rows(2)
-                            ->columnSpanFull(),
                     ])
                     ->columnSpanFull(),
             ]);
@@ -181,46 +185,8 @@ class MatchResource extends Resource
                     ->native(false),
             ])
             ->recordActions([
-                Action::make('input_score')
-                    ->label('Skor')
-                    ->icon('heroicon-o-trophy')
-                    ->color('success')
-                    ->modalHeading(fn (CompetitionMatch $record): string => ($record->homeTeam?->name ?? 'Home') . ' vs ' . ($record->awayTeam?->name ?? 'Away'))
-                    ->modalWidth('md')
-                    ->fillForm(fn (CompetitionMatch $record): array => [
-                        'home_score' => $record->home_score ?? 0,
-                        'away_score' => $record->away_score ?? 0,
-                        'status' => $record->status === CompetitionMatch::STATUS_SCHEDULED ? CompetitionMatch::STATUS_FINISHED : $record->status,
-                    ])
-                    ->form([
-                        Grid::make(2)
-                            ->schema([
-                                TextInput::make('home_score')
-                                    ->label('Skor Home')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->required(),
-                                TextInput::make('away_score')
-                                    ->label('Skor Away')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->required(),
-                            ]),
-                        Select::make('status')
-                            ->label('Status')
-                            ->options(CompetitionMatch::statusOptions())
-                            ->native(false)
-                            ->required(),
-                    ])
-                    ->action(function (CompetitionMatch $record, array $data): void {
-                        $record->update($data);
-
-                        Notification::make()
-                            ->title('Skor pertandingan diperbarui!')
-                            ->success()
-                            ->send();
-                    }),
-                EditAction::make()->modalWidth('xl'),
+                EditAction::make()
+                    ->label('Ubah / Skor'),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
@@ -233,7 +199,9 @@ class MatchResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ManageMatches::route('/'),
+            'index' => ListMatches::route('/'),
+            'create' => CreateMatch::route('/create'),
+            'edit' => EditMatch::route('/{record}/edit'),
         ];
     }
 }

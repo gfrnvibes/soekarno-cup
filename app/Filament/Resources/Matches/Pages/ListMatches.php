@@ -4,9 +4,9 @@ namespace App\Filament\Resources\Matches\Pages;
 
 use App\Filament\Resources\Matches\MatchResource;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageMatches extends ManageRecords
+class ListMatches extends ListRecords
 {
     protected static string $resource = MatchResource::class;
 
@@ -14,9 +14,7 @@ class ManageMatches extends ManageRecords
     {
         return [
             CreateAction::make()
-                ->label('Tambah Pertandingan')
-                ->modalWidth('xl')
-                ->closeModalByClickingAway(false),
+                ->label('Tambah Jadwal Pertandingan'),
         ];
     }
 }
