@@ -78,71 +78,34 @@ class PlayerForm
                                         ->label('Provinsi')
                                         ->required()
                                         ->searchable()
-                                        ->options(fn () => Cache::remember('provinces', 3600, function () {
-                                            try {
-                                                $response = Http::timeout(30)
-                                                    ->retry(3, 1000)
-                                                    ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36')
-                                                    ->withHeaders(['Accept' => 'application/json'])
-                                                    ->get('https://wilayah.web.id/api/provinces');
-                                                    if (!$response->successful()) {
-                                                        Log::warning('Province API returned non-successful status: ' . $response->status());
-                                                        return self::getFallbackProvinces();
-                                                    }
-                                                    $data = $response->json();
-                                                    if (!isset($data['data']) || !is_array($data['data'])) {
-                                                        Log::warning('Province API returned invalid data structure');
-                                                        return self::getFallbackProvinces();
-                                                    }
-                                                    return collect($data['data'])->pluck('name', 'code');
-                                            } catch (\Throwable $e) {
-                                                Log::error('Failed to fetch provinces: ' . $e->getMessage());
-                                                return self::getFallbackProvinces();
-                                            }
-                                        }))
+                                        ->options(fn (): array => \App\Models\Province::query()
+                                            ->orderBy('name')
+                                            ->pluck('name', 'id')
+                                            ->toArray())
                                         ->live()
                                         ->afterStateUpdated(function ($state, callable $set) {
                                             $set('regency_id', null);
                                         })
                                         ->native(false),
 
-Select::make('regency_id')
-    ->label('Kabupaten / Kota')
-    ->required()
-    ->searchable()
-    ->options(function (callable $get) {
-        $province = $get('province_id');
-        if (!$province) return [];
+                                    Select::make('regency_id')
+                                        ->label('Kabupaten / Kota')
+                                        ->required()
+                                        ->searchable()
+                                        ->options(function (callable $get): array {
+                                            $province = $get('province_id');
+                                            if (! $province) {
+                                                return [];
+                                            }
 
-        return Cache::remember("regencies_{$province}", 3600, function () use ($province) {
-            try {
-                $response = Http::timeout(30)
-                    ->retry(3, 1000)
-                    ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36')
-                    ->withHeaders(['Accept' => 'application/json'])
-                    ->get("https://wilayah.web.id/api/regencies/$province");
-
-                if (!$response->successful()) {
-                    Log::warning("Regency API 403/failed for province {$province}: status " . $response->status());
-                    return []; // JANGAN cache kalau gagal
-                }
-
-                $data = $response->json();
-
-                if (!isset($data['status']) || $data['status'] !== 'success' || empty($data['data'])) {
-                    Log::warning("Regency API invalid structure for province {$province}");
-                    return [];
-                }
-
-                return collect($data['data'])->pluck('name', 'code');
-            } catch (\Throwable $e) {
-                Log::error("Failed to fetch regencies for province {$province}: " . $e->getMessage());
-                return [];
-            }
-        });
-    })
-    ->live()
-    ->native(false),
+                                            return \App\Models\Regency::query()
+                                                ->where('province_id', $province)
+                                                ->orderBy('name')
+                                                ->pluck('name', 'id')
+                                                ->toArray();
+                                        })
+                                        ->live()
+                                        ->native(false),
 
                                     Select::make('is_verified')
                                             ->label('Verifikasi')

@@ -23,51 +23,53 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
 
-        $adminRole = Role::firstOrCreate([
-            'name' => 'admin'
-        ]);
+        // $adminRole = Role::firstOrCreate([
+        //     'name' => 'admin'
+        // ]);
 
-        $admin = User::firstOrCreate([
-            'name' => 'Admin Liga',
-            'email' => 'admin@liga.com',
-            'password' => bcrypt('password'),
-        ]);
+        // $admin = User::firstOrCreate([
+        //     'name' => 'Admin Liga',
+        //     'email' => 'admin@liga.com',
+        //     'password' => bcrypt('password'),
+        // ]);
 
-        $admin->assignRole($adminRole);
+        // $admin->assignRole($adminRole);
 
-        $userRole = Role::firstOrCreate(['name' => 'user']);
+        // $userRole = Role::firstOrCreate(['name' => 'user']);
 
-        $userPermissions = \Spatie\Permission\Models\Permission::whereIn('name', [
-            'ViewAny:Player',
-            'View:Player',
-            'Create:Player',
-            'Update:Player',
-            'Delete:Player',
-            'ViewAny:Staff',
-            'View:Staff',
-            'Create:Staff',
-            'Update:Staff',
-            'Delete:Staff',
-            'View:MyTeam',
-            'View:Laporan',
-            'View:ListRegistration',
-            'View:CreateRegistration',
-            'View:DetailRegistration',
-            'View:EditProfilePage',
-            'View:StatsOverview',
-            'View:LatestPlayer',
-            'View:LatestStaff',
-        ])->pluck('name')->all();
+        // $userPermissions = \Spatie\Permission\Models\Permission::whereIn('name', [
+        //     'ViewAny:Player',
+        //     'View:Player',
+        //     'Create:Player',
+        //     'Update:Player',
+        //     'Delete:Player',
+        //     'ViewAny:Staff',
+        //     'View:Staff',
+        //     'Create:Staff',
+        //     'Update:Staff',
+        //     'Delete:Staff',
+        //     'View:MyTeam',
+        //     'View:Laporan',
+        //     'View:ListRegistration',
+        //     'View:CreateRegistration',
+        //     'View:DetailRegistration',
+        //     'View:EditProfilePage',
+        //     'View:StatsOverview',
+        //     'View:LatestPlayer',
+        //     'View:LatestStaff',
+        // ])->pluck('name')->all();
 
-        $userRole->syncPermissions($userPermissions);
+        // $userRole->syncPermissions($userPermissions);
+
+        // $this->call([
+        //     PositionSeeder::class,
+        //     CompetitionSeeder::class,
+        //     TeamSeeder::class,
+        // ]);
 
         $this->call([
-            PositionSeeder::class,
-            CompetitionSeeder::class,
-            // TeamSeeder::class,
+            IndonesiaRegionSeeder::class,
         ]);
-
-        // DB::unprepared(file_get_contents((database_path('seeders/indonesia.sql'))));
 
     }
 }
