@@ -47,11 +47,11 @@ class StaffResource extends Resource
 {
     protected static ?string $model = Staff::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
-    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Users;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Identification;
     protected static ?int $navigationSort = 4;
-    protected static ?string $navigationLabel = 'Pendaftaran Official Awal';
-    protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
+    protected static ?string $navigationLabel = 'Official';
+    protected static string|UnitEnum|null $navigationGroup = 'Verifikasi Awal';
     
 
     public static function form(Schema $schema): Schema
@@ -374,19 +374,14 @@ class StaffResource extends Resource
                 Action::make('print_id')
                     ->label('ID Card')
                     ->icon('heroicon-o-identification')
-                    ->color('info')
+                    ->color('danger')
+                    ->modalHeading(fn (Staff $record): string => "ID Card — {$record->name}")
                     ->modalContent(function ($record): View {
                         return view('filament.actions.staff-id-card', [
                             'record' => $record,
                         ]);
                     })
-                    ->visible(fn (Staff $record): bool => 
-                        auth()->user()->hasRole('admin') &&
-                        $record->is_verified &&
-                        $record->team->competitions()
-                            ->wherePivot('is_approved', true)
-                            ->exists()
-                    )
+                    ->visible(fn (Staff $record): bool => (bool) $record->is_verified)
                     ->modalWidth('md')
                     ->modalSubmitAction(false)
                     ->modalFooterActions([]),

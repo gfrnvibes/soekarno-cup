@@ -3,6 +3,10 @@
 namespace App\Filament\Resources\Teams;
 
 use App\Filament\Resources\Teams\Pages\ManageTeams;
+use App\Filament\Resources\Teams\Pages\ViewTeam;
+use App\Filament\Resources\Teams\RelationManagers\PlayersRelationManager;
+use App\Filament\Resources\Teams\RelationManagers\StaffsRelationManager;
+use Filament\Schemas\Components\Section;
 use App\Models\Team;
 use App\Models\User;
 use BackedEnum;
@@ -41,8 +45,10 @@ class TeamResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::UserGroup;
     protected static ?int $navigationSort = 3;
-    protected static ?string $label = 'Pendaftaran Tim Awal';
-    protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
+    protected static ?string $label = 'Tim';
+    protected static ?string $pluralLabel = 'Tim';
+    protected static ?string $navigationLabel = 'Tim';
+    protected static string|UnitEnum|null $navigationGroup = 'Verifikasi Awal';
 
     public static function canAccess(): bool
     {
@@ -90,27 +96,47 @@ class TeamResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema
-            ->inlineLabel()
-            ->columns(1)
             ->components([
-                TextEntry::make('name')
-                    ->label('Nama Tim'),
-                TextEntry::make('user.name')
-                    ->label('Penanggung Jawab')
-                    ->badge(),
-                TextEntry::make('is_verified')
-                    ->label('Status Verifikasi')
-                    ->badge()
-                    ->formatStateUsing(fn (bool $state): string => $state ? 'Terverifikasi' : 'Belum Verifikasi')
-                    ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
-                TextEntry::make('created_at')
-                    ->label('Dibuat pada')
-                    ->dateTime('l, d/m/y, H:i')
-                    ->placeholder('-'),
-                TextEntry::make('updated_at')
-                    ->label('Diubah pada')
-                    ->dateTime('l, d/m/y, H:i')
-                    ->placeholder('-'),
+                Section::make('Informasi Tim')
+                    ->columns(2)
+                    ->schema([
+                        TextEntry::make('name')
+                            ->label('Nama Tim')
+                            ->weight('bold'),
+                        TextEntry::make('asal_daerah')
+                            ->label('Asal Daerah'),
+                        TextEntry::make('user.name')
+                            ->label('Penanggung Jawab')
+                            ->badge(),
+                        TextEntry::make('is_verified')
+                            ->label('Status Verifikasi')
+                            ->badge()
+                            ->formatStateUsing(fn (bool $state): string => $state ? 'Terverifikasi' : 'Belum Verifikasi')
+                            ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
+                        TextEntry::make('staffs_summary')
+                            ->label('Official Terverifikasi')
+                            ->state(fn (Team $record): string => $record->staffs()->where('is_verified', true)->count() . ' / ' . $record->staffs()->count())
+                            ->badge()
+                            ->color('info'),
+                        TextEntry::make('players_summary')
+                            ->label('Pemain Terverifikasi')
+                            ->state(fn (Team $record): string => $record->players()->where('is_verified', true)->count() . ' / ' . $record->players()->count())
+                            ->badge()
+                            ->color('info'),
+                        TextEntry::make('verification_notes')
+                            ->label('Catatan Verifikasi')
+                            ->placeholder('Tidak ada catatan')
+                            ->columnSpanFull(),
+                        TextEntry::make('created_at')
+                            ->label('Dibuat pada')
+                            ->dateTime('l, d/m/y, H:i')
+                            ->placeholder('-'),
+                        TextEntry::make('updated_at')
+                            ->label('Diubah pada')
+                            ->dateTime('l, d/m/y, H:i')
+                            ->placeholder('-'),
+                    ])
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -213,9 +239,9 @@ class TeamResource extends Resource
                             ]);
                         })
                         ->successNotificationTitle('Status verifikasi berhasil diperbarui'),
+                ViewAction::make()
+                    ->label('Detail'),
                 ActionGroup::make([
-                    ViewAction::make()
-                        ->modalWidth('md'),
                     EditAction::make()
                         ->modalWidth('md'),
                     DeleteAction::make(),
@@ -228,10 +254,19 @@ class TeamResource extends Resource
             ]);
     }
 
+    public static function getRelations(): array
+    {
+        return [
+            StaffsRelationManager::class,
+            PlayersRelationManager::class,
+        ];
+    }
+
     public static function getPages(): array
     {
         return [
             'index' => ManageTeams::route('/'),
+            'view' => ViewTeam::route('/{record}'),
         ];
     }
 

@@ -26,9 +26,9 @@ class PlayerResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUser;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::User;
     protected static ?int $navigationSort = 5;
-    protected static ?string $navigationLabel = 'Pendaftaran Pemain Awal';
+    protected static ?string $navigationLabel = 'Pemain';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
+    protected static string|UnitEnum|null $navigationGroup = 'Verifikasi Awal';
 
     public static function getNavigationBadgeTooltip(): ?string
     {

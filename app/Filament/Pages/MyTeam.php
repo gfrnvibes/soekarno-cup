@@ -35,7 +35,7 @@ class MyTeam extends Page implements HasForms
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::UserGroup;
     protected static ?int $navigationSort = 1;
-    protected static string|UnitEnum|null $navigationGroup = 'Kelola Pendaftaran Tim';
+    protected static string|UnitEnum|null $navigationGroup = 'Verifikasi Awal';
     protected static ?string $title = 'Pendaftaran Tim Saya';
     protected static ?string $navigationLabel = 'Pendaftaran Tim Saya';
     protected static string $resource = Team::class;
