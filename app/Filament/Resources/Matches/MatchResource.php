@@ -65,7 +65,7 @@ class MatchResource extends Resource
                                     ->preload()
                                     ->searchable()
                                     ->native(false)
-                                    ->required(),
+                                    ->placeholder('TBD (Menunggu Pemenang)'),
 
                                 Select::make('away_team_id')
                                     ->label('Tim Tamu (Away)')
@@ -73,8 +73,7 @@ class MatchResource extends Resource
                                     ->preload()
                                     ->searchable()
                                     ->native(false)
-                                    ->different('home_team_id')
-                                    ->required(),
+                                    ->placeholder('TBD (Menunggu Pemenang)'),
 
                                 TextInput::make('group_name')
                                     ->label('Grup / Kategori')
@@ -114,6 +113,19 @@ class MatchResource extends Resource
                                             ->numeric()
                                             ->minValue(0)
                                             ->placeholder('-'),
+
+                                        TextInput::make('home_penalty')
+                                            ->label('Penalti Home (Opsional)')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->placeholder('-')
+                                            ->hintIcon('heroicon-m-information-circle', tooltip: 'Isi hanya jika laga fase gugur berakhir seri dan dilanjutkan adu penalti.'),
+
+                                        TextInput::make('away_penalty')
+                                            ->label('Penalti Away (Opsional)')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->placeholder('-'),
                                     ]),
 
                                 Textarea::make('notes')
@@ -139,7 +151,7 @@ class MatchResource extends Resource
 
                 TextColumn::make('matchup')
                     ->label('Pertandingan')
-                    ->state(fn (CompetitionMatch $record): string => ($record->homeTeam?->name ?? '-') . ' vs ' . ($record->awayTeam?->name ?? '-'))
+                    ->state(fn (CompetitionMatch $record): string => ($record->homeTeam?->name ?? 'TBD') . ' vs ' . ($record->awayTeam?->name ?? 'TBD'))
                     ->searchable(query: function ($query, string $search) {
                         $query->whereHas('homeTeam', fn ($q) => $q->where('name', 'ilike', "%{$search}%"))
                             ->orWhereHas('awayTeam', fn ($q) => $q->where('name', 'ilike', "%{$search}%"));

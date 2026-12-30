@@ -97,6 +97,22 @@
     <main class="flex-1 py-14 space-y-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
 
+            {{-- KNOCKOUT BRACKET TREE --}}
+            @if (! empty($bracketRounds))
+                <section>
+                    <div class="mb-6">
+                        <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-amber-400 mb-2">
+                            <span class="w-8 h-[2px] bg-amber-400"></span>
+                            <span>Fase Gugur • Auto-Advance</span>
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+                            Bagan <span class="text-red-500">Turnamen</span>
+                        </h2>
+                    </div>
+                    @include('partials.tournament-bracket', ['bracketRounds' => $bracketRounds])
+                </section>
+            @endif
+
             {{-- MATCH SCHEDULE & SCORES --}}
             <section>
                 <div class="flex items-center justify-between mb-6">

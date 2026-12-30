@@ -848,6 +848,27 @@
                     </p>
                 </div>
             @endif
+
+            {{-- TOURNAMENT BRACKET TREE PREVIEW --}}
+            @if (! empty($bracketRounds))
+                <div class="mt-16 pt-12 border-t border-zinc-800 reveal">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                        <div>
+                            <div class="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.24em] text-amber-400 mb-2">
+                                <span class="w-8 h-[2px] bg-amber-400"></span>
+                                <span>Fase Gugur</span>
+                            </div>
+                            <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-white leading-none">
+                                Bagan <span class="text-red-500">Turnamen</span>
+                            </h3>
+                        </div>
+                        <a href="{{ route('matches.index') }}" class="text-xs font-extrabold uppercase tracking-[0.18em] text-red-400 hover:text-amber-400 transition-colors">
+                            Lihat Klasemen &amp; Bagan Penuh →
+                        </a>
+                    </div>
+                    @include('partials.tournament-bracket', ['bracketRounds' => $bracketRounds])
+                </div>
+            @endif
         </div>
     </section>
 

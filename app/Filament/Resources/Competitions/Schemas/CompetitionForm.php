@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Competitions\Schemas;
 
+use App\Models\Competition;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
@@ -89,7 +90,36 @@ class CompetitionForm
                                                 0 => 'Tidak Aktif',
                                             ])
                                             ->required()
+                                            ->native(false),
+                                    ]),
+                                Grid::make(3)
+                                    ->schema([
+                                        Select::make('format')
+                                            ->label('Format Turnamen')
+                                            ->options(Competition::formatOptions())
+                                            ->default(Competition::FORMAT_GROUP_KNOCKOUT)
+                                            ->live()
                                             ->native(false)
+                                            ->required()
+                                            ->hintIcon('heroicon-m-information-circle', tooltip: 'Menentukan cara Bracket Generator menyusun jadwal & bagan pertandingan otomatis.'),
+
+                                        TextInput::make('group_count')
+                                            ->label('Jumlah Grup')
+                                            ->numeric()
+                                            ->default(2)
+                                            ->minValue(1)
+                                            ->maxValue(16)
+                                            ->visible(fn ($get): bool => ($get('format') ?? Competition::FORMAT_GROUP_KNOCKOUT) === Competition::FORMAT_GROUP_KNOCKOUT)
+                                            ->hintIcon('heroicon-m-information-circle', tooltip: 'Jumlah grup pada fase penyisihan (mis. 2 = Grup A & B, 4 = Grup A–D).'),
+
+                                        TextInput::make('advance_per_group')
+                                            ->label('Tim Lolos per Grup')
+                                            ->numeric()
+                                            ->default(2)
+                                            ->minValue(1)
+                                            ->maxValue(4)
+                                            ->visible(fn ($get): bool => ($get('format') ?? Competition::FORMAT_GROUP_KNOCKOUT) === Competition::FORMAT_GROUP_KNOCKOUT)
+                                            ->hintIcon('heroicon-m-information-circle', tooltip: 'Jumlah tim teratas dari tiap grup yang lolos ke fase gugur (knockout).'),
                                     ]),
                             ]),
                         // Step::make('Periode & Status')

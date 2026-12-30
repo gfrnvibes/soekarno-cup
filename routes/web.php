@@ -29,6 +29,7 @@ Route::get('/', function () {
     $verifiedTeams = collect();
     $totalVerifiedTeams = 0;
     $latestMatches = collect();
+    $bracketRounds = [];
 
     try {
         if (\Illuminate\Support\Facades\Schema::hasTable('officials')) {
@@ -94,6 +95,16 @@ Route::get('/', function () {
                 ->orderBy('match_date')
                 ->take(4)
                 ->get();
+
+            $knockoutMatches = CompetitionMatch::with(['homeTeam:id,name,asal_daerah', 'awayTeam:id,name,asal_daerah'])
+                ->where('stage', CompetitionMatch::STAGE_KNOCKOUT)
+                ->orderBy('bracket_round')
+                ->orderBy('bracket_position')
+                ->get();
+
+            if ($knockoutMatches->isNotEmpty()) {
+                $bracketRounds = $knockoutMatches->groupBy('bracket_round')->all();
+            }
         }
     } catch (\Throwable) {
         // Fallback cleanly if database is unavailable
@@ -110,6 +121,7 @@ Route::get('/', function () {
         'verifiedTeams',
         'totalVerifiedTeams',
         'latestMatches',
+        'bracketRounds',
     ));
 });
 
@@ -121,6 +133,7 @@ Route::get('/pertandingan', function () {
     $competitions = collect();
     $matches = collect();
     $standings = [];
+    $bracketRounds = [];
 
     try {
         if (\Illuminate\Support\Facades\Schema::hasTable('competitions')) {
@@ -133,7 +146,16 @@ Route::get('/pertandingan', function () {
                 ->orderBy('match_date')
                 ->get();
 
-            $standings = StandingsService::compute($allForStandings);
+            $standings = StandingsService::compute($allForStandings->where('stage', CompetitionMatch::STAGE_GROUP));
+            if (empty($standings)) {
+                $standings = StandingsService::compute($allForStandings);
+            }
+
+            $bracketRounds = $allForStandings
+                ->where('stage', CompetitionMatch::STAGE_KNOCKOUT)
+                ->sortBy(['bracket_round', 'bracket_position'])
+                ->groupBy('bracket_round')
+                ->all();
 
             $matches = $statusFilter
                 ? $allForStandings->where('status', $statusFilter)->values()
@@ -143,7 +165,7 @@ Route::get('/pertandingan', function () {
         // Safe fallback
     }
 
-    return view('matches', compact('site', 'competitions', 'matches', 'standings', 'competitionId', 'statusFilter'));
+    return view('matches', compact('site', 'competitions', 'matches', 'standings', 'bracketRounds', 'competitionId', 'statusFilter'));
 })->name('matches.index');
 
 Route::get('/verifikasi/{type}/{id}/{token}', function (string $type, int $id, string $token) {
