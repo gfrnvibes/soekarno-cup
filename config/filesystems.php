@@ -47,6 +47,26 @@ return [
             'report' => false,
         ],
 
+        'backups_local' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'backups_external' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_EXTERNAL_KEY', env('AWS_ACCESS_KEY_ID')),
+            'secret' => env('BACKUP_EXTERNAL_SECRET', env('AWS_SECRET_ACCESS_KEY')),
+            'region' => env('BACKUP_EXTERNAL_REGION', env('AWS_DEFAULT_REGION', 'auto')),
+            'bucket' => env('BACKUP_EXTERNAL_BUCKET', env('AWS_BUCKET')),
+            'url' => env('BACKUP_EXTERNAL_URL', env('AWS_URL')),
+            'endpoint' => env('BACKUP_EXTERNAL_ENDPOINT', env('AWS_ENDPOINT')),
+            'use_path_style_endpoint' => env('BACKUP_EXTERNAL_PATH_STYLE', env('AWS_USE_PATH_STYLE_ENDPOINT', false)),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

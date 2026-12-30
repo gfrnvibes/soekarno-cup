@@ -25,10 +25,17 @@ class SiteSetting extends Model
         'hero_banner',
         'marquee_text',
         'stat_regions',
+        'backup_local_enabled',
+        'backup_external_enabled',
+        'backup_external_driver',
+        'backup_external_config',
     ];
 
     protected $casts = [
         'stat_regions' => 'integer',
+        'backup_local_enabled' => 'boolean',
+        'backup_external_enabled' => 'boolean',
+        'backup_external_config' => 'array',
     ];
 
     public static function defaults(): array
@@ -47,6 +54,10 @@ class SiteSetting extends Model
             'footer_copyright' => '© 2026 Soekarno Cup — Diselenggarakan oleh Partai PDI Perjuangan.',
             'marquee_text' => 'SOEKARNO CUP 2026|SPORTIVITAS TANPA BATAS|SEMANGAT GOTONG ROYONG|PERSATUAN & NASIONALISME|PARTAI PDI PERJUANGAN',
             'stat_regions' => 38,
+            'backup_local_enabled' => true,
+            'backup_external_enabled' => false,
+            'backup_external_driver' => 's3',
+            'backup_external_config' => [],
         ];
     }
 

@@ -96,6 +96,10 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'dump' => array_filter([
+                'dump_binary_path' => env('PG_DUMP_BINARY_PATH', is_dir('C:\\Program Files\\PostgreSQL\\18\\bin') ? 'C:\\Program Files\\PostgreSQL\\18\\bin' : null),
+                'add_extra_option' => env('PG_DUMP_EXTRA_OPTION', '--restrict-key=soekarnocup'),
+            ]),
         ],
 
         'sqlsrv' => [
