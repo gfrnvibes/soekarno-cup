@@ -132,25 +132,18 @@ class PlayersTable
                     ->label('Filter'),
             )
             ->recordActions([
-                // Action::make('print_id')
-                //     ->label('ID Card')
-                //     ->icon('heroicon-o-identification')
-                //     ->color('info')
-                //     ->modalContent(function ($record): View {
-                //         return view('filament.actions.player-id-card', [
-                //             'record' => $record,
-                //         ]);
-                //     })
-                //     ->visible(fn (Player $record): bool => 
-                //         auth()->user()->hasRole('admin') &&
-                //         $record->is_verified &&
-                //         $record->team->competitions()
-                //             ->wherePivot('is_approved', true)
-                //             ->exists()
-                //     )
-                //     ->modalWidth('md')
-                //     ->modalSubmitAction(false)
-                //     ->modalFooterActions([]),
+                Action::make('print_id')
+                    ->label('ID Card')
+                    ->icon('heroicon-o-identification')
+                    ->color('danger')
+                    ->modalHeading(fn (Player $record): string => "ID Card — {$record->name}")
+                    ->modalContent(fn (Player $record): View => view('filament.actions.player-id-card', [
+                        'record' => $record,
+                    ]))
+                    ->visible(fn (Player $record): bool => (bool) $record->is_verified)
+                    ->modalWidth('md')
+                    ->modalSubmitAction(false)
+                    ->modalFooterActions([]),
 
                 Action::make('verify_player')
                     ->label('Verifikasi')

@@ -1,216 +1,234 @@
-<div class="flex flex-col items-center justify-center bg-gray-100 p-4">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+@php
+    $site = \App\Models\SiteSetting::current();
+    $gambar = $record->getFirstMedia('foto') ?? $record->getFirstMedia('foto_formal');
+    $teamName = $record->team?->name ?? '-';
+    $position = $record->position ?? 'Official';
+    $fileSlug = \Illuminate\Support\Str::slug($record->name . '-official');
+@endphp
 
+<div class="flex flex-col items-center justify-center p-4" style="background-color: #18181b;">
     <div x-data="{
         isDownloading: false,
         async downloadCard() {
             this.isDownloading = true;
-    
-            const card = document.getElementById('id-card-wrapper');
+            const card = this.$refs.idCard;
             if (!card) {
                 alert('Elemen ID Card tidak ditemukan!');
                 this.isDownloading = false;
                 return;
             }
-    
+            if (typeof html2canvas === 'undefined') {
+                alert('Library html2canvas belum termuat. Silakan refresh halaman.');
+                this.isDownloading = false;
+                return;
+            }
             try {
-                console.log('Memulai proses render...');
-    
                 const canvas = await html2canvas(card, {
                     scale: 3,
                     useCORS: true,
                     allowTaint: true,
-                    backgroundColor: '#ffffff',
+                    backgroundColor: '#09090b',
                     logging: false,
-                    removeContainer: true,
                     onclone: (clonedDoc) => {
-                        // Ambil semua elemen di dalam dokumen kloning
-                        const all = clonedDoc.querySelectorAll('*');
-                        
-                        all.forEach(el => {
-                            const style = window.getComputedStyle(el);
-
-                            // 1. Perbaiki warna oklch (yang sering tidak terbaca html2canvas)
-                            if (style.color.includes('oklch')) {
-                                el.style.color = '#000000';
-                            }
-                            if (style.backgroundColor.includes('oklch')) {
-                                el.style.backgroundColor = '#ffffff';
-                            }
-                            if (style.borderColor.includes('oklch')) {
-                                el.style.borderColor = '#e5e7eb';
-                            }
-
-                            // 2. Perbaiki transform (agar posisi tidak geser saat render)
-                            // Pastikan variabel menggunakan 'clonedDoc' atau 'el' yang sedang di-loop
-                            if (style.transform && style.transform !== 'none') {
-                                el.style.transform = 'none';
-                            }
-                        });
-                    }
+                        clonedDoc.querySelectorAll('link[rel=stylesheet], style').forEach((node) => node.remove());
+                        const resetStyle = clonedDoc.createElement('style');
+                        resetStyle.textContent = '*, *::before, *::after { box-sizing: border-box; border-style: solid; border-width: 0; } body { margin: 0; background: #09090b; }';
+                        clonedDoc.head.appendChild(resetStyle);
+                    },
                 });
-    
-    
-                console.log('Render selesai, menyiapkan file...');
-    
                 const link = document.createElement('a');
                 link.href = canvas.toDataURL('image/png');
-                link.download = 'ID-Card-{{ $record->name }}-{{ $record->back_number }}.png';
+                link.download = 'ID-Card-Official-{{ $fileSlug }}.png';
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-    
             } catch (e) {
-                console.error('Detail Error:', e);
-                alert('Gagal: ' + e.message);
+                console.error('ID Card export error:', e);
+                alert('Gagal mengunduh ID Card: ' + e.message);
             } finally {
                 this.isDownloading = false;
             }
-    
         }
-    }"     style="
-        display: inline-block; 
-    width: auto;           
-    margin: 0 auto;  
-        flex-direction:column;
-        align-items:center;
-        justify-content:center;
-        width:100%;
-    ">
+    }" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
 
-        <div id="id-card-wrapper"
+        {{-- SHARP BOLD-RED ATHLETIC ID CARD (OFFICIAL / STAFF) --}}
+        <div x-ref="idCard"
             style="
-        width: 350px;
-        height: 500px;
-        border-radius: 20px;
-        overflow: hidden;
-        background-color: #ffffff;
-        color: #1e293b;
-        position: relative;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-        filter: none;
-    ">
+                width: 340px;
+                height: 520px;
+                background-color: #09090b;
+                color: #ffffff;
+                position: relative;
+                overflow: hidden;
+                border: 2px solid #dc2626;
+                box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+                font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+            ">
 
+            {{-- Subtle Tactical Grid Overlay --}}
+            <div style="
+                position: absolute;
+                inset: 0;
+                background-image:
+                    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+                background-size: 28px 28px;
+                pointer-events: none;
+            "></div>
 
-
-            {{-- HEADER --}}
-            <div
-                style="
-            background-color: #800000; 
-            height: 120px;
-            padding: 20px;
-            clip-path: polygon(0 0, 100% 0, 100% 70%, 75% 100%, 0 100%);
-        ">
-                <span style="color: #ffffff; font-weight: bold; font-size: 14px;">
-                    {{ $record->team->name }}
-                </span>
-
-                {{-- LOGO BANTENG --}}
-    <img src="{{ asset('logo-pdi.png') }}" 
-         alt="Logo"
-         style="
-            position: absolute;
-            top: 18px;
-            right: 18px;
-            width: 72px;
-            height: 72px;
-            object-fit: contain;
-            z-index: 10;
-         "
-         crossorigin="anonymous">
-            </div>
-
-            {{-- PHOTO --}}
-            <div
-                style="
-        position: absolute;
-        top: 80px;
-        left: 0;
-        right: 0;
-        display: flex;
-        justify-content: center;
-        z-index: 20;
-    ">
-                <div
-                    style="
-            width: 150px;
-            height: 190px;
-            background-color: #f1f5f9;
-            border: 5px solid #ffffff;
-            border-radius: 8px;
-            overflow: hidden;
-        ">
-                    @php
-                        $gambar = $record->getFirstMedia('foto');
-                    @endphp
-                    @if ($gambar)
-                        <img src="{{ route('media.show', $gambar) }}"
-                            style="width: 100%; height: 100%; object-fit: cover; display:block;"
-                            crossorigin="anonymous">
-                    @endif
+            {{-- Top Bold Crimson Header --}}
+            <div style="
+                position: relative;
+                height: 112px;
+                background: linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #450a0a 100%);
+                padding: 16px 18px;
+                border-bottom: 3px solid #f59e0b;
+            ">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <div style="font-size: 9px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase; color: #fcd34d;">
+                            OFFICIAL ACCREDITATION
+                        </div>
+                        <div style="font-size: 20px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: #ffffff; line-height: 1.1; margin-top: 2px;">
+                            {{ $site->site_name }}
+                        </div>
+                    </div>
+                    <img src="{{ asset('logo-pdi.png') }}" alt="Logo" crossorigin="anonymous"
+                        style="width: 48px; height: 48px; object-fit: contain;">
                 </div>
             </div>
 
+            {{-- Portrait Frame with Sharp Corner Brackets --}}
+            <div style="position: relative; margin-top: -42px; display: flex; justify-content: center; z-index: 10;">
+                <div style="position: relative; width: 152px; height: 184px; padding: 4px; background-color: #09090b; border: 2px solid #dc2626;">
+                    <div style="position: absolute; top: -4px; left: -4px; width: 16px; height: 16px; border-top: 4px solid #f59e0b; border-left: 4px solid #f59e0b;"></div>
+                    <div style="position: absolute; bottom: -4px; right: -4px; width: 16px; height: 16px; border-bottom: 4px solid #f59e0b; border-right: 4px solid #f59e0b;"></div>
 
-            {{-- CONTENT --}}
-            <div style="padding: 180px 20px 20px 20px; text-align:center;">
-                <h2 style="font-size: 22px; font-weight: 800; color: #000000;">
-                    {{ $record->name }}
-                </h2>
-                 <p style="color: #800000; font-weight: 700; letter-spacing: 2px;">{{ $record->position }}</p>
-
-                {{-- <div style="margin-top: 20px; border-top: 1px solid #cbd5e1; padding-top: 15px; text-align: left;">
-                    <div style="display: flex; justify-content: space-between;">
-                        <span style="color: #64748b;">NIK</span>
-                        <span style="font-weight: 700;">{{ $record->nik }}</span>
+                    <div style="width: 100%; height: 100%; background-color: #18181b; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                        @if ($gambar)
+                            <img src="{{ route('media.show', $gambar) }}" alt="{{ $record->name }}" crossorigin="anonymous"
+                                style="width: 100%; height: 100%; object-fit: cover; object-position: top; display: block;">
+                        @else
+                            <div style="color: #71717a; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
+                                NO PHOTO
+                            </div>
+                        @endif
                     </div>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items: center;">
-                    <span style="color:#64748b; font-weight: 500;">NO. PUNGGUNG</span>
-                    <span style="font-weight:900; font-size: 24px; color: #800000;">
-                        {{ $record->back_number }}
-                    </span>
-                </div> --}}
             </div>
 
-            {{-- FOOTER - Warna Maroon --}}
-            <div
-                style="
-                    position:absolute;
-                    bottom:0;
-                    left:0;
-                    right:0;
-                    height: 50px;
-                    background-color: #800000; /* Maroon */
-                    clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 100%, 0 40%);
+            {{-- Role Tag & Identity --}}
+            <div style="position: relative; z-index: 10; padding: 14px 20px 0 20px; text-align: center;">
+                <span style="
+                    display: inline-block;
+                    padding: 3px 12px;
+                    background-color: #f59e0b;
+                    color: #09090b;
+                    font-size: 10px;
+                    font-weight: 900;
+                    letter-spacing: 2.2px;
+                    text-transform: uppercase;
                 ">
+                    {{ $position }}
+                </span>
+
+                <div style="
+                    margin-top: 10px;
+                    font-size: 20px;
+                    font-weight: 900;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    color: #ffffff;
+                    line-height: 1.15;
+                ">
+                    {{ $record->name }}
+                </div>
+
+                {{-- Team & Role Box --}}
+                <div style="
+                    margin-top: 16px;
+                    display: flex;
+                    align-items: stretch;
+                    border: 1px solid #27272a;
+                    background-color: #111114;
+                ">
+                    <div style="
+                        flex: 1;
+                        padding: 10px 12px;
+                        text-align: left;
+                        border-left: 3px solid #dc2626;
+                    ">
+                        <div style="font-size: 9px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: #a1a1aa;">
+                            NAMA TIM
+                        </div>
+                        <div style="font-size: 14px; font-weight: 800; text-transform: uppercase; color: #ffffff; margin-top: 3px; line-height: 1.2;">
+                            {{ $teamName }}
+                        </div>
+                    </div>
+
+                    <div style="
+                        width: 88px;
+                        padding: 10px 8px;
+                        background-color: #dc2626;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                    ">
+                        <div style="font-size: 8px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #fef2f2;">
+                            KATEGORI
+                        </div>
+                        <div style="font-size: 14px; font-weight: 900; color: #ffffff; line-height: 1.1; margin-top: 3px; text-transform: uppercase;">
+                            STAFF
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Bottom Sharp Red Broadcast Strip --}}
+            <div style="
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 36px;
+                background: linear-gradient(90deg, #991b1b 0%, #dc2626 70%, #b91c1c 100%);
+                border-top: 2px solid #f59e0b;
+                padding: 0 16px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            ">
+                <span style="font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #ffffff;">
+                    {{ $site->site_name }}
+                </span>
+                <span style="font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #fcd34d;">
+                    SPORTIVITAS • NASIONALISME
+                </span>
             </div>
         </div>
 
-        <div style="width:100%; margin-top:24px; padding:0 20px 30px 20px;">
-    <button 
-        @click="downloadCard()"
-        :disabled="isDownloading"
-        style="
-            width:100%;
-            padding:16px 20px;
-            background-color:#6D9E51;
-            color:#ffffff;
-            font-weight:600;
-            font-size:16px;
-            border:none;
-            border-radius:12px;
-            cursor:pointer;
-            box-shadow:0 10px 25px rgba(0,0,0,0.2);
-            transition:all 0.3s ease;
-        "
-        onmouseover="this.style.backgroundColor='#BCD9A2'"
-        onmouseout="this.style.backgroundColor='#6D9E51'"
-    >
-        <span x-show="!isDownloading">Download ID Card (PNG)</span>
-        <span x-show="isDownloading">Memproses...</span>
-    </button>
-</div>
+        {{-- Download Button --}}
+        <div style="width: 340px; margin-top: 16px;">
+            <button type="button" @click="downloadCard()" :disabled="isDownloading"
+                style="
+                    width: 100%;
+                    padding: 13px 18px;
+                    background-color: #dc2626;
+                    color: #ffffff;
+                    font-weight: 800;
+                    font-size: 13px;
+                    letter-spacing: 1.5px;
+                    text-transform: uppercase;
+                    border: none;
+                    cursor: pointer;
+                    transition: background-color 0.2s ease;
+                "
+                onmouseover="this.style.backgroundColor='#b91c1c'"
+                onmouseout="this.style.backgroundColor='#dc2626'">
+                <span x-show="!isDownloading">Download ID Card (PNG)</span>
+                <span x-show="isDownloading">Memproses PNG...</span>
+            </button>
+        </div>
     </div>
 </div>
